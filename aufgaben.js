@@ -3,7 +3,7 @@ const text = v => typeof v === 'string' || typeof v === 'number' ? String(v).rep
 const zahl = (v, standard, min, max) => { const z = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(z) ? Math.min(max, Math.max(min, z)) : standard; };
 const liste = v => Array.isArray(v) ? v : [];
 
-export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Dünnes Eis', turm: 'Sprungturm', licht: 'Rotes Licht', steine: 'Rollende Steine', irrgarten: 'Irrgarten', bauen: 'Brückenbauer', jagd: 'Eierjagd', krone: 'Kronenturm' };
+export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Dünnes Eis', turm: 'Sprungturm', licht: 'Rotes Licht', steine: 'Rollende Kugeln', irrgarten: 'Irrgarten', bauen: 'Brückenbauer', jagd: 'Eierjagd', krone: 'Kronenturm' };
 // Die meisten Spiele nutzen Paare aus richtiger und falscher Antwort. Zwei Spiele brauchen eigene Aufgaben:
 // folgen (Brückenbauer): Teile in der richtigen Reihenfolge. belege (Eierjagd): Name eines Nests mit seinen Eiern. Stehen auch unpassende Eier dabei, ist es eine Aussage mit den Nestern „Passt“ und „Passt nicht“
 const teile = (t, zeichen) => Array.isArray(t) ? t.map(text).filter(Boolean) : text(t).split(zeichen).map(x => x.trim()).filter(Boolean);
@@ -23,6 +23,7 @@ export const neuesLevel = (l = {}, nr = 1) => ({
 });
 export const neuerSatz = (s = {}) => ({
   id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), aufgabe: text(s?.aufgabe),
+  kurz: text(s?.kurz), jaNein: text(s?.jaNein), sammeln: text(s?.sammeln), // kurze Fassungen der Frage für schnelle Spiele, alle freiwillig
   erklaerungFalsch: text(s?.erklaerungFalsch), erklaerungRichtig: text(s?.erklaerungRichtig),
   lesezeit: zahl(s?.lesezeit, 1.5, 0, 30), zeitstrafe: zahl(s?.zeitstrafe, 5, 0, 60), level: liste(s?.level).map((l, i) => neuesLevel(l, i + 1))
 });
@@ -36,6 +37,7 @@ export function rundenPaare(satz, level, spiel = '') {
   const l = level ? [satz.level[level - 1]].filter(Boolean) : satz.level, paare = l.flatMap(x => x.paare).filter(p => p.richtig && p.falsch);
   if (spiel === 'bauen') return l.flatMap(x => x.folgen).filter(folgeGut).map(f => ({ ...f, richtig: f.teile.join(' → '), falsch: '', hinweis: '' }));
   if (spiel === 'jagd') return jagden(satz, l.flatMap(x => x.belege).filter(belegGut), paare);
+  if (spiel === 'steine') return sammlungen(satz, jagden(satz, l.flatMap(x => x.belege).filter(belegGut), paare));
   return paare;
 }
 // Eierjagd: Jede Jagd hat eine Frage und 2 bis 4 Nester. Eier, die in mehrere Nester gehören, fallen weg
@@ -53,6 +55,27 @@ function jagden(satz, belege, paare) {
   if (nester.length > 1) aus.push(jagd(satz.aufgabe, nester));
   if (ohne.length > 1) aus.push(jagd(satz.aufgabe, [{ name: 'Passt', eier: ohne.map(p => ei(p.richtig, 'Passt', p)) }, { name: 'Passt nicht', eier: ohne.flatMap(p => [p.falsch, p.falsch2].filter(Boolean).map(t => ei(t, 'Passt nicht', p))) }]));
   return aus;
+}
+
+// Rollende Kugeln: eine Regel, dazu kurze Wörter zum Einsammeln und zum Ausweichen. Ganze Sätze passen auf keine Kugel
+const KUGEL = 14;
+function sammlungen(satz, jagden) {
+  return jagden.flatMap(j => { const kurz = j.nester.map(n => ({ ...n, eier: n.eier.filter(e => e.text.length <= KUGEL) })); return kurz.filter(n => n.name !== 'Passt nicht').map(n => {
+    const regel = n.name === 'Passt' ? satz.sammeln || `Sammle, was passt: ${j.frage}` : `Sammle: ${n.name}`;
+    return { frage: regel, richtig: n.name, falsch: '', hinweis: '', gut: n.eier, schlecht: kurz.filter(x => x !== n).flatMap(x => x.eier) };
+  }).filter(x => x.gut.length >= 3 && x.schlecht.length >= 3); });
+}
+// Rotes Licht: aus Aufgabe und Antwort wird eine Frage, auf die nur Ja oder Nein passt
+export function jaNeinFrage(satz, p, antwort) {
+  if (satz.jaNein) return satz.jaNein.replace('[Antwort]', () => antwort).replace('[Aufgabe]', () => p.frage);
+  return !p.frage ? `„${antwort}“: Passt das? ${satz.kurz || satz.aufgabe}` : /_{2,}/.test(p.frage) ? `${p.frage.replace(/_{2,}/, () => antwort)} Ist das richtig?` : `${p.frage}${/[?:.!]$/.test(p.frage) ? '' : ':'} ${antwort}. Stimmt das?`;
+}
+// Kronenturm: Tore mit wechselnden Aufgaben aus allen Quellen [{ satz, level }]
+export function finaltore(quellen, anzahl, mische) {
+  const alle = spiel => mische(quellen.flatMap(q => rundenPaare(q.satz, q.level, spiel).map(p => ({ ...p, satz: q.satz })))), luecken = alle(''), folgen = alle('bauen').filter(f => f.teile.length <= 4), jagd = alle('jagd').filter(j => j.nester.length > 1 && j.nester.every(n => n.eier.some(e => e.text.length <= 24)));
+  const sortiere = j => { const nester = mische(j.nester).slice(0, 3), eier = nester.map((n, feld) => ({ n, feld })); while (eier.length < 3) eier.push({ n: nester[eier.length - 2], feld: eier.length - 2 }); const da = new Set(); return { art: 'sortieren', satz: j.satz, frage: j.nester.some(n => n.name === 'Passt') ? j.frage === j.satz.aufgabe && j.satz.kurz || j.frage : 'Wohin gehört das?', felder: nester.map(n => n.name), bloecke: mische(eier.map(({ n, feld }) => { const e = mische(n.eier.filter(e => e.text.length <= 24 && !da.has(e.text)))[0]; if (e) da.add(e.text); return e && { text: e.text, feld, paar: e.paar }; }).filter(Boolean)) }; };
+  const macht = { luecke: () => { const p = luecken.pop(); return p && { art: 'luecke', satz: p.satz, paar: p, frage: p.frage || p.satz.kurz || p.satz.aufgabe, auftrag: p.frage ? p.satz.kurz || p.satz.aufgabe : '', bloecke: mische([{ text: p.richtig, gut: true }, { text: p.falsch }, ...(p.falsch2 ? [{ text: p.falsch2 }] : [])]) }; }, sortieren: () => { const j = jagd.pop(); return j && sortiere(j); }, folge: () => { const f = folgen.pop(); return f && { art: 'folge', satz: f.satz, paar: f, frage: f.frage, teile: f.teile }; } };
+  const tore = [], reihe = ['luecke', 'sortieren', 'folge']; for (let i = 0; tore.length < anzahl && i < 40; i++) { const t = macht[reihe[i % 3]](); if (t) tore.push(t); } return tore;
 }
 
 // Kennung für den Direktlink, z. B. "das oder dass?" -> das-oder-dass
@@ -117,7 +140,7 @@ export function pruefeShow(show, saetze) {
   if (!show.fach.trim()) fehler.push('Das Fach fehlt.');
   if (!show.runden.length) fehler.push('Es gibt noch keine Runde.');
   show.runden.forEach((x, i) => {
-    const satz = saetze.find(s => s.id === x.thema), eigen = ['bauen', 'jagd'].includes(x.spiel), n = satz ? rundenPaare(satz, x.level, x.spiel).length : 0;
+    const satz = saetze.find(s => s.id === x.thema), eigen = ['bauen', 'jagd', 'steine', 'krone'].includes(x.spiel), n = satz ? rundenPaare(satz, x.level, x.spiel).length : 0;
     if (!satz) fehler.push(`Runde ${i + 1}: Wähle ein Thema.`);
     else if (!n) fehler.push(`Runde ${i + 1}: Dieses Thema hat keine Aufgaben für ${SPIELE[x.spiel]}.`);
     else if (n < x.aufgaben && !eigen) hinweise.push(`Runde ${i + 1}: Nur ${n} Aufgaben vorhanden. Einige kommen mehrfach vor.`);
@@ -150,6 +173,8 @@ SHOW: Titel der Show, höchstens 30 Zeichen
 ${Array.from({ length: Math.min(2, teile) }, (_, i) => `
 ÜBUNG: Titel der ${i + 1}. Übung, höchstens 35 Zeichen
 FRAGE: Arbeitsauftrag, der für alle Aufgaben dieser Übung gilt, höchstens 60 Zeichen
+KURZ: dieselbe Frage ganz knapp, höchstens 35 Zeichen
+JANEIN: Ja-Nein-Frage zu einer einzelnen Aufgabe. [Aufgabe] und [Antwort] sind Platzhalter, zum Beispiel: Ist „[Aufgabe]“ ein [Antwort]?
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung`).join('\n')}${teile > 2 ? '\n\nund so weiter für alle Übungen.' : ''}
 ${teile > 1 ? `
@@ -183,8 +208,8 @@ export function ausKi(t, { fach, klasse, thema }) {
     const z = roh.replace(/\*\*|`/g, '').replace(/^\s*(?:[-*•#>]+|\d+[.)])\s+/, '').trim(); if (!z || /^[|\s:-]+$/.test(z)) continue;
     const gross = z.match(/^(REIHENFOLGE|BELEGE|NEST)(?:\s*\d+)?\s*:\s*(.+)$/i);
     if (gross) { const b = !/^r/i.test(gross[1]), [x] = b ? ausBelegen(gross[2]) : ausFolgen(gross[2]); if (b ? belegGut(x) : folgeGut(x)) (b ? belege : folgen).push(x); else verworfen++; continue; }
-    const kopf = z.match(/^(SHOW|ÜBUNG|UEBUNG|FRAGE)(?:\s*\d+)?\s*:\s*(.*)$/i);
-    if (kopf) { const art = kopf[1].toUpperCase(); if (art === 'SHOW') titel = text(kopf[2]); else if (art === 'FRAGE') { if (!satz) beginne(thema); satz.aufgabe = text(kopf[2]); } else beginne(text(kopf[2]) || thema); continue; }
+    const kopf = z.match(/^(SHOW|ÜBUNG|UEBUNG|FRAGE|KURZ|JANEIN)(?:\s*\d+)?\s*:\s*(.*)$/i);
+    if (kopf) { const art = kopf[1].toUpperCase(); if (art === 'SHOW') titel = text(kopf[2]); else if (art === 'FRAGE') { if (!satz) beginne(thema); satz.aufgabe = text(kopf[2]); } else if (art === 'KURZ') { if (satz) satz.kurz = text(kopf[2]); } else if (art === 'JANEIN') { if (satz && kopf[2].includes('[Antwort]')) satz.jaNein = text(kopf[2]); } else beginne(text(kopf[2]) || thema); continue; }
     if (!z.includes('|')) continue;
     const s = z.replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim()); if (/^richtige antwort$/i.test(s[0])) continue;
     const p = neuesPaar({ richtig: s[0], falsch: s[1], falsch2: s[2], frage: (s[3] || '').replace(/_{2,}|…{2,}|\.{4,}/g, '___'), hinweis: s[4] });

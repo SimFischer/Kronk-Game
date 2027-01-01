@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, SPIELE } from './aufgaben.js?v=8';
+import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, SPIELE } from './aufgaben.js?v=9';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -228,7 +228,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
               feld('Fach', '', eingabe(s, 'fach', { id: 'e-fach' }), 'kurz'),
               feld('Klasse', 'Zum Beispiel 5 oder 5, 6', eingabe(s, 'jahrgang', { id: 'e-klasse' }), 'kurz'),
               feld('Thema', 'Danach wählen die Schüler im Startmenü.', eingabe(s, 'titel', { id: 'e-titel', nachher: () => { wurzel.querySelectorAll('.thema')[satzNr].textContent = s.titel || 'Ohne Titel'; benenne(s); } })),
-              feld('Frage für alle Aufgaben', 'Steht beim Spielen oben im Bild.', eingabe(s, 'aufgabe', { id: 'e-aufgabe' })),
+              feld('Frage für alle Aufgaben', 'Steht vor dem Spiel auf der Erklärseite.', eingabe(s, 'aufgabe', { id: 'e-aufgabe' })),
+              feld('Kurze Frage', 'Freiwillig. Steht beim Spielen groß unten im Bild.', eingabe(s, 'kurz', { id: 'e-kurz' })),
+              feld('Ja-Nein-Frage', 'Freiwillig, für Rotes Licht. [Antwort] und [Aufgabe] werden ersetzt, zum Beispiel: Ist „[Aufgabe]“ ein [Antwort]?', eingabe(s, 'jaNein', { id: 'e-janein' })),
+              feld('Sammelregel', 'Freiwillig, für Rollende Kugeln, zum Beispiel: Sammle starke Verben', eingabe(s, 'sammeln', { id: 'e-sammeln' })),
               feld('Erklärung zur richtigen Antwort', 'Freiwillig, erscheint nach einem Sturz.', eingabe(s, 'erklaerungRichtig', { id: 'e-er' })),
               feld('Erklärung zur falschen Antwort', 'Freiwillig, erscheint nach einem Sturz.', eingabe(s, 'erklaerungFalsch', { id: 'e-ef' })),
               feld('Freie Lesezeit', 'Sekunden pro Aufgabe, nur beim Üben', eingabe(s, 'lesezeit', { id: 'e-lese', type: 'number', min: 0, max: 30, step: 0.5, inputMode: 'decimal' }), 'kurz'),

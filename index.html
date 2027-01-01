@@ -5,20 +5,24 @@
 <title>Platsch! Die Lernshow</title>
 <meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Zehn Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Dünnes Eis, Sprungturm, Rotes Licht, Rollende Steine, Irrgarten, Brückenbauer, Eierjagd und Kronenturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Deutsch: Grammatik für Klasse 5, Literaturepochen für die Oberstufe; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="editor.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="editor.css?v=9">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
 
 <header id="anzeige" hidden>
   <button id="zurueck" type="button">Menü</button>
-  <div id="aufgabe" class="tafel"><p id="runde"></p><p id="auftrag"></p><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
+  <div id="kopf" class="tafel"><p id="runde"></p><div id="fortschritt" aria-hidden="true"></div><p id="platz" hidden></p></div>
   <div id="uhr" class="reiter-s"><strong id="zeit">0,0</strong><span id="uhrtext">Sekunden</span></div>
 </header>
 
-<p id="meldung" role="status"></p>
-<div id="antworten"></div>
+<div id="unten">
+  <p id="meldung" role="status"></p>
+  <div id="aufgabe" class="tafel"><p id="auftrag"></p><p id="frage"></p></div>
+  <div id="antworten"></div>
+</div>
+<button id="springen" type="button" hidden>Springen</button>
 <ol id="stand" hidden></ol>
 <div id="knueppel" aria-hidden="true" hidden><i></i></div>
 <p id="vorlesen" aria-live="polite"></p>
@@ -55,6 +59,6 @@
   </div>
 </section>
 
-<script type="module" src="spiel.js?v=8"></script>
+<script type="module" src="spiel.js?v=9"></script>
 </body>
 </html>

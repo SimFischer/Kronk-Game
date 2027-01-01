@@ -1,6 +1,6 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { verschmelze } from './modelle.js?v=8';
+import { verschmelze } from './modelle.js?v=9';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -190,6 +190,55 @@ export function erstelleWelt(canvas, modelle = {}) {
     };
     return m;
   }
+  // Schrift ohne Kasten, die direkt auf einem Gegenstand liegt. px() nennt die größte passende Schriftgröße, damit gleich() alle Antworten gleich groß macht
+  const SCHRIFT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif', messer = document.createElement('canvas').getContext('2d');
+  function umbruch(text, breit, hoch, zeilenMax = 3) {
+    const w = text.split(' '); let best = { px: 0, zeilen: [text] };
+    for (let n = 1; n <= Math.min(zeilenMax, w.length); n++) {
+      const ziel = text.length / n, zeilen = [w[0]]; w.slice(1).forEach(x => { const a = zeilen.at(-1); if (zeilen.length < n && (a + ' ' + x).length > ziel + 1) zeilen.push(x); else zeilen[zeilen.length - 1] = a + ' ' + x; });
+      messer.font = `900 100px ${SCHRIFT}`; const px = Math.min(190, breit / Math.max(...zeilen.map(z => messer.measureText(z).width)) * 100, hoch / zeilen.length / 1.06); if (px > best.px) best = { px, zeilen };
+    }
+    return best;
+  }
+  function aufschrift(b, h, { farbe = '#14205c', rand = '', grund = '' } = {}) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), leer), H = Math.round(512 * h / b), innen = grund ? 0.86 : 0.97; m.visible = false; m.renderOrder = 2;
+    m.px = text => umbruch(text, 512 * innen, H * innen).px;
+    m.setze = (text, gut, hoechstens = 999) => {
+      if (m.material !== leer) { m.material.map.dispose(); m.material.dispose(); m.material = leer; } m.visible = !!text; if (!text) return;
+      const c = document.createElement('canvas'); c.width = 512; c.height = H; const k = c.getContext('2d'), { zeilen, px: p0 } = umbruch(text, 512 * innen, H * innen), px = Math.min(p0, hoechstens);
+      if (grund) { k.fillStyle = gut ? '#0c7f4c' : grund; k.beginPath(); k.roundRect(4, 4, 504, H - 8, H * 0.3); k.fill(); }
+      k.font = `900 ${px}px ${SCHRIFT}`; k.textAlign = 'center'; k.textBaseline = 'middle'; k.lineJoin = 'round';
+      const um = gut && !grund ? '#ffffff' : rand; zeilen.forEach((z, i) => { const y = H / 2 + px * 0.04 + (i - (zeilen.length - 1) / 2) * px * 1.06; if (um) { k.strokeStyle = um; k.lineWidth = px * 0.2; k.strokeText(z, 256, y); } k.fillStyle = gut ? (grund ? '#ffffff' : '#0a7a45') : farbe; k.fillText(z, 256, y); });
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; m.material = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    };
+    return m;
+  }
+  const gleich = liste => { const px = Math.min(...liste.map(([m, t]) => t ? m.px(t) : 999)); liste.forEach(([m, t]) => m.setze(t || '', false, px)); };
+  // Namensschild mit Spitze über einer Figur, immer zur Kamera gedreht
+  function namen(figur, text, farbe = '#17182e', hoch = 2.75) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'); k.font = `900 62px ${SCHRIFT}`; const b = Math.min(244, k.measureText(text).width + 52);
+    k.fillStyle = '#ffffff'; k.beginPath(); k.roundRect(128 - b / 2, 2, b, 88, 24); k.fill(); k.beginPath(); k.moveTo(98, 84); k.lineTo(158, 84); k.lineTo(128, 124); k.fill(); k.fillStyle = farbe; k.beginPath(); k.roundRect(128 - b / 2 + 7, 9, b - 14, 74, 18); k.fill(); k.beginPath(); k.moveTo(108, 80); k.lineTo(148, 80); k.lineTo(128, 110); k.fill();
+    k.fillStyle = '#ffffff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, 128, 48);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); m.renderOrder = 5; m.scale.set(1.7, 0.85, 1).divideScalar(figur.scale.x); m.position.y = hoch; figur.add(m); return m;
+  }
+  const duPfeil = namen(figur, 'Du', '#e6127a'); duPfeil.visible = false;
+  const hexText = f => '#' + f.toString(16).padStart(6, '0');
+  // Publikum: eine gezeichnete Figur mit Augen, Armen und Füßen, vielfach wiederholt. plaetze: [x, y, z, Drehung]
+  function publikum(plaetze, eltern) {
+    const teil = (...formen) => { const s = sammler(); formen.forEach(([g, c, x, y, z, sx = 1, sy = 1, sz = 1]) => s.form(g, c, lage(x, y, z, 0, sx, sy, sz))); return s.netz().geometry; }, weiss = 0xffffff, schwarz = 0x1c2350;
+    const koerper = teil([new THREE.CapsuleGeometry(0.44, 0.5, 4, 12), weiss, 0, 0.78, 0], ...[-0.2, 0.2].map(x => [new THREE.SphereGeometry(0.15, 8, 6), weiss, x, 0.08, 0.14, 1, 0.7, 1.3])), gesicht = teil([new THREE.SphereGeometry(0.35, 12, 9), weiss, 0, 1.06, 0.2, 1, 0.72, 0.85], ...[-0.13, 0.13].map(x => [new THREE.SphereGeometry(0.068, 7, 6), schwarz, x, 1.09, 0.47, 1, 1.6, 1])), arm = new THREE.CapsuleGeometry(0.115, 0.34, 3, 8).translate(0, 0.26, 0);
+    const farben = [0xff5d73, 0xffc531, 0x35c987, 0x2f9df0, 0x9a71ef, 0xff8a2b, 0xff8fc0].map(c => new THREE.Color(c)), n = plaetze.length, glatt = stoff(0xffffff, 0.6);
+    const netze = [new THREE.InstancedMesh(koerper, glatt, n), new THREE.InstancedMesh(gesicht, bunt, n), new THREE.InstancedMesh(arm, glatt, n * 2)]; netze.forEach(m => { m.frustumCulled = false; eltern.add(m); });
+    plaetze.forEach((_, i) => { const c = farben[(i * 5 + (i >> 2)) % 7]; netze[0].setColorAt(i, c); netze[2].setColorAt(i * 2, c); netze[2].setColorAt(i * 2 + 1, c); });
+    const basis = new THREE.Object3D(), a = new THREE.Object3D(); basis.add(a); let jubel = 0;
+    return { juble() { jubel = 2.2; }, takt(dt, t) {
+      jubel = Math.max(0, jubel - dt); const j = Math.min(1, jubel);
+      plaetze.forEach(([x, y, z, d], i) => {
+        const w = t * (2 + (i % 3) * 0.35) + i * 1.7, welle = Math.max(0, Math.sin(t * 1.1 - i * 0.22)) ** 8, hoch = Math.max(j, welle); basis.position.set(x, y + Math.abs(Math.sin(w * (1 + j))) * (0.08 + 0.35 * hoch), z); basis.rotation.set(0, d, Math.sin(w) * 0.06); basis.updateMatrix(); netze[0].setMatrixAt(i, basis.matrix); netze[1].setMatrixAt(i, basis.matrix);
+        [-1, 1].forEach((s, k) => { a.position.set(s * 0.4, 0.86, 0.05); a.rotation.set(0, 0, -s * (2.35 - 1.95 * hoch + Math.sin(w * 2 + k) * 0.22)); a.updateMatrix(); a.matrixWorld.multiplyMatrices(basis.matrix, a.matrix); netze[2].setMatrixAt(i * 2 + k, a.matrixWorld); });
+      }); netze.forEach(m => { m.instanceMatrix.needsUpdate = true; });
+    } };
+  }
   const geo = {
     rahmen: rundkasten(PLATTE.b + 0.3, 0.34, PLATTE.t + 0.3), glas: new THREE.PlaneGeometry(PLATTE.b - 0.1, PLATTE.t - 0.1).rotateX(-Math.PI / 2),
     treffer: new THREE.BoxGeometry(3.75, 0.5, 3.9), insel: rundkasten(8.4, 1.1, 4.6, 0.8), stufe: rundkasten(7.4, 0.9, 3.8, 0.7),
@@ -251,7 +300,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   // Räumt das vorige Spiel weg und liefert eine leere Gruppe für das nächste
   function buehne() {
     if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
-    effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = [];
+    effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = []; duPfeil.visible = false;
     bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; wasserfarbe(); kameraFn = null; feier = null; schnitt = true; return bruecke;
   }
 
@@ -307,7 +356,7 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   // ---- Kamera und Bild ----
   const blick = new THREE.Vector3(0, 0, -6), ort = new THREE.Vector3(0, 7, 9);
-  let rueck = 1, menue = true, schaerfe = 2, langsam = 0;
+  let rueck = 1, menue = true, schaerfe = 2, langsam = 0, oben = 0, unten = 0, schub = 0;
   function groesse() {
     const b = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, schaerfe)); renderer.setSize(b, h, false);
@@ -325,16 +374,17 @@ export function erstelleWelt(canvas, modelle = {}) {
     if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }
     else if (menue) { const d = weite(kamera.aspect > 1 ? 3.9 : 2.9, kamera.aspect > 1 ? 8.2 : 9.8), y = kamera.aspect > 1 ? 1 : -0.4; const x = kamera.aspect > 1 ? 0.75 : 0; zielOrt = new THREE.Vector3(x + Math.sin(t * 0.25) * 0.4, y + 0.7, 0.6 + d); zielBlick = new THREE.Vector3(x, y, 0); }
     else if (kameraFn) { const k = kameraFn(); zielOrt = new THREE.Vector3(k[0], k[1], k[2]); zielBlick = new THREE.Vector3(k[3], k[4], k[5]); }
-    else { zielOrt = new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
+    else { zielOrt = new THREE.Vector3(f.x * 0.35, (kamera.aspect > 1 ? 8.6 : 7.8) * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
     if (schnitt) { schnitt = false; blick.copy(zielBlick); ort.copy(zielOrt); if (!menue) ort.add(new THREE.Vector3(3, 4, 5)); } // kurzer Anflug statt Flug durch die ganze Lagune
     ort.lerp(zielOrt, weich); blick.lerp(zielBlick, weich);
     kamera.position.copy(ort);
     if (beben > 0) { beben -= dt; const w = beben * 0.7; kamera.position.x += Math.sin(t * 71) * w; kamera.position.y += Math.sin(t * 93) * w; }
     kamera.lookAt(blick);
+    { const b = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, ziel = feier || menue ? 0 : (unten - oben) / 2; schub = Math.abs(ziel - schub) < 1 ? ziel : schub + (ziel - schub) * weich; if (schub) kamera.setViewOffset(b, h, 0, schub, b, h); else if (kamera.view?.enabled) kamera.clearViewOffset(); } // das Spielfeld rückt in den freien Bereich über der Frage
     for (const e of effekte) { e.t += dt; e.fn(Math.min(1, e.t / e.dauer)); if (e.t >= e.dauer && e.objekt) szene.remove(e.objekt); }
     effekte = effekte.filter(e => e.t < e.dauer);
     treibgut.forEach((m, i) => { m.position.y = m.userData.y + Math.sin(t * 1.3 + i) * 0.16; m.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.08; m.rotation.y += dt * 0.08; });
-    const hoch = Math.max(0, f.y); sonne.position.set(-9, 20 + hoch, f.z + 7); sonne.target.position.set(0, hoch, f.z - 6);
+    const hoch = Math.max(0, f.y); const quer = Math.abs(f.x) > 9 ? Math.round(f.x / 4) * 4 : 0, sz = quer ? 0 : -6; sonne.position.set(quer - 9, 20 + hoch, f.z + 13 + sz); sonne.target.position.set(quer, hoch, f.z + sz);
     wasser.material.uniforms.t.value = t; wasser.position.z = f.z - 60;
     wolken.position.z = f.z * 0.8;
     zuschauer.forEach((z, i) => { z.position.y = z.userData.y + Math.abs(Math.sin(t * 3.2 + i * 1.3)) * 0.5; z.userData.arme(2.6); });
@@ -348,7 +398,7 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   const strahl = new THREE.Raycaster();
   const boden = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  function aufBoden(x, y) { const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), kamera); return strahl.ray.intersectPlane(boden, new THREE.Vector3()); }
+  function aufBoden(x, y, hoch = 0) { boden.constant = -hoch; const r = canvas.getBoundingClientRect(); strahl.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), kamera); return strahl.ray.intersectPlane(boden, new THREE.Vector3()); }
   function getroffen(x, y, platten) {
     const r = canvas.getBoundingClientRect();
     strahl.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), kamera);
@@ -357,7 +407,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   }
   // Abstand, aus dem eine halbe Breite ins Bild passt, mindestens aber min
   const weite = (halb, min) => Math.max(min, halb / (Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect));
-  return { wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  return { wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
@@ -377,4 +427,13 @@ function baueFigur(farbe) {
   };
   aussen.userData.arme(0.3);
   return aussen;
+}
+
+// Mitspieler für große Gruppen: gleiche Gestalt, aber aus nur fünf Netzen statt siebzehn
+function kleineFigur(farbe, sammler) {
+  const aussen = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.4); aussen.add(g); const o = (x, y, z, sx = 1, sy = 1, sz = 1) => lage(x, y, z, 0, sx, sy, sz);
+  s.form(new THREE.CapsuleGeometry(0.52, 0.6, 5, 14), farbe, o(0, 1.06, 0)); s.form(new THREE.SphereGeometry(0.4, 12, 9), 0xffffff, o(0, 1.38, -0.24, 1, 0.72, 0.85)); [-0.15, 0.15].forEach(x => s.form(new THREE.SphereGeometry(0.075, 7, 6), FARBEN.tinte, o(x, 1.42, -0.55, 1, 1.6, 1))); s.form(new THREE.TorusGeometry(0.52, 0.085, 6, 20).rotateX(Math.PI / 2), 0xffffff, o(0, 0.82, 0));
+  const leib = s.netz(); leib.castShadow = true; g.add(leib); const armform = new THREE.CapsuleGeometry(0.14, 0.34, 3, 8), beinform = new THREE.CapsuleGeometry(0.16, 0.16, 3, 8);
+  const arme = [-1, 1].map(r => { const a = new THREE.Group(); a.position.set(r * 0.5, 1.18, 0); netz(armform, haut, r * 0.08, -0.24, 0, a).castShadow = false; g.add(a); return a; }), beine = [-1, 1].map(r => { const b = new THREE.Group(); b.position.set(r * 0.24, 0.46, 0); netz(beinform, haut, 0, -0.18, 0, b).castShadow = false; g.add(b); return b; });
+  aussen.userData = { koerper: g, arme: w => { arme[0].rotation.z = -w; arme[1].rotation.z = w; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;
 }

@@ -54,8 +54,8 @@
         },
         {
           "spiel": "steine",
-          "thema": "satzglieder",
-          "level": 0,
+          "thema": "praeteritum",
+          "level": 1,
           "aufgaben": 5
         },
         {
@@ -119,6 +119,9 @@
       "jahrgang": "5, 6",
       "titel": "Starke Verben im Präteritum",
       "aufgabe": "Welches Verb ändert im Präteritum seinen Stammvokal?",
+      "kurz": "Welches Verb ändert den Stammvokal?",
+      "jaNein": "„[Antwort]“: Ändert sich der Stammvokal?",
+      "sammeln": "Sammle Verben, die ihren Stammvokal ändern",
       "erklaerungFalsch": "Der Stammvokal bleibt gleich.",
       "erklaerungRichtig": "Der Stammvokal ändert sich.",
       "lesezeit": 1.5,
@@ -486,6 +489,7 @@
       "jahrgang": "5, 6",
       "titel": "das oder dass?",
       "aufgabe": "Welches Wort passt in die Lücke?",
+      "kurz": "das oder dass?",
       "erklaerungFalsch": "",
       "erklaerungRichtig": "",
       "lesezeit": 1.5,
@@ -591,6 +595,8 @@
       "jahrgang": "5, 6",
       "titel": "Wortarten erkennen",
       "aufgabe": "Welche Wortart ist das?",
+      "kurz": "Welche Wortart?",
+      "jaNein": "Ist „[Aufgabe]“ ein [Antwort]?",
       "lesezeit": 1.5,
       "zeitstrafe": 5,
       "level": [
@@ -708,6 +714,8 @@
       "jahrgang": "5, 6",
       "titel": "Satzglieder bestimmen",
       "aufgabe": "Welches Satzglied steht in Großbuchstaben?",
+      "kurz": "Welches Satzglied?",
+      "jaNein": "[Aufgabe] Großgeschrieben: [Antwort]?",
       "lesezeit": 1.5,
       "zeitstrafe": 5,
       "level": [

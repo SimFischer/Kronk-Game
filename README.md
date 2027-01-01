@@ -1,17 +1,17 @@
 # Platsch! Die Lernshow
 
-3D-Lernspiel für den Unterricht. Zehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit:
+3D-Lernspiel für den Unterricht. Zehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
 
 - **Glasbrücke:** Nur die richtige Platte trägt.
-- **Türenlauf:** Nur die richtige Tür geht auf.
+- **Türenlauf:** Alle rennen gleichzeitig auf die Türen zu. Nur die richtige geht auf.
 - **Dünnes Eis:** Frei über das Eis laufen. Nur Schollen mit richtigen Antworten halten.
 - **Sprungturm:** Das richtige Trampolin katapultiert ein Stockwerk höher.
 - **Rotes Licht:** Stimmt die Aussage, wird gerannt. Stimmt sie nicht, heißt es stehen bleiben.
-- **Rollende Steine:** Rechtzeitig auf die richtige Spur wechseln.
-- **Irrgarten:** An jeder Kreuzung den richtigen Weg wählen. Aufgaben können hier aufeinander aufbauen.
+- **Rollende Kugeln:** Bergauf laufen, richtige Wörter einsammeln und falschen Kugeln ausweichen.
+- **Irrgarten:** Wettlauf durch Hecken und Sackgassen, während das Wasser steigt. Der richtige Weg ist der schnellste. Aufgaben können hier aufeinander aufbauen.
 - **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.
 - **Eierjagd:** Frei durch eine Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen. Drei Computerfiguren spielen mit.
-- **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show.
+- **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show. Laufen, springen, Hindernissen ausweichen, Tore durch Lösen öffnen und oben die schwingende Krone greifen.
 
 Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, die Eierjagd Nester. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
 
@@ -50,7 +50,11 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 |---|---|
 | `inhalte/aufgaben.json` | alle Shows, Themen und Aufgaben |
 | `spiel.js` | Spielregeln, Zeitmessung, Menü |
-| `spiele.js` | die vier Minispiele |
+| `spiele.js` | Glasbrücke, Dünnes Eis, Sprungturm, Startbild |
+| `spiele-mehr.js` | Brückenbauer, Rotes Licht |
+| `rennen.js` | Türenlauf, Rollende Kugeln, Irrgarten |
+| `eierjagd.js` | Eierjagd |
+| `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt und Spielfigur |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |
@@ -71,4 +75,4 @@ Das Spiel hat bewusst weder Musik noch Töne, damit es im Klassenraum mit vielen
 
 Bestzeiten und Entwürfe bleiben im Browser des jeweiligen Geräts. Das Spiel lädt keine Dateien von anderen Anbietern.
 
-Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js`, `spiele.js`, `welt.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.
+Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html` und allen `.js`-Dateien im Hauptordner überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.

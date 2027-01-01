@@ -1,9 +1,9 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=8';
-import { erstelleSpiele } from './spiele.js?v=8';
-import { NESTFARBEN } from './eierjagd.js?v=8';
-import { ladeModelle } from './modelle.js?v=8';
-import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, SPIELE } from './aufgaben.js?v=8';
+import { erstelleWelt } from './welt.js?v=9';
+import { erstelleSpiele } from './spiele.js?v=9';
+import { NESTFARBEN } from './eierjagd.js?v=9';
+import { ladeModelle } from './modelle.js?v=9';
+import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, SPIELE } from './aufgaben.js?v=9';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -21,8 +21,8 @@ const warte = s => bewege(s, () => {});
 
 // ---- Bestzeiten bleiben nur auf diesem Gerät ----
 // Die Glasbrücke behält ihren alten Schlüssel, damit frühere Bestzeiten erhalten bleiben
-const schluessel = (satz, i, spiel) => `glasbruecke:inhalte/${satz.id}.json:${i}${spiel === 'bruecke' ? '' : ':' + spiel}`;
-const showSchluessel = show => `glasbruecke:show/${show.id}`;
+const schluessel = (satz, i, spiel) => `platsch9:${satz.id}:${i}${spiel === 'bruecke' ? '' : ':' + spiel}`;
+const showSchluessel = show => `platsch9:show/${show.id}`;
 const bestzeit = k => { try { const z = parseFloat(localStorage.getItem(k)); return z >= 0 ? z : null; } catch { return null; } };
 const merke = (k, s) => { try { localStorage.setItem(k, s); } catch { /* privater Modus */ } };
 
@@ -125,20 +125,22 @@ function zeigeMenue() {
   $('klassenwahl').replaceChildren(`${wahl.fach}${wahl.klasse ? `, Klasse ${wahl.klasse}` : ''}`, el('small', 'Klasse wechseln'));
   if (direktThema) return zeigeUeben(direktThema);
   zeigePult(direktShow ? [direktShow] : showsFuer());
-  if (ausUeben) { ausUeben = false; zeigeUeben(); }
+  if (ausUeben) { ausUeben = false; if (!direktShow) zeigeUeben(); }
 }
 
 // ---- Ablauf: Ein Programm besteht aus Runden. Einzeln üben ist ein Programm mit einer Runde ----
 // Der Kronenturm mischt die Aufgaben aller Runden einer Show. Jede bringt dafür ihre eigene Fragestellung mit
 function rundenVon(show, saetze = sammlung.saetze) {
   const finde = x => saetze.find(s => s.id === x.thema), mix = show.runden.flatMap(x => { const satz = finde(x); return satz ? rundenPaare(satz, x.level).map(p => ({ ...p, satz })) : []; }).filter((p, i, a) => a.findIndex(q => q.richtig === p.richtig && q.falsch === p.falsch && q.frage === p.frage) === i);
-  return show.runden.map(x => { const satz = finde(x); return satz && { spiel: x.spiel, satz, paare: x.spiel === 'krone' ? mix : rundenPaare(satz, x.level, x.spiel), kette: istKette(satz, x), anzahl: x.aufgaben, limit: 0 }; }).filter(x => x?.paare.length);
+  return show.runden.map(x => { const satz = finde(x); return satz && { spiel: x.spiel, satz, paare: x.spiel === 'krone' ? mix : rundenPaare(satz, x.level, x.spiel), quellen: show.runden.map(y => ({ satz: finde(y), level: y.level })).filter(q => q.satz), kette: istKette(satz, x), anzahl: anzahlFuer(x.spiel, x.aufgaben), limit: 0 }; }).filter(x => x?.paare.length);
 }
+// Große Spiele brauchen weniger Aufgaben, sonst dauern sie zu lange
+const anzahlFuer = (spiel, n) => spiel === 'bauen' ? Math.min(4, n) : spiel === 'krone' ? Math.max(3, Math.min(4, n)) : spiel === 'irrgarten' ? Math.min(6, n) : spiel === 'steine' ? Math.max(5, Math.min(8, n)) : n;
 // Im Irrgarten können Aufgaben aufeinander aufbauen, dann bleibt ihre Reihenfolge fest
 const istKette = (satz, x) => x.spiel === 'irrgarten' && (x.level ? [satz.level[x.level - 1]] : satz.level).every(l => l?.kette);
 function starteLevel(satz, i, spiel) {
   const l = satz.level[i], naechstes = rundenPaare(satz, i + 2, spiel).length ? satz.level[i + 1] : null;
-  starteRunde({ titel: l.name, schluessel: schluessel(satz, i, spiel), nochmal: () => starteLevel(satz, i, spiel), weiter: naechstes && !probe && [naechstes.name, () => starteLevel(satz, i + 1, spiel)], ergebnisse: [], runden: [{ spiel, satz, paare: rundenPaare(satz, i + 1, spiel), kette: istKette(satz, { spiel, level: i + 1 }), anzahl: spiel === 'bauen' ? Math.min(4, l.reihen) : spiel === 'jagd' ? 8 : l.reihen, limit: spiele[spiel].frei ? 0 : l.zeitlimit }] }, 0);
+  starteRunde({ titel: l.name, schluessel: schluessel(satz, i, spiel), nochmal: () => starteLevel(satz, i, spiel), weiter: naechstes && !probe && [naechstes.name, () => starteLevel(satz, i + 1, spiel)], ergebnisse: [], runden: [{ spiel, satz, paare: rundenPaare(satz, i + 1, spiel), kette: istKette(satz, { spiel, level: i + 1 }), quellen: [{ satz, level: i + 1 }], anzahl: spiel === 'jagd' ? 8 : anzahlFuer(spiel, l.reihen), limit: spiele[spiel].frei ? 0 : l.zeitlimit }] }, 0);
 }
 function starteShow(show, saetze) {
   starteRunde({ titel: show.titel, show: true, schluessel: showSchluessel(show), nochmal: () => starteShow(show, saetze), ergebnisse: [], runden: rundenVon(show, saetze) }, 0);
@@ -160,8 +162,8 @@ function starteRunde(programm, nr) {
 // Erst eine richtige, dann eine falsche Antwort. Ein Abbruch leert die Bewegungen, damit endet auch diese Schleife
 async function fuehreVor(art, stift) {
   for (;;) {
-    const spiel = art.baue(2, art.plaetze), d = demo = { spiel, stift, entscheide: null };
-    if (art.jagd) { spiel.starte(art.probe, true); d.wahl = true; await warte(20); continue; }
+    const spiel = art.baue(art.rennen ? 3 : 2, art.plaetze), d = demo = { spiel, stift, entscheide: null };
+    if (art.jagd || art.rennen) { spiel.starte(art.jagd ? art.probe : art.probe(), true); d.wahl = true; await warte(20); continue; }
     for (const [i, ok] of [true, false].entries()) {
       const { o, k, g } = probeAufgabe(spiel, art, i, ok); spiel.zeige(i, o); await warte(1.2); d.wahl = true;
       let wert = k; if (spiel.vor || spiel.laufe) { const ergebnis = new Promise(fertig => { d.entscheide = fertig; }); if (spiel.vor) spiel.vor(ok); else spiel.laufe(k); wert = await ergebnis; d.entscheide = null; if (spiel.laufe) wert = k; } d.wahl = false;
@@ -172,32 +174,32 @@ async function fuehreVor(art, stift) {
 }
 function probeAufgabe(spiel, art, i, ok) {
   if (art === spiele.bauen) return { o: [2, 0, 1].map(nr => ({ text: ['Zuerst', 'Danach', 'Zum Schluss'][nr], nr })) };
-  if (art === spiele.licht) { const o = [{ text: 'Stehen', gut: !ok }, { text: 'Rennen', gut: ok }]; o.aussage = ok ? 'Eis ist kalt.' : 'Feuer ist kalt.'; return { o, k: 1, g: 0 }; }
+  if (art === spiele.licht) { const o = [{ text: 'Stehen', gut: !ok }, { text: 'Rennen', gut: ok }]; return { o, k: 1, g: 0 }; }
   const sechs = art.plaetze === 6, g = sechs ? 2 : i; return { g, k: ok ? g : sechs ? 3 : 0, o: Array.from({ length: art.plaetze }, (_, k) => { const gut = sechs ? k % 2 === 0 : k === g; return { text: gut ? 'richtig' : 'falsch', gut }; }) };
 }
 async function beginne(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel];
-  demo = null; bewegungen = []; $('ansage').hidden = true;
+  demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', runde.spiel === 'bauen');
   const plaetze = art.plaetze > 3 ? art.plaetze : art.plaetze === 3 && runde.paare.some(p => p.falsch2) ? 3 : 2;
   lauf = { programm, nr, runde, art, plaetze, satz: runde.satz, n: runde.anzahl, bild: art.baue(runde.anzahl, plaetze), stapel: [], wieder: null, letztes: null, index: 0, zeit: 0, strafen: 0, lesen: 0, frist: 0, stuerze: 0, fehler: new Map(), phase: 'warten' };
   welt.zeigeMenue(false);
   $('anzeige').hidden = false; $('zurueck').textContent = menueText(); $('antworten').replaceChildren();
   $('fortschritt').replaceChildren(...Array.from({ length: lauf.n }, () => el('i')));
-  $('runde').textContent = programm.show ? `Runde ${nr + 1} von ${programm.runden.length}: ${SPIELE[runde.spiel]}` : SPIELE[runde.spiel]; $('auftrag').textContent = ''; $('frage').textContent = runde.satz.titel;
+  $('runde').textContent = programm.show ? `Runde ${nr + 1} von ${programm.runden.length}: ${SPIELE[runde.spiel]}` : SPIELE[runde.spiel]; $('auftrag').textContent = ''; $('frage').textContent = runde.satz.kurz || runde.satz.aufgabe; $('platz').hidden = true;
   document.activeElement?.blur?.();
   for (const x of programm.show ? ['3', '2', '1'] : []) { rufe(x, 0.7); await warte(0.6); }
-  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else zeigeAufgabe(); if (!art.frei || welt.seite() < 1.75) melde(art.tipp, 3); // am Handy im Querformat läge der Tipp auf den Karten
+  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else if (art.rennen) starteRennen(); else zeigeAufgabe(); $('springen').hidden = !lauf.bild.springe; melde(art.tipp, 3);
 }
 // ---- Eierjagd: läuft ohne einzelne Fragen durch, bis genug Eier im richtigen Nest liegen ----
 function starteJagd() {
-  const l = lauf, j = mische(l.runde.paare)[0], nester = mische(j.nester).slice(0, 4), zeile = el('span', '', 'nester'); l.bild.starte({ nester });
+  const l = lauf, j = mische(l.runde.paare)[0], nester = mische(j.nester).slice(0, 4), zeile = el('span', '', 'nester'), traegt = el('span', 'Hol dir ein Ei!', 'traegt'); l.traegt = traegt; l.bild.starte({ nester });
   nester.forEach((n, i) => { const x = el('span', n.name); x.style.setProperty('--n', '#' + NESTFARBEN[i].toString(16).padStart(6, '0')); zeile.append(x); });
-  $('auftrag').textContent = j.frage; $('frage').replaceChildren(zeile); $('vorlesen').textContent = `${j.frage} Nester: ${nester.map(n => n.name).join(', ')}.`;
+  $('auftrag').textContent = j.frage === l.satz.aufgabe && l.satz.kurz || j.frage; $('frage').replaceChildren(zeile, traegt); $('vorlesen').textContent = `${j.frage} Nester: ${nester.map(n => n.name).join(', ')}.`;
   l.lesen = 0; l.phase = 'waehlen'; zeigeStand();
 }
 function zeigeStand() {
   $('stand').replaceChildren(...lauf.bild.spieler.map(p => { const z = el('li', p.name); z.style.setProperty('--n', '#' + (p.farbe || 0xff7a2a).toString(16).padStart(6, '0')); z.append(el('b', p.platz ? `${p.platz}. Platz` : `${p.punkte}/${lauf.n}`)); return z; })); $('stand').hidden = false;
-  $('stand').style.setProperty('--unter', $('aufgabe').getBoundingClientRect().bottom + 12 + 'px');
+  $('stand').style.setProperty('--unter', $('kopf').getBoundingClientRect().bottom + 12 + 'px');
 }
 function eiImNest({ wer, gut, text, paar, nest, richtig, platz }) {
   const l = lauf; zeigeStand(); if (!wer.ich) { if (platz) melde(`${wer.name} ist fertig!`, 1.6); return; }
@@ -207,15 +209,43 @@ function eiImNest({ wer, gut, text, paar, nest, richtig, platz }) {
   }
   l.stuerze++; l.strafen += l.satz.zeitstrafe; l.fehler.set(paar, (l.fehler.get(paar) || 0) + 1); rufe(l.art.sturz, 0.9); melde(`${text} → ${richtig.name}${paar.hinweis ? '. ' + paar.hinweis : ''}`, 4);
 }
+// ---- Rennspiele: Alle laufen gleichzeitig durch. Das Spiel meldet, was passiert, und fragt Aufgaben der Reihe nach ab ----
+function stelleAufgabe(l, p) {
+  const o = mische([{ text: p.richtig, gut: true }, ...(l.plaetze === 3 ? [p.falsch, p.falsch2] : mische([p.falsch, p.falsch2].filter(Boolean)).slice(0, 1)).filter(Boolean).map(text => ({ text }))]); while (o.length < l.plaetze) o.splice(l.runde.spiel === 'irrgarten' ? 1 : Math.floor(Math.random() * (o.length + 1)), 0, null);
+  const satz = p.satz || l.satz; return { paar: p, o, frage: p.frage || satz.kurz || satz.aufgabe, auftrag: p.frage ? satz.kurz || satz.aufgabe : '' };
+}
+function starteRennen() {
+  const l = lauf, { spiel, paare, kette, quellen } = l.runde;
+  l.aufgaben = spiel === 'steine' ? mische(paare)[0] : spiel === 'krone' ? finaltore(quellen, l.n, mische) : Array.from({ length: l.n }, (_, i) => stelleAufgabe(l, l.letztes = kette ? paare[i % paare.length] : ziehe()));
+  if (spiel === 'krone' && l.aufgaben.length !== l.n) { l.n = l.aufgaben.length; $('fortschritt').replaceChildren(...l.aufgaben.map(() => el('i'))); }
+  const gut = l.programm.ergebnisse.filter(e => e.platz && e.platz <= 3).length; l.lesen = 0; l.phase = 'waehlen'; l.bild.starte(l.aufgaben, false, gut); if (spiel === 'steine') zeigeFrage({ frage: l.aufgaben.frage });
+}
+function zeigeFrage({ frage, auftrag = '', o, bloecke, teile }) { $('auftrag').textContent = auftrag; $('frage').textContent = frage; $('vorlesen').textContent = [auftrag, frage, ...(o || bloecke || (teile || []).map(text => ({ text }))).filter(Boolean).map(x => x.text)].join('. '); }
+function rennEreignis(e) {
+  const l = lauf; if (l?.phase !== 'waehlen') return;
+  if (e.art === 'frage') zeigeFrage(e.aufgabe);
+  else if (e.art === 'weiter') { [...$('fortschritt').children].forEach((x, i) => x.classList.toggle('ok', i < e.bis)); if (e.text) melde(e.text, 2.2); }
+  else if (e.art === 'hinweis') melde(e.text, 2.4);
+  else if (e.art === 'falsch') {
+    const p = e.paar, erkl = p.hinweis || (p.satz || l.satz)[e.text && e.text === p.falsch ? 'erklaerungFalsch' : 'erklaerungRichtig']; l.stuerze++; l.strafen += l.satz.zeitstrafe; l.fehler.set(p, (l.fehler.get(p) || 0) + 1); rufe(e.ruf || l.art.sturz, 0.9); melde(`${e.loesung || fuelle(p)}${erkl ? ` (${erkl})` : ''}`, 5);
+    if (!l.runde.kette && Array.isArray(l.aufgaben) && e.nr + 2 < l.n && l.aufgaben[e.nr].o) l.aufgaben[e.nr + 2] = stelleAufgabe(l, p); // kommt zwei Tore später noch einmal dran
+  } else if (e.art === 'ziel') { l.platz = e.platz; l.verpasst = e.verpasst; stopp(); l.bild.siegerehrung(); ziel(); }
+}
+let standUhr = 0;
+function zeigeRang(dt) {
+  if ((standUhr -= dt) > 0) return; standUhr = 0.2; const l = lauf, r = l.bild.rang?.(), t = l.bild.traegt?.();
+  if (r) { $('platz').hidden = false; $('platz').replaceChildren('Platz ', el('b', String(r.platz)), ` von ${r.von}`, ...(r.quote ? [el('span', `${Math.min(r.drin, r.quote)} von ${r.quote} im Ziel`, 'quote')] : [])); }
+  if (t !== undefined && l.traegt && l.traegt.dataset.t !== t.join()) { l.traegt.dataset.t = t.join(); l.traegt.replaceChildren(t[0], ...(t[1] ? [el('b', t[1])] : [])); }
+}
 // Steuerknüppel: erscheint dort, wo der Finger aufsetzt. Kurzes Tippen läuft zu einer Stelle, am Computer gehen auch Pfeiltasten
 let griff = null; const tasten = new Set(), RICHTUNG = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], a: [-1, 0], d: [1, 0], w: [0, -1], s: [0, 1] };
-function stopp() { griff = null; tasten.clear(); $('knueppel').hidden = $('stand').hidden = true; lauf?.bild.lenke?.(0, 0); }
+function stopp() { griff = null; tasten.clear(); $('knueppel').hidden = $('stand').hidden = $('springen').hidden = true; lauf?.bild.lenke?.(0, 0); }
 function ziehKnueppel(e) {
   if (!griff || e.pointerId !== griff.id) return; const dx = e.clientX - griff.x, dy = e.clientY - griff.y, l = Math.hypot(dx, dy), k = Math.min(1, 48 / (l || 1)); if (l < 9 && !griff.weit) return; griff.weit = true;
   Object.assign($('knueppel').style, { left: griff.x + 'px', top: griff.y + 'px' }); $('knueppel').hidden = false; $('knueppel').firstChild.style.transform = `translate(${dx * k}px, ${dy * k}px)`;
   const v = Math.min(1, l / 40); lauf?.bild.lenke?.(dx / (l || 1) * v, dy / (l || 1) * v);
 }
-function lassLos(e) { if (!griff || e.pointerId !== griff.id) return; const g = griff; griff = null; $('knueppel').hidden = true; lauf?.bild.lenke?.(0, 0); if (!g.weit && e.type === 'pointerup') lauf?.bild.laufe?.(welt.aufBoden(e.clientX, e.clientY)); }
+function lassLos(e) { if (!griff || e.pointerId !== griff.id) return; const g = griff; griff = null; $('knueppel').hidden = true; lauf?.bild.lenke?.(0, 0); if (!g.weit && e.type === 'pointerup') lauf?.bild.laufe?.(welt.aufBoden(e.clientX, e.clientY, lauf.bild.boden?.() || 0)); }
 addEventListener('pointermove', ziehKnueppel); addEventListener('pointerup', lassLos); addEventListener('pointercancel', lassLos); addEventListener('blur', () => { tasten.clear(); lauf?.bild.lenke?.(0, 0); });
 const nachTasten = () => { let x = 0, z = 0; tasten.forEach(t => { x += RICHTUNG[t][0]; z += RICHTUNG[t][1]; }); lauf?.bild.lenke?.(x, z); };
 addEventListener('keyup', e => { const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (tasten.delete(t)) nachTasten(); });
@@ -232,7 +262,7 @@ function zeigeAufgabe() {
   const o = l.runde.spiel === 'bauen' ? gemischteTeile(p) : l.runde.spiel === 'licht' ? behauptung(p) : l.plaetze === 6 ? eisfeld(p) : mische([{ text: p.richtig, gut: true }, ...(l.plaetze === 3 ? falsche : mische(falsche).slice(0, 1))]);
   while (!l.art.frei && o.length < l.plaetze) o.splice(Math.floor(Math.random() * (o.length + 1)), 0, null);
   l.antworten = o; l.richtig = o.findIndex(x => x?.gut); l.bild.zeige(l.index, o);
-  const aufgabe = (p.satz || l.satz).aufgabe; $('auftrag').textContent = l.art.auftrag || (p.frage || o.aussage ? aufgabe : ''); $('frage').textContent = o.aussage || p.frage || aufgabe;
+  const aufgabe = (p.satz || l.satz).kurz || (p.satz || l.satz).aufgabe; $('auftrag').textContent = l.art.auftrag || (p.frage && !o.aussage ? aufgabe : ''); $('frage').textContent = o.aussage || p.frage || aufgabe;
   const orte = l.art.frei ? o.map((_, k) => `Karte ${k + 1}`) : o.length === 6 ? o.map((_, k) => `Scholle ${k + 1}`) : o.length === 3 ? ['Links', 'Mitte', 'Rechts'] : ['Links', 'Rechts'];
   $('vorlesen').textContent = (o.aussage ? o.aussage + ' ' : p.frage ? p.frage + ' ' : '') + o.map((x, k) => x && `${orte[k]}: ${x.text}.`).filter(Boolean).join(' ');
   // Auf schmalen Handys stehen die Antworten zusätzlich groß unten
@@ -245,7 +275,7 @@ function gemischteTeile(p) { const o = p.teile.map((text, nr) => ({ text, nr }))
 // Aus einem Aufgabenpaar wird eine Aussage, die stimmt oder nicht
 function behauptung(p) {
   const stimmt = Math.random() < 0.5, a = stimmt ? p.richtig : p.falsch2 && Math.random() < 0.5 ? p.falsch2 : p.falsch, o = [{ text: 'Stehen', gut: !stimmt, still: true }, { text: 'Rennen', gut: stimmt, still: true }];
-  o.aussage = !p.frage ? a : /_{2,}/.test(p.frage) ? p.frage.replace(/_{2,}/, () => a) : `${p.frage}${/[?:]$/.test(p.frage) ? '' : ':'} ${a}`; return o;
+  o.aussage = jaNeinFrage(p.satz || lauf.satz, p, a); return o;
 }
 // Sechs Schollen: ohne eigene Frage drei richtige und drei falsche Wörter aus verschiedenen Aufgaben, sonst zwei richtige und vier falsche
 function eisfeld(p) {
@@ -289,18 +319,19 @@ function zeitAbgelaufen() {
 }
 function werte(liste) { const w = el('div', '', 'werte'); liste.forEach(([a, b]) => { const d = el('div'); d.append(el('strong', a), el('span', b)); w.append(d); }); return w; }
 async function ziel() {
-  const l = lauf, { programm } = l; l.phase = 'ende';
+  const l = lauf, { programm } = l; l.phase = 'ende'; const r = l.bild.rang?.(); l.platz ??= r?.platz; if (r?.quote && l.platz > r.quote) { l.strafen += l.satz.zeitstrafe; l.zuspaet = r.quote; }
   const s = Math.round(gesamt() * 10) / 10; programm.ergebnisse[l.nr] = { spiel: l.runde.spiel, zeit: s, stuerze: l.stuerze, fehler: l.fehler, platz: l.platz };
   const fertig = l.nr === programm.runden.length - 1, summe = Math.round(programm.ergebnisse.reduce((a, e) => a + e.zeit, 0) * 10) / 10;
-  rufe(l.platz ? `${l.platz}. Platz!` : 'Geschafft!', fertig ? 1.9 : 1.2); welt.zeigeZiel(l.bild.ziel); welt.konfetti(l.bild.ziel.z, l.bild.ziel.y);
+  rufe(l.verpasst ? 'Krone verpasst!' : l.platz ? `${l.platz}. Platz!` : 'Geschafft!', fertig ? 1.9 : 1.2); welt.zeigeZiel(l.bild.ziel); welt.konfetti(l.bild.ziel.z, l.bild.ziel.y);
   const f = welt.figur, u = f.userData, y = l.bild.ziel.y;
   await bewege(fertig ? 2 : 1.3, p => { f.position.y = y + Math.abs(Math.sin(p * Math.PI * 3)) * 0.9; f.rotation.y = p * Math.PI * 2; u.arme(2.6); });
-  if (!fertig) return dialog('Runde geschafft!', [werte([[`${zahl(s)} s`, 'Diese Runde'], [`${zahl(summe)} s`, 'Gesamtzeit'], ...(l.platz ? [[`${l.platz}.`, 'Platz']] : [])]), el('p', `Als Nächstes: ${SPIELE[programm.runden[l.nr + 1].spiel]}`)], [['Nächste Runde', () => starteRunde(programm, l.nr + 1)]]);
-  const alt = bestzeit(programm.schluessel), rekord = alt === null || summe < alt; if (rekord && !probe) merke(programm.schluessel, summe);
-  const stuerze = programm.ergebnisse.reduce((a, e) => a + e.stuerze, 0), teile = [werte([[`${zahl(summe)} s`, rekord ? 'Neue Bestzeit' : `Bestzeit ${zahl(alt)} s`], [String(stuerze), 'Fehler'], ...(!programm.show && l.platz ? [[`${l.platz}.`, 'Platz']] : [])])];
-  if (programm.show) { const t = el('ol', '', 'runden'); programm.ergebnisse.forEach(e => { const z = el('li'); z.append(marke(e.spiel), SPIELE[e.spiel], el('strong', `${zahl(e.zeit)} s`)); t.append(z); }); teile.push(t); }
-  dialog(programm.show ? 'Show geschafft!' : 'Geschafft!', [...teile, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
-    [...(programm.weiter ? [programm.weiter] : []), ['Noch einmal', programm.nochmal, !!programm.weiter], [menueText(), zeigeMenue, true]]);
+  const nochmal = l.verpasst && ['Noch einmal klettern', () => starteRunde(programm, l.nr)], zusatz = l.zuspaet ? [el('p', `Nur die ersten ${l.zuspaet} kommen ohne Strafe weiter: ${l.satz.zeitstrafe} Strafsekunden.`)] : l.verpasst ? [el('p', 'Ein anderer war schneller. Hol dir die Krone im nächsten Versuch!')] : [];
+  if (!fertig) return dialog('Runde geschafft!', [werte([[`${zahl(s)} s`, 'Diese Runde'], [`${zahl(summe)} s`, 'Gesamtzeit'], ...(l.platz ? [[`${l.platz}.`, 'Platz']] : [])]), ...zusatz, el('p', `Als Nächstes: ${SPIELE[programm.runden[l.nr + 1].spiel]}`)], [['Nächste Runde', () => starteRunde(programm, l.nr + 1)], ...(nochmal ? [[...nochmal, true]] : [])]);
+  const alt = bestzeit(programm.schluessel), rekord = alt === null || summe < alt; if (rekord && !probe && !l.verpasst) merke(programm.schluessel, summe);
+  const stuerze = programm.ergebnisse.reduce((a, e) => a + e.stuerze, 0), teile = [werte([[`${zahl(summe)} s`, l.verpasst ? 'Gesamtzeit' : rekord ? 'Neue Bestzeit' : `Bestzeit ${zahl(alt)} s`], [String(stuerze), 'Fehler'], ...(!programm.show && l.platz ? [[`${l.platz}.`, 'Platz']] : [])])];
+  if (programm.show) { const t = el('ol', '', 'runden'); programm.ergebnisse.forEach(e => { const z = el('li'); z.append(marke(e.spiel), SPIELE[e.spiel], el('strong', `${e.platz ? e.platz + '. Platz\n' : ''}${zahl(e.zeit)} s`)); t.append(z); }); teile.push(t); }
+  dialog(l.verpasst ? 'Krone verpasst!' : programm.show ? 'Show geschafft!' : 'Geschafft!', [...teile, ...zusatz, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
+    [...(nochmal && programm.show ? [nochmal] : []), ...(programm.weiter ? [programm.weiter] : []), [programm.show ? 'Neue Show' : 'Noch einmal', programm.nochmal, !!programm.weiter || !!(nochmal && programm.show)], [menueText(), zeigeMenue, true]]);
 }
 
 // ---- Editor: wird erst geladen, wenn ihn jemand öffnet ----
@@ -325,7 +356,7 @@ async function oeffneEditor() {
   stopp(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=8');
+    const { erstelleEditor } = await import('./editor.js?v=9');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -348,17 +379,22 @@ function folgeAdresse() {
 $('welt').addEventListener('pointerdown', e => {
   if (lauf?.bild.lenke) { if (lauf.phase !== 'ende' && !griff) { griff = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { $('welt').setPointerCapture(e.pointerId); } catch {} } return; }
   if (lauf?.phase !== 'waehlen' || !e.isPrimary) return;
-  const k = welt.getroffen(e.clientX, e.clientY, lauf.bild.treffer); if (k >= 0) lauf.bild.tippe ? lauf.bild.tippe(k) : waehle(k);
+  const k = welt.getroffen(e.clientX, e.clientY, lauf.bild.treffer); if (k < 0) return;
+  if (lauf.bild.zieh) { zug = { id: e.pointerId, k, x: e.clientX, y: e.clientY, an: false }; try { $('welt').setPointerCapture(e.pointerId); } catch {} } else lauf.bild.tippe ? lauf.bild.tippe(k) : waehle(k);
 });
+let zug = null; // ein Teil, das gerade mit dem Finger gezogen wird
+addEventListener('pointermove', e => { if (zug?.id !== e.pointerId) return; zug.an ||= Math.hypot(e.clientX - zug.x, e.clientY - zug.y) > 14; if (zug.an && lauf?.phase === 'waehlen') lauf.bild.zieh?.(zug.k, welt.aufBoden(e.clientX, e.clientY)); });
+['pointerup', 'pointercancel'].forEach(art => addEventListener(art, e => { if (zug?.id !== e.pointerId) return; const z = zug; zug = null; if (lauf?.phase !== 'waehlen' || !lauf.bild.zieh) return; if (z.an) lauf.bild.ablegen(z.k, art === 'pointerup' && welt.aufBoden(e.clientX, e.clientY)); else lauf.bild.tippe(z.k); }));
 addEventListener('keydown', e => {
-  if (lauf?.bild.lenke && $('dialog').hidden) { const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (RICHTUNG[t]) { e.preventDefault(); if (!e.repeat) { tasten.add(t); nachTasten(); } } return; }
+  if (lauf?.bild.lenke && $('dialog').hidden) { const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (t === ' ') { e.preventDefault(); if (!e.repeat) lauf.bild.springe?.(); } if (RICHTUNG[t]) { e.preventDefault(); if (!e.repeat) { tasten.add(t); nachTasten(); } } return; }
   if (e.repeat || lauf?.phase !== 'waehlen') return; const letzter = lauf.plaetze - 1;
   if (lauf.bild.tippe) { // freies Laufen: Pfeile bewegen, Zahlen laufen zur Scholle
     const pfeil = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0.2, -1], ArrowDown: [-0.2, 1] }[e.key]; if (pfeil) { e.preventDefault(); lauf.bild.pfeil?.(...pfeil); } else if (e.key >= 1 && e.key <= 6) (lauf.bild.laufe || lauf.bild.tippe)(e.key - 1); else if (e.key === 'Enter') lauf.bild.tippe(lauf.antworten.length); return;
   }
   const k = { ArrowLeft: 0, ArrowRight: letzter, ArrowUp: letzter === 2 ? 1 : undefined, 1: 0, 2: 1, 3: 2 }[e.key]; if (k !== undefined) { e.preventDefault(); waehle(k); }
 });
-$('zurueck').onclick = zeigeMenue;
+$('zurueck').onclick = zeigeMenue; $('springen').addEventListener('pointerdown', e => { e.preventDefault(); lauf?.bild.springe?.(); });
+const raender = new ResizeObserver(() => { const u = $('aufgabe').offsetHeight && $('unten').offsetHeight; welt?.rand(u ? $('kopf').getBoundingClientRect().bottom : 0, u ? u + 18 : 0); document.documentElement.style.setProperty('--unten', u + 'px'); document.documentElement.style.setProperty('--oben', $('kopf').getBoundingClientRect().bottom + 12 + 'px'); }); ['unten', 'kopf'].forEach(x => raender.observe($(x)));
 $('klassenwahl').onclick = waehleKlasse; $('uebenknopf').onclick = () => zeigeUeben(); $('showknopf').onclick = zeigeMenue;
 
 // ---- Bildschleife ----
@@ -378,25 +414,26 @@ function bild(ms) {
       if (!liest || show) lauf.zeit += echt; // in der Show zählt jede Sekunde, sonst hätten alle Schnellen 0,0 s
       if (zeitUm()) zeitAbgelaufen();
       else if (lauf.art.frist) { if (!liest) lauf.frist -= echt; lauf.bild.takt(dt, Math.max(0, lauf.frist / lauf.art.frist), waehle); if (lauf?.frist <= 0) waehle(lauf.bild.stand()); }
-      else lauf.bild.takt?.(dt, 1, lauf.art.jagd ? eiImNest : waehle);
+      else lauf.bild.takt?.(dt, 1, lauf.art.jagd ? eiImNest : lauf.art.rennen ? rennEreignis : waehle);
     }
+    if (lauf.phase === 'waehlen' || lauf.phase === 'springen' && $('dialog').hidden) { lauf.bild.immer?.(dt); zeigeRang(dt); }
     const grenze = lauf.runde.limit, rest = grenze ? Math.max(0, grenze - gesamt()) : gesamt() + vorher(), liest = !lauf.programm.show && lauf.phase === 'waehlen' && lauf.lesen > 0;
     $('zeit').textContent = zahl(rest);
     $('uhrtext').textContent = liest ? 'Lesezeit' : grenze ? 'Sekunden übrig' : lauf.programm.show ? 'Gesamtzeit' : 'Sekunden';
     $('uhr').className = 'reiter-s ' + (liest ? 'liest' : grenze && rest < 10 ? 'knapp' : '');
   }
-  if (demo) { const d = demo; if (d.wahl) d.spiel.takt?.(dt, 1, k => d.entscheide?.(k)); } else if (!lauf) spiele.lobbyTakt(ms / 1000);
+  if (demo) { const d = demo; d.spiel.immer?.(dt); if (d.wahl) d.spiel.takt?.(dt, 1, k => d.entscheide?.(k)); } else if (!lauf) spiele.lobbyTakt(ms / 1000);
   if (!editorOffen) welt.zeichne(dt, ms / 1000);
   if (demo) { const c = $('welt'), z = demo.stift, f = Math.min(c.width / 960, c.height / 600); z.drawImage(c, (c.width - 960 * f) / 2, (c.height - 600 * f) / 2, 960 * f, 600 * f, 0, 0, 960, 600); }
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=8').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=9').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();
   welt = erstelleWelt($('welt'), modelle);
-  spiele = erstelleSpiele({ welt, bewege, warte, melde });
+  spiele = erstelleSpiele({ welt, bewege, warte, melde: (...x) => lauf && melde(...x) });
   zeigeMenue(); folgeAdresse(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
 } catch (f) {
   console.error(f);

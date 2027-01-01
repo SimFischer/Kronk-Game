@@ -1,16 +1,30 @@
-// Die ersten vier Minispiele, die übrigen stehen in spiele-mehr.js und eierjagd.js. Jedes liefert dieselben Bausteine, den Ablauf steuert spiel.js:
+// Glasbrücke, Dünnes Eis und Sprungturm. Die übrigen Spiele stehen in spiele-mehr.js, eierjagd.js, rennen.js und kronenturm.js. Jedes liefert dieselben Bausteine, den Ablauf steuert spiel.js:
 //   treffer      antippbare Flächen der aktuellen Aufgabe
 //   zeige(i, o)  Aufgabe i mit den Antworten o anzeigen (null = gesperrter Platz)
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=8';
-import { mehrSpiele } from './spiele-mehr.js?v=8';
-import { eierjagd } from './eierjagd.js?v=8';
+import { FARBEN } from './welt.js?v=9';
+import { mehrSpiele } from './spiele-mehr.js?v=9';
+import { eierjagd, GEGNER } from './eierjagd.js?v=9';
+import { rennSpiele } from './rennen.js?v=9';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
-  const mitte = (a, b, p) => a + (b - a) * p;
+  const mitte = (a, b, p) => a + (b - a) * p, wuerfel = (a, b) => a + Math.random() * (b - a);
+  // Drei Gegner lösen dieselbe Zahl Aufgaben in eigenem Tempo. ort(bot, von, nach, p) setzt ihre Figur, pech(bot, p) zeigt einen Fehler
+  function wettlauf(g, n, { ort, pech, tempo = [4, 7], flug = 0.8, pechZeit = 0.9, arbeite }) {
+    const bots = GEGNER.map(([name, farbe], nr) => { const m = welt.kleineFigur(farbe); m.scale.setScalar(0.85); g.add(m); welt.namen(m, name, welt.hexText(farbe)); return { m, nr, name, farbe, wert: 0, rest: wuerfel(...tempo), dauer: 6, art: 'denkt', t: 0, platz: 0 }; }); let ich = 0, fertige = 0;
+    bots.forEach(b => { b.dauer = b.rest; ort(b, 0, 0, 1); }); welt.zeigeDu(true);
+    return { bots, setzeIch(i) { ich = i; }, rang: () => ({ platz: 1 + bots.filter(b => b.platz || b.wert > ich).length, von: 4 }),
+      immer(dt) { for (const b of bots) {
+        if (b.platz) { b.t += dt; b.m.userData.arme(2.2 + Math.sin(b.t * 8) * 0.3); continue; }
+        if (b.art === 'denkt') { b.rest -= dt * (b.wert > ich + 1 ? 0.45 : b.wert < ich - 1 ? 1.6 : 1); b.m.userData.koerper.rotation.z = Math.sin(b.rest * 3) * 0.05; arbeite?.(b, 1 - Math.max(0, b.rest) / b.dauer); if (b.rest > 0) continue; b.t = 0; b.art = Math.random() < 0.8 ? 'springt' : 'pech'; }
+        b.t += dt; const pechvogel = b.art === 'pech', p = Math.min(1, b.t / (pechvogel ? pechZeit : flug));
+        if (pechvogel) pech(b, p); else { ort(b, b.wert, b.wert + 1, p); b.m.userData.arme(0.3 + 2.1 * Math.sin(Math.PI * p)); b.m.userData.beine(0.8 * Math.sin(Math.PI * p)); }
+        if (p === 1) { b.m.visible = true; b.m.userData.koerper.rotation.set(0, 0, 0); if (!pechvogel) b.wert++; else ort(b, b.wert, b.wert, 1); b.art = 'denkt'; b.rest = b.dauer = wuerfel(...tempo); if (b.wert >= n) { b.platz = ++fertige; melde(`${b.name} ist im Ziel!`, 1.6); } }
+      } } };
+  }
 
   // ---- Figur ----
   function stelle(x, y, z) {
@@ -45,9 +59,13 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   function bruecke(n) {
     const abschnitte = []; for (let r = n; r > 0; r -= 4) abschnitte.push(Math.min(4, r));
     const b = welt.baueBruecke(abschnitte); stelle(0, 0, 0.4);
+    // Die Gegner hüpfen links und rechts auf eigenen Glasscheiben mit
+    const g = welt.gruppe(), bahn = [-5.5, 5.5, 7.3], zOrt = w => w <= 0 ? 0.2 : w > n - 1 && w >= n ? b.inseln.at(-1) + 1 : b.reihen[Math.min(n, w) - 1].z, scheibe = new THREE.CylinderGeometry(0.85, 0.85, 0.16, 20), glas = welt.stoff(0xc9f0fa, 0.2), randS = new THREE.TorusGeometry(0.85, 0.11, 8, 22).rotateX(Math.PI / 2);
+    const scheiben = bahn.map((x, k) => Array.from({ length: n + 1 }, (_, w) => { const s = new THREE.Group(); netz(scheibe, glas, 0, -0.1, 0, s); netz(randS, welt.stoff(GEGNER[k][1]), 0, -0.05, 0, s).castShadow = false; s.position.set(x, 0, zOrt(w)); g.add(s); return s; }));
+    const W = wettlauf(g, n, { ort: (bot, a, c, p) => bot.m.position.set(c >= n && p > 0.99 ? bahn[bot.nr] * 0.55 : bahn[bot.nr], Math.sin(Math.PI * p) * 1.5, mitte(zOrt(a), zOrt(c), p)), pech: (bot, p) => { const s = scheiben[bot.nr][bot.wert + 1]; if (p < 0.4) bot.m.position.set(bahn[bot.nr], Math.sin(Math.PI * p / 0.4) * 1.3, mitte(zOrt(bot.wert), zOrt(bot.wert + 1), p / 0.4)); else { const q = (p - 0.4) / 0.6; if (s.visible) { s.visible = false; welt.streue(bahn[bot.nr], 0, zOrt(bot.wert + 1), 10, 'glas'); } bot.m.position.y = -9 * q * q; bot.m.userData.arme(2.5); } if (p === 1) s.visible = true; }, pechZeit: 1.5 });
     return {
-      treffer: [], ziel: { y: 0, z: b.inseln.at(-1) },
-      zeige(i, o) { this.treffer = b.reihen[i].platten; this.treffer.forEach((p, k) => welt.beschrifte(p, o[k].text)); },
+      treffer: [], ziel: { y: 0, z: b.inseln.at(-1) }, immer: W.immer, rang: W.rang,
+      zeige(i, o) { W.setzeIch(i); this.treffer = b.reihen[i].platten; this.treffer.forEach((p, k) => welt.beschrifte(p, o[k].text)); },
       async gut(i, k, text, sage) {
         const r = b.reihen[i], p = r.platten[k], danach = b.reihen[i + 1];
         await springe(p.x, 0, p.z + 1); welt.federn(p); welt.beschrifte(p, text); welt.faerbe(p, true); welt.belohne(p); sage();
@@ -66,61 +84,9 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     };
   }
 
-  // ---- 2. Türenlauf: durch die richtige Tür rennen ----
-  function tueren(n, plaetze) {
-    const g = welt.buehne(), ABSTAND = 12, xs = plaetze === 3 ? [-3.9, 0, 3.9] : [-2.1, 2.1], breit = plaetze === 3 ? 12.2 : 8.6, TB = 3.2;
-    const wandZ = i => -(i * ABSTAND + 9), ende = wandZ(n - 1) - 4, s = sammler();
-    for (let z = 3.5, j = 0; z > ende; z -= 1.5, j++) {
-      s.form(new THREE.BoxGeometry(breit, 0.8, 1.5), j % 2 ? 0x8d5fe8 : FARBEN.lila, lage(0, -0.4, z - 0.75));
-      if (j % 2 === 0) [-1, 1].forEach(x => s.form(new THREE.CapsuleGeometry(0.34, 2.5, 4, 10).rotateX(Math.PI / 2), j % 4 ? FARBEN.weiss : FARBEN.koralle, lage(x * breit / 2, 0.1, z - 1.5)));
-    }
-    const STEIN = 0xf3d3a2, DUNKEL = 0xd9a56f;
-    const boden = s.netz(); boden.receiveShadow = true; g.add(boden);
-    const mauern = Array.from({ length: n }, (_, i) => {
-      const s = sammler(), z = wandZ(i), aussen = breit / 2 + 0.5;
-      const kanten = [-aussen, ...xs.flatMap(x => [x - TB / 2, x + TB / 2]), aussen];
-      for (let j = 0; j < kanten.length; j += 2) { const w = kanten[j + 1] - kanten[j]; s.form(new THREE.BoxGeometry(w, 4.1, 1), STEIN, lage((kanten[j] + kanten[j + 1]) / 2, 2.05, z)); s.form(new THREE.BoxGeometry(w + 0.12, 0.5, 1.14), DUNKEL, lage((kanten[j] + kanten[j + 1]) / 2, 0.25, z)); }
-      s.form(new THREE.BoxGeometry(2 * aussen, 0.9, 1.1), STEIN, lage(0, 4.5, z)); s.form(new THREE.BoxGeometry(2 * aussen + 0.1, 0.22, 1.3), DUNKEL, lage(0, 4.15, z));
-      for (let x = -aussen + 0.5; x <= aussen - 0.3; x += 1.5) s.form(new THREE.BoxGeometry(0.8, 0.6, 1.1), STEIN, lage(x, 5.2, z));
-      [-1, 1].forEach(r => { const x = r * (aussen + 1); ['tower-square-base', 'tower-square-mid-windows', 'tower-square-roof'].forEach((m, h) => s.modell(m, x, h * 2.1 - 0.1, z, 0, 2.1)); s.modell('pillar_2x2x8', r * (breit / 2 - 1), WY - 0.6, z, 0, 1, 1.13); });
-      const m = s.netz(), gruppe = new THREE.Group(); m.receiveShadow = true; gruppe.add(m); g.add(gruppe); return gruppe;
-    });
-    const farben = [welt.stoff(0xff5d73), welt.stoff(0x2f9df0), welt.stoff(0xff9a2e)], gruen = welt.stoff(FARBEN.gruen), blatt = new THREE.BoxGeometry(TB - 0.06, 4.05, 0.3), knauf = new THREE.SphereGeometry(0.15, 12, 10), latte = new THREE.BoxGeometry(4.3, 0.42, 0.16), holz = welt.stoff(0x9a5b3c, 0.9);
-    const waende = Array.from({ length: n }, (_, i) => xs.map((x, k) => {
-      const t = new THREE.Group(); t.position.set(x, 0, wandZ(i)); mauern[i].add(t);
-      const panel = netz(blatt, farben[k], 0, 2.02, 0, t); netz(knauf, welt.M.gelb, TB / 2 - 0.35, 0.85, 0.22, t);
-      const schild = welt.schild(2.85, 1.75); schild.position.set(0, 2.35, 0.17); t.add(schild);
-      const sperre = new THREE.Group(); t.add(sperre); sperre.visible = false; [-0.75, 0.75].forEach(r => { netz(latte, holz, 0, 2.1, 0.3, sperre).rotation.z = r; });
-      return { t, panel, schild, sperre, farbe: farben[k], x, ...flaeche(TB + 0.5, 4.6, 1, x, 2.3, wandZ(i) + 0.3, g) };
-    }));
-    welt.plattform(ende - 2.3, 'ziel'); stelle(0, 0, 1.5);
-    welt.setzeKamera(() => { const d = welt.weite(breit / 2 + 0.3, 12.5); return [f.position.x * 0.25, 2.2 + d * 0.27, f.position.z + d - 4.4, 0, 1.9, f.position.z - 5]; });
-    let halt = 0, reihe = 0;
-    const neu = (i, o) => waende[i].forEach((t, k) => { t.t.visible = true; t.panel.material = t.farbe; t.sperre.visible = !o[k]; t.schild.setze(o[k]?.text || ''); });
-    return {
-      treffer: [], ziel: { y: 0, z: ende - 2.3 },
-      zeige(i, o) { reihe = i; neu(i, o); halt = wandZ(i) + 4.8; this.treffer = waende[i].map((t, k) => o[k] ? t : { treffer: null }); },
-      takt(dt) { const weg = f.position.z - halt; f.position.z -= Math.min(Math.max(0, weg), 7.5 * dt); f.position.x *= Math.exp(-dt * 5); f.rotation.y *= Math.exp(-dt * 8); trabe(dt, weg > 0.05 ? 18 : 9); },
-      async gut(i, k, text, sage) {
-        const t = waende[i][k], z = wandZ(i); await renne(t.x, z + 0.8);
-        t.t.visible = false; welt.streue(t.x, 2, z, 16, 'bretter'); welt.belohne({ x: t.x, y: 0, z: z - 1 }); sage();
-        const m = mauern[i]; bewege(0.35, p => { m.position.y = -6 * p * p; if (p === 1) m.visible = false; }); // die Mauer versinkt, sonst verdeckt sie die Sicht
-        await renne(t.x, z - 2.4); if (i === n - 1) await renne(0, ende - 2);
-      },
-      async schlecht(i, k, g2, text) {
-        const t = waende[i][k], z = wandZ(i), gut = waende[i][g2]; await renne(t.x, z + 0.75);
-        welt.erschuettere(0.3); welt.staub(t.x, z + 0.5, 1.2);
-        gut.panel.material = gruen; gut.schild.setze(text, true);
-        await bewege(0.5, p => { f.position.set(t.x, 1.3 * 4 * p * (1 - p), z + 0.75 + 2.4 * p); u.koerper.rotation.x = Math.min(1.45, p * 2.2); u.arme(2.2); t.t.rotation.z = Math.sin(p * 30) * 0.03 * (1 - p); });
-        welt.staub(t.x, z + 3.2); welt.sterne(t.x, 0.9, z + 4.2); await warte(0.9);
-      },
-      zurueck(i) { stelle(f.position.x, 0, f.position.z); return i; }
-    };
-  }
-
   // ---- 3. Dünnes Eis: frei herumlaufen, nur Schollen mit richtigen Antworten halten ----
   function inseln(n) {
-    const g = welt.buehne(), Y = WY + 1.6, R = 1.85, B = Math.sqrt(3) * R, quer = welt.seite() > 1, RAND = quer ? 3 : 2, TAFEL = quer ? 4.5 : 5.2, TH = quer ? 1.5 : 2.2, zielZ = -RAND * R * 1.5 - 8; g.position.y = Y;
+    const g = welt.buehne(), Y = WY + 1.6, R = 1.85, B = Math.sqrt(3) * R, quer = welt.seite() > 1, RAND = quer ? 3 : 2, zielZ = -RAND * R * 1.5 - 8; g.position.y = Y;
     welt.wasserfarbe(0xe8568f, 0xff86b0, 0xffe1ec, 0xffc4d8);
     // Schollen
     const s0 = sammler(); s0.form(new THREE.CylinderGeometry(R * 0.9, R * 0.97, 0.16, 6), 0x8fe0fb, lage(0, -0.08, 0)); s0.form(new THREE.CylinderGeometry(R * 0.97, R * 0.95, 0.42, 6), 0x38aeea, lage(0, -0.37, 0)); s0.form(new THREE.CylinderGeometry(R * 0.93, R * 0.8, 0.5, 6), 0x1f74c9, lage(0, -0.83, 0));
@@ -136,8 +102,8 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
       Object.assign(z, flaeche(B * 0.96, 0.7, R * 1.5, 0, 0, 0, z.g)); zellen.push(z);
     }
     const nachbarn = z => zellen.filter(a => a !== z && Math.max(Math.abs(a.q - z.q), Math.abs(a.r - z.r), Math.abs(a.q + a.r - z.q - z.r)) === 1);
-    // Sechs Tafeln wandern von Aufgabe zu Aufgabe auf andere Schollen
-    const tafeln = Array.from({ length: 6 }, () => { const t = new THREE.Group(); t.visible = false; [-1.3, 1.3].forEach(x => netz(pfosten, welt.M.koralle, x, 0.35, 0, t)); const neig = new THREE.Group(); neig.position.y = quer ? 1.15 : 1.35; neig.rotation.x = -0.55; t.add(neig); const sch = welt.schild(TAFEL, TH); neig.add(sch); t.position.z = -0.75; return { t, sch, ...flaeche(TAFEL, TH, 0.2, 0, 0, 0, neig) }; });
+    // Die Wörter stehen direkt auf dem Eis, vorn am Rand der Scholle, damit keine Figur sie verdeckt
+    const tafeln = Array.from({ length: 6 }, () => { const t = new THREE.Group(), sch = welt.aufschrift(B - 0.5, 1.6); t.visible = false; sch.rotation.x = -Math.PI / 2; sch.position.set(0, 0.035, 0.42); t.add(sch); return { t, sch }; });
     // Banden mit Schnee, Eiszapfen und Tannen
     const deko = sammler(), ecke = (RAND + 1) * B + 2.2, punkte = [200, 250, 290, 340].map(w => [Math.cos(w * Math.PI / 180) * ecke * 1.1, Math.sin(w * Math.PI / 180) * ecke * 0.92 - 0.5]); punkte.unshift([-ecke * 1.12, ecke * 0.45]); punkte.push([ecke * 1.12, ecke * 0.45]);
     punkte.forEach(([x, z], i) => {
@@ -148,41 +114,43 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
       for (let j = 1; j < l / 1.1; j++) { const p = j * 1.1 / l, h = 0.5 + (j * 7 % 5) * 0.16; deko.form(new THREE.ConeGeometry(0.16, h, 6).rotateX(Math.PI), 0xc9f3ff, lage(x + dx * p, 1.85 - h / 2, z + dz * p)); }
     });
     const d0 = deko.netz(); d0.castShadow = true; g.add(d0);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.13, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc531 })); ring.visible = false; g.add(ring);
-    // Mitspieler hüpfen zufällig herum. Ihnen zu folgen hilft also nicht
-    const gegner = [0x7a4ad8, 0x35c987, 0x2f9df0].map((farbe, i) => { const m = welt.baueFigur(farbe); m.scale.setScalar(0.82); g.add(m); return { m, zelle: null, von: null, p: 1, zeit: 1 + i * 0.5, raus: false }; });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R * 0.93, 0.12, 6, 6).rotateX(Math.PI / 2).rotateY(Math.PI / 6), new THREE.MeshBasicMaterial({ color: 0xffc531 })); g.add(ring); // leuchtender Rand der Scholle, auf der du stehst
+    // Mitspieler hüpfen herum und entscheiden sich erst spät, manchmal falsch
+    const gegner = GEGNER.map(([name, farbe], i) => { const m = welt.kleineFigur(farbe); m.scale.setScalar(0.72); g.add(m); welt.namen(m, name, welt.hexText(farbe)); return { m, zelle: null, von: null, p: 1, zeit: 1 + i * 0.5, raus: false, wert: 0, wahl: null, ab: 0 }; }); let stufe = 0; welt.zeigeDu(true);
     welt.plattform(zielZ, 'ziel');
     let hier = zellen.find(z => !z.q && !z.r), weg = [], halt = 0, antwort = [], aktiv = false;
     stelle(hier.x, Y, hier.z + 0.35);
-    welt.setzeKamera(() => { const d = welt.weite(quer ? 11 : 8.9, 17.5); return [f.position.x * 0.15, Y + d * 0.76, 0.6 + d * 0.72, f.position.x * 0.06, Y, quer ? 0.3 : -0.4]; });
+    welt.setzeKamera(() => { const d = welt.weite(quer ? 10.6 : 8.5, 16.5); return [f.position.x * 0.12, Y + d * 0.96, 0.8 + d * 0.42, f.position.x * 0.06, Y, quer ? 0.2 : -0.2]; });
     const brich = (z, warteZeit = 0) => {
       if (!z.da) return; z.da = false; z.riss.visible = true; const dreh = Math.sin(z.q * 3 + z.r);
       bewege(0.75 + warteZeit, p => { const t = Math.max(0, p * (0.75 + warteZeit) - warteZeit) / 0.75; z.g.position.y = t ? -5 * t * t : Math.sin(p * 60) * 0.04; z.g.rotation.set(dreh * t * 0.7, 0, t * 0.5 * dreh); if (p === 1) z.g.visible = false; });
       gegner.filter(b => b.zelle === z && !b.raus).forEach(b => { b.raus = true; bewege(0.7 + warteZeit, p => { const t = Math.max(0, p * (0.7 + warteZeit) - warteZeit) / 0.7; b.m.position.y = -4 * t * t; b.m.userData.arme(2.4); if (p === 1) { b.m.visible = false; welt.platsch(z.x, z.z); } }); });
     };
+    // Rundenende: Wer noch unterwegs war, rettet sich mit einem Satz auf die gewählte Scholle. Wer richtig steht, kommt weiter
+    function beende(b) { const z = b.wahl; if (!z?.da) return; const a = b.m.position.clone(); b.zelle = z; b.p = 1; bewege(0.35, p => { b.m.position.set(mitte(a.x, z.x + 0.5, p), Math.sin(Math.PI * p) * 1.2, mitte(a.z, z.z - 0.4, p)); }); if (antwort[z.k]?.gut) b.wert++; }
     function gehe(z) {
       if (!aktiv || !z || (z === hier && !weg.length)) return;
       const von = weg[0] || hier, vor = new Map([[von, null]]), liste = [von]; // Weg über Schollen, die noch da sind
       while (liste.length && !vor.has(z)) { const a = liste.shift(); nachbarn(a).filter(b => b.da && !vor.has(b)).forEach(b => { vor.set(b, a); liste.push(b); }); }
       const pfad = []; if (vor.has(z)) for (let a = z; a && a !== von; a = vor.get(a)) pfad.unshift(a); else if (z.da) pfad.push(z);
-      weg = weg.length ? [weg[0], ...pfad] : pfad; halt = 0; ring.visible = false;
+      weg = weg.length ? [weg[0], ...pfad] : pfad; halt = 0;
     }
     return {
-      treffer: [], ziel: { y: Y, z: zielZ }, felder: 6,
+      treffer: [], ziel: { y: Y, z: zielZ }, felder: 6, rang: () => ({ platz: 1 + gegner.filter(b => b.wert > stufe).length, von: 4 }),
       zeige(i, o) {
-        antwort = o; weg = []; halt = 0; ring.visible = false; aktiv = true;
+        antwort = o; weg = []; halt = 0; ring.visible = true; aktiv = true; stufe = i;
         // Die Karte wird kleiner: nach jeder Aufgabe frieren weniger Randschollen wieder an
         const rand = zellen.filter(z => !z.innen && !z.weg); if (i) for (let j = 0; j < Math.ceil(18 / Math.max(3, n - 1)) && rand.length; j++) rand.splice(Math.floor(Math.random() * rand.length), 1)[0].weg = true;
         const mal = a => a[Math.floor(Math.random() * a.length)], paare = { 2: [[-1, 1]], 1: [[-1.5, 0.5], [-0.5, 1.5], [-1.5, 1.5]], 0: [[-2, 0], [0, 2], [-1, 1], [-2, 1], [-1, 2]] }; let orte;
         do { orte = [-mal([1, 2]), 0, mal([1, 2])].flatMap(r => mal(paare[Math.abs(r)]).map(x => zellen.find(z => z.r === r && Math.abs(z.x - x * B) < 0.1))); } while (orte.includes(hier));
-        tafeln.forEach((t, k) => { t.sch.setze(''); orte[k].g.add(t.t); t.t.visible = true; t.sch.setze(o[k].text); });
+        tafeln.forEach((t, k) => { t.sch.setze(''); orte[k].g.add(t.t); t.t.visible = true; }); welt.gleich(tafeln.map((t, k) => [t.sch, o[k].text]));
         const aussen = zellen.filter(z => !orte.includes(z) && z !== hier).sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z));
         zellen.forEach(z => { const neu = !z.da; z.k = orte.indexOf(z); z.risse = 0; z.riss.visible = false; z.da = !z.weg; z.grenze = 0; z.g.rotation.set(0, 0, 0); z.g.visible = z.da;
           if (neu && z.da) { const v = 0.1 + Math.random() * 0.25; bewege(0.45 + v, p => { if (!z.da) return; const t = Math.max(0, p * (0.45 + v) - v) / 0.45; z.g.position.y = -2.5 * (1 - t) ** 2; }); } else z.g.position.y = 0; });
         aussen.forEach((z, j) => { z.grenze = 0.72 - 0.66 * j / aussen.length; }); // außen bricht das Eis zuerst
         const frei = zellen.filter(z => z.da && z.k < 0 && z !== hier);
-        gegner.forEach(b => { if (b.raus || !b.zelle?.da) { b.zelle = mal(frei); b.raus = false; b.p = 1; } else if (b.zelle.k >= 0) { b.von = b.zelle; b.zelle = mal(frei); b.p = 0; } b.m.visible = true; b.zeit = 0.5 + Math.random(); });
-        this.treffer = [...zellen, ...tafeln.map((t, k) => ({ treffer: t.treffer, zelle: orte[k] }))];
+        gegner.forEach(b => { if (b.raus || !b.zelle?.da) { b.zelle = mal(frei); b.raus = false; b.p = 1; } else if (b.zelle.k >= 0) { b.von = b.zelle; b.zelle = mal(frei); b.p = 0; } b.m.visible = true; b.zeit = 0.5 + Math.random(); b.ab = 0.2 + Math.random() * 0.4; const sicher = Math.random() < 0.72; b.wahl = mal(zellen.filter(z => z.k >= 0 && !!o[z.k].gut === sicher)); });
+        this.treffer = zellen;
       },
       tippe(k) { const t = this.treffer[k]; gehe(t?.zelle || t); },
       pfeil(dx, dz) { const von = weg.at(-1) || hier, z = nachbarn(von).filter(a => a.da).map(a => [a, ((a.x - von.x) * dx + (a.z - von.z) * dz)]).sort((a, b) => b[1] - a[1])[0]; if (z?.[1] > 1) gehe(z[0]); },
@@ -193,7 +161,9 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
         // Mitspieler
         gegner.forEach(b => {
           if (b.raus) return; b.zeit -= dt;
-          if (b.p < 1) { b.p = Math.min(1, b.p + dt * 2.6); b.m.userData.beine(Math.sin(b.p * 9) * 0.8); } else if (b.zeit < 0) { const ziele = nachbarn(b.zelle).filter(z => z.da && z.k < 0 && z !== hier && !gegner.some(a => a.zelle === z)); b.zeit = 0.5 + Math.random() * 1.4; if (ziele.length) { b.von = b.zelle; b.zelle = ziele[Math.floor(Math.random() * ziele.length)]; b.p = 0; } }
+          if (b.p < 1) { b.p = Math.min(1, b.p + dt * 2.6); b.m.userData.beine(Math.sin(b.p * 9) * 0.8); } else if (b.zeit < 0 && q < b.ab) { // jetzt gilt es: auf dem kürzesten Weg zur gewählten Scholle
+            b.zeit = 0.12; if (b.zelle !== b.wahl) { const z = nachbarn(b.zelle).filter(z => z.da).sort((a, c) => Math.hypot(a.x - b.wahl.x, a.z - b.wahl.z) - Math.hypot(c.x - b.wahl.x, c.z - b.wahl.z))[0]; if (z) { b.von = b.zelle; b.zelle = z; b.p = 0; } }
+          } else if (b.zeit < 0) { const ziele = nachbarn(b.zelle).filter(z => z.da && z.k < 0 && z !== hier && !gegner.some(a => a.zelle === z)); b.zeit = 0.5 + Math.random() * 1.4; if (ziele.length) { b.von = b.zelle; b.zelle = ziele[Math.floor(Math.random() * ziele.length)]; b.p = 0; } }
           const a = b.von || b.zelle, z = b.zelle; b.m.position.set(mitte(a.x, z.x, b.p), Math.sin(Math.PI * b.p) * 0.9, mitte(a.z, z.z, b.p) + 0.3); if (b.p < 1) b.m.rotation.y = Math.atan2(a.x - z.x, a.z - z.z);
         });
         // Eigene Figur: von Scholle zu Scholle laufen
@@ -206,18 +176,18 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
         }
         if (!hier.da && !weg.length) return entscheide(-1);
         // Wer auf einer Tafel-Scholle stehen bleibt, legt sich fest
-        if (!weg.length && hier.k >= 0) { halt += dt; ring.visible = true; ring.position.set(hier.x, 0.1, hier.z + 0.35); ring.scale.setScalar(1.25 - 0.45 * Math.min(1, halt / 0.7)); if (halt > 0.7) entscheide(hier.k); }
+        ring.position.set(hier.x, 0.05, hier.z); ring.material.color.set(hier.k >= 0 && !weg.length ? 0x35e07f : 0xffc531); if (!weg.length && hier.k >= 0) { halt += dt; ring.scale.setScalar(1 + 0.06 * Math.sin(halt * 18)); if (halt > 0.9) entscheide(hier.k); } else ring.scale.setScalar(1);
       },
       async gut(i, k, text, sage) {
         aktiv = false; ring.visible = false; tafeln.forEach((t, j) => antwort[j].gut && t.sch.setze(antwort[j].loesung || antwort[j].text, true));
         welt.belohne({ x: hier.x, y: Y, z: hier.z }); sage(); welt.erschuettere(0.25);
-        zellen.filter(z => z.da && !(z.k >= 0 && antwort[z.k].gut)).forEach(z => brich(z, Math.random() * 0.35));
+        gegner.forEach(b => b.raus || beende(b)); zellen.filter(z => z.da && !(z.k >= 0 && antwort[z.k].gut)).forEach(z => brich(z, Math.random() * 0.35));
         await bewege(1.25, p => { f.position.y = Y + Math.abs(Math.sin(p * Math.PI * 2)) * 0.7; u.arme(2.5); }); f.position.y = Y; u.arme(0.3);
         if (i === n - 1) { tafeln.forEach(t => { t.t.visible = false; }); await springe(0, Y, zielZ + 0.4, 5, 1); }
       },
       async schlecht(i, k) {
         aktiv = false; ring.visible = false; weg = []; tafeln.forEach((t, j) => antwort[j].gut && t.sch.setze(antwort[j].loesung || antwort[j].text, true));
-        if (hier.da) await bewege(0.45, p => { hier.riss.visible = true; hier.g.position.y = Math.sin(p * 40) * 0.06; u.arme(0.3 + 2.4 * p); });
+        gegner.forEach(b => b.raus || beende(b)); if (hier.da) await bewege(0.45, p => { hier.riss.visible = true; hier.g.position.y = Math.sin(p * 40) * 0.06; u.arme(0.3 + 2.4 * p); });
         zellen.filter(z => z.da && !(z.k >= 0 && antwort[z.k].gut)).forEach(z => brich(z, z === hier ? 0 : 0.15 + Math.random() * 0.4));
         await falle(f.position.x, f.position.z, Y, WY - 1.5, 0.6);
       },
@@ -260,11 +230,13 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const stauche = q => u.koerper.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
     const schwinge = p => bewege(0.9, q => { p.tuch.scale.y = 0.05 + 0.45 * Math.abs(Math.cos(q * 22)) * (1 - q) ** 2; });
     let flug = 0; welt.plattform(-2.6, 'ziel', oben, false); stelle(0, 0, 0.3);
-    welt.setzeKamera(() => { const d = welt.weite(5.6, 11.5) + flug * 3.5, y = Math.max(0, f.position.y); return [f.position.x * 0.2, y + 4.2 - flug * 3, d + 0.6, f.position.x * 0.1, y + 1.7 + flug * 1.2, 0]; });
+    const ws = sammler(); [-5.3, 5.3, 6.9].forEach((x, k) => { for (let i = 0; i <= n; i++) { [[0, 0, 0.75], [0.7, -0.1, 0.5], [-0.7, -0.1, 0.5]].forEach(([a, b, q]) => ws.form(new THREE.IcosahedronGeometry(q, 2), 0xffffff, lage(x + a, i * H - 0.55 + b, -1.2, 0, 1.2, 0.6, 1))); ws.form(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 20), GEGNER[k][1], lage(x, i * H - 0.06, -1.2)); } }); g.add(ws.netz());
+    const W = wettlauf(g, n, { flug: 1.3, tempo: [4.5, 7.5], ort: (b, a, c, p) => b.m.position.set([-5.3, 5.3, 6.9][b.nr], mitte(a * H, c * H, 1 - (1 - p) ** 2) + Math.sin(Math.PI * p) * 1.6 * (a !== c), -1.2), pech: (b, p) => { b.m.position.y = b.wert * H + Math.sin(Math.PI * Math.min(1, p * 1.3)) * 3.5; b.m.userData.koerper.rotation.z = p * 6.28; b.m.userData.arme(2.4); } });
+    welt.setzeKamera(() => { const d = welt.weite(6.3, 11.5) + flug * 3.5, y = Math.max(0, f.position.y); return [f.position.x * 0.2, y + 4.2 - flug * 3, d + 0.6, f.position.x * 0.1, y + 1.7 + flug * 1.2, 0]; });
     const huepfeAuf = async p => { await springe(p.x, p.g.position.y + TUCH, 0.1, 1.5, 0.42); };
     return {
-      treffer: trampoline, ziel: { y: oben, z: -2.6 },
-      zeige(i, o) {
+      treffer: trampoline, ziel: { y: oben, z: -2.6 }, immer: W.immer, rang: W.rang,
+      zeige(i, o) { W.setzeIch(i);
         trampoline.forEach((p, k) => { p.g.position.y = i * H; p.g.rotation.z = 0; p.tuch.visible = true; p.tuch.scale.y = 0.05; p.schild.setze(o[k].text);
           bewege(0.5, q => { p.g.scale.setScalar(Math.max(0.01, 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2)); }); }); // ploppen federnd auf
       },
@@ -312,10 +284,9 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle, lobby, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, stelle, springe, renne, falle, trabe, flaeche, mitte }), jagd: eierjagd({ welt, bewege, stelle }),
-    bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.'], sturz: 'Platsch!' },
-    tueren: { baue: tueren, plaetze: 3, tipp: 'Tippe auf die richtige Tür', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Tür mit der richtigen Antwort.', 'Nur die richtige Tür geht auf. An den anderen prallst du ab.'], sturz: 'Rumms!' },
-    inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen.'], sturz: 'Platsch!' },
-    turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies oben die Aufgabe.', 'Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.'], sturz: 'Abgestürzt!' }
+    stelle, lobby, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
+    bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies unten die Frage und tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.', 'Neben dir hüpfen drei Gegner. Wer ist zuerst drüben?'], sturz: 'Platsch!' },
+    inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen. Die anderen stehen nicht immer richtig!'], sturz: 'Platsch!' },
+    turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies unten die Frage. Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.', 'Drei Gegner springen mit. Wer ist zuerst oben?'], sturz: 'Abgestürzt!' }
   };
 }
