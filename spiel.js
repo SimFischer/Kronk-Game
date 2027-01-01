@@ -1,6 +1,7 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=4';
-import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js?v=4';
+import { erstelleWelt } from './welt.js?v=5';
+import { ladeModelle } from './modelle.js?v=5';
+import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js?v=5';
 
 const INHALT = 'inhalte/aufgaben.json';
 const PRO_ABSCHNITT = 4;
@@ -89,6 +90,7 @@ async function springe(x, z, hoehe = 1.9, dauer = 0.46) {
     f.rotation.y = Math.atan2(a.x - x, a.z - z) * Math.sin(Math.PI * p) * 0.8;
     u.arme(0.3 + 2.1 * Math.sin(Math.PI * p)); u.beine(0.9 * Math.sin(Math.PI * p));
   });
+  welt.staub(x, z);
   await bewege(0.12, p => { const s = Math.sin(Math.PI * p) * 0.2; u.koerper.scale.set(1 + s, 1 - s, 1 + s); });
 }
 
@@ -136,9 +138,9 @@ async function waehle(seite) {
   if (lauf?.phase !== 'waehlen') return;
   const l = lauf; l.phase = 'springen';
   const r = l.reihen[l.index], p = r.platten[seite], gut = r.platten[r.richtig];
-  await springe(p.x, p.z + 1);
+  await springe(p.x, p.z + 1); welt.federn(p);
   if (seite !== r.richtig) return stuerze(r, p, gut);
-  welt.beschrifte(p, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(p, true);
+  welt.beschrifte(p, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(p, true); welt.belohne(p);
   melde(fuelle(r.paar));
   l.index++;
   const naechste = l.reihen[l.index];
@@ -184,9 +186,9 @@ function zeitAbgelaufen() {
 async function ziel() {
   const l = lauf; l.phase = 'ende'; [...$('fortschritt').children].forEach(i => i.classList.add('ok'));
   const s = Math.round(gesamt() * 10) / 10, alt = bestzeit(l.nr), rekord = alt === null || s < alt; if (rekord && !probe) merke(l.nr, s);
-  welt.konfetti(l.inseln.at(-1));
+  welt.zeigeZiel(); welt.konfetti(l.inseln.at(-1));
   const f = welt.figur, u = f.userData;
-  await bewege(1.5, p => { f.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.9; f.rotation.y = p * Math.PI * 2; u.arme(2.6); });
+  await bewege(2, p => { f.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.9; f.rotation.y = p * Math.PI * 2; u.arme(2.6); });
   const w = el('div', '', 'werte');
   [[`${zahl(s)} s`, rekord ? 'Neue Bestzeit' : `Bestzeit ${zahl(alt)} s`], [String(l.stuerze), l.stuerze === 1 ? 'Sturz' : 'Stürze']].forEach(([a, b]) => { const d = el('div'); d.append(el('strong', a), el('span', b)); w.append(d); });
   const weiter = inhalt.level[l.nr + 1];
@@ -216,7 +218,7 @@ async function oeffneEditor() {
   lauf = null; bewegungen = []; probe = false; editorOffen = true;
   $('start').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=4');
+    const { erstelleEditor } = await import('./editor.js?v=5');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog,
       spiele: (satz, nr) => { inhalt = satz; probe = true; schliesseEditor(); starte(nr); },
@@ -268,11 +270,11 @@ function bild(ms) {
 }
 
 try {
-  const antwort = await fetch(INHALT, { cache: 'no-cache' }); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=5').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();
-  welt = erstelleWelt($('welt'));
+  welt = erstelleWelt($('welt'), modelle);
   zeigeMenue(); folgeAdresse(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
 } catch (f) {
   console.error(f);

@@ -35,10 +35,21 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `welt.js` | 3D-Welt und Spielfigur |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |
+| `modelle.js`, `modelle/` | 3D-Modelle in einer kompakten Datei |
+| `werkzeuge/` | Umwandlung der Modelle; Auswahl in `modelle.json` |
 | `vendor/` | Three.js ([MIT-Lizenz](vendor/three-LICENSE.txt)) |
+
+## 3D-Modelle
+
+Alle Modelle stehen unter [CC0](https://creativecommons.org/publicdomain/zero/1.0/):
+
+- Nature Kit und Castle Kit von [Kenney](https://kenney.nl)
+- KayKit Platformer Pack von [Kay Lousberg](https://kaylousberg.com)
+
+## Hinweise
 
 Das Spiel hat bewusst weder Musik noch Töne, damit es im Klassenraum mit vielen Geräten leise bleibt.
 
 Bestzeiten und Entwürfe bleiben im Browser des jeweiligen Geräts. Das Spiel lädt keine Dateien von anderen Anbietern.
 
-Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.
+Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js`, `welt.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.

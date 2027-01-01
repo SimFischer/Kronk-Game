@@ -1,5 +1,6 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
+import { verschmelze } from './modelle.js?v=5';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -23,7 +24,27 @@ function netz(geo, mat, x = 0, y = 0, z = 0, eltern) {
   return m;
 }
 
-export function erstelleWelt(canvas) {
+// Gibt einer einfarbigen Form Eckpunktfarben, damit sie mit den Modellen verschmolzen werden kann
+function farbig(geo, hex) {
+  const n = geo.attributes.position.count, f = new THREE.Color(hex), col = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) f.toArray(col, i * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (!geo.index) geo.setIndex([...Array(n).keys()]);
+  return geo;
+}
+const lage = (x, y, z, dreh = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), dreh), new THREE.Vector3(sx, sy, sz));
+
+// modelle: Formen aus modelle.js. Fehlen sie, bleibt das Spiel mit schlichterer Landschaft spielbar.
+export function erstelleWelt(canvas, modelle = {}) {
+  const bunt = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 });
+  const buntBeidseitig = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide });
+  const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Sammelt Teile und macht daraus ein einziges Netz: wenig Arbeit für ältere iPads
+  const sammler = () => { const teile = []; return {
+    form: (geo, hex, m) => teile.push({ geo: farbig(geo, hex), matrix: m }),
+    modell: (name, ...l) => { if (modelle[name]) teile.push({ geo: modelle[name], matrix: lage(...l) }); },
+    netz: (mat = bunt) => new THREE.Mesh(verschmelze(teile), mat)
+  }; };
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   const szene = new THREE.Scene();
@@ -62,26 +83,61 @@ export function erstelleWelt(canvas) {
   }));
   wasser.position.y = WASSER_Y; szene.add(wasser);
 
-  // Inseln und Wolken am Rand
-  const gras = stoff(0x4cc36b, 0.9), fels = stoff(0xc98b62, 0.9), stamm = stoff(0x9a5b3c, 0.9), laub = [stoff(0xff8fa8, 0.9), stoff(0x2fae7a, 0.9), stoff(0xffb347, 0.9)];
-  const kugel = new THREE.IcosahedronGeometry(1, 2), wolkenstoff = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xbfd8e8, emissiveIntensity: 0.35 });
-  for (let i = 0; i < 16; i++) {
-    const g = new THREE.Group(), seite = i % 2 ? 1 : -1, r = zufall(3.5, 7);
-    netz(new THREE.CylinderGeometry(r, r * 0.96, 1.3, 18), gras, 0, 0.6, 0, g);
-    netz(new THREE.CylinderGeometry(r * 0.95, r * 0.6, 6, 11), fels, 0, -3, 0, g);
-    for (let b = 0; b < 3; b++) {
-      const x = zufall(-r, r) * 0.55, z = zufall(-r, r) * 0.55, h = zufall(2, 4);
-      netz(new THREE.CylinderGeometry(0.18, 0.3, h, 7), stamm, x, 1.2 + h / 2, z, g);
-      netz(kugel, laub[(i + b) % 3], x, 1.6 + h, z, g).scale.set(1.5, 1.25, 1.5);
+  // Themeninseln am Rand. Fester Startwert: die Landschaft sieht jedes Mal gleich aus
+  let saat = 11; const z01 = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; }, zw = (a, b) => a + z01() * (b - a), eines = l => l[Math.floor(z01() * l.length)];
+  function baueInsel(thema, r) {
+    const s = sammler(), sand = thema === 'strand';
+    const rund = (oben, unten, h, seiten, y, hex, wellig) => {
+      const g = new THREE.CylinderGeometry(oben, unten, h, seiten, 1), p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const w = Math.atan2(p.getZ(i), p.getX(i)), f = 1 + wellig * (Math.sin(w * 3 + r) + 0.6 * Math.sin(w * 5 + 2 * r)); p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); }
+      g.computeVertexNormals(); s.form(g, hex, lage(0, y, 0));
+    };
+    rund(r, r * 1.03, 0.7, 28, -0.35, sand ? 0xffdf9a : 0x5fce62, 0.05);
+    rund(r * 1.0, r * 0.93, 0.8, 28, -1.1, sand ? 0xf0bf72 : 0x3fa653, 0.05);
+    rund(r * 0.9, r * 0.72, 3.4, 14, -3.1, 0xb9785a, 0.06); rund(r * 0.7, r * 0.5, 6, 11, -7.4, 0x935a49, 0.06);
+    const rand = (name, n, gr, a = 0.55, b = 0.85) => { for (let i = 0; i < n; i++) { const w = zw(0, 6.28), d = r * zw(a, b), q = gr * zw(0.85, 1.2); s.modell(Array.isArray(name) ? eines(name) : name, Math.cos(w) * d, 0, Math.sin(w) * d, zw(0, 6.28), q); } };
+    const blumen = ['flower_purpleA', 'flower_redA', 'flower_yellowC'];
+    if (thema === 'wald') {
+      const baeume = ['tree_default', 'tree_fat', 'tree_oak', 'tree_detailed', 'tree_plateau', 'tree_pineRoundC', 'tree_oak_fall', 'tree_default_fall'];
+      for (let i = 0; i < 7; i++) { const w = i * 0.9 + zw(-0.2, 0.2), d = r * (i ? 0.58 : 0.05); s.modell(eines(baeume), Math.cos(w) * d, 0, Math.sin(w) * d, zw(0, 6.28), zw(2.6, 3.9)); }
+      rand(blumen, 9, 3); rand('grass_large', 7, 2.2); rand(['mushroom_redGroup', 'mushroom_redTall'], 4, 3.2); rand(['rock_largeA', 'stone_largeB'], 3, 2);
+    } else if (thema === 'lager') {
+      s.modell('tent_detailedOpen', -r * 0.3, 0, -r * 0.15, 0.5, 4); s.modell('campfire_logs', r * 0.25, 0, r * 0.25, 0, 3); s.modell('log_stack', r * 0.55, 0, -r * 0.2, 0.7, 2.6);
+      for (let i = 0; i < 5; i++) s.modell(eines(['tree_pineRoundC', 'tree_default', 'tree_oak']), Math.cos(3.4 + i * 0.55) * r * 0.68, 0, Math.sin(3.4 + i * 0.55) * r * 0.68, zw(0, 6), zw(3, 4.2));
+      rand(blumen, 7, 3); rand('plant_bushDetailed', 4, 2.6);
+    } else if (sand) {
+      for (let i = 0; i < 5; i++) { const w = i * 1.3; s.modell(eines(['tree_palmDetailedTall', 'tree_palmDetailedShort', 'tree_palmBend']), Math.cos(w) * r * 0.45, 0, Math.sin(w) * r * 0.45, zw(0, 6.28), zw(3.4, 4.6)); }
+      s.modell('statue_head', -r * 0.1, 0, 0, 0.4, 3.4); s.modell('ball_red', r * 0.55, 0.8, r * 0.45, 0.4, 0.8); s.modell('canoe', -r * 0.5, 0.1, r * 0.5, 0.9, 2.4); rand('plant_bushLarge', 5, 2.6); rand('stone_largeB', 3, 1.8);
+    } else if (thema === 'burg') {
+      const g = r * 0.36; // eine Burgkachel
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => { s.modell('tower-square-base', x * g, 0, z * g, 0, g); s.modell('tower-square-mid-windows', x * g, g, z * g, 0, g); s.modell('tower-square-roof', x * g, 2 * g, z * g, 0, g); });
+      s.modell('wall', 0, 0, -g, Math.PI / 2, g); s.modell('wall', -g, 0, 0, 0, g); s.modell('wall', g, 0, 0, Math.PI, g); s.modell('wall-doorway', 0, 0, g, -Math.PI / 2, g);
+      s.modell('tower-hexagon-base', 0, 0, 0, 0, g * 1.1); s.modell('tower-hexagon-mid', 0, g * 1.43, 0, 0, g * 1.1); s.modell('tower-hexagon-roof', 0, g * 1.98, 0, 0, g * 1.1);
+      s.modell('siege-catapult', -r * 0.35, 0, r * 0.7, 0.5, 1.5); s.modell('flag-wide', r * 0.35, 0, r * 0.7, Math.PI / 2, 2.6); rand('plant_bushDetailed', 5, 2.2, 0.72, 0.88);
+    } else { // Show-Parcours
+      s.modell('platform_4x4x2_blue', -r * 0.3, 0, -r * 0.2, 0, 1); s.modell('platform_2x2x2_yellow', r * 0.3, 0, -r * 0.1, 0.3, 1); s.modell('hoop_red', r * 0.3, 2, -r * 0.1, 0.4, 0.9);
+      s.modell('structure_C', -r * 0.3, 2, -r * 0.2, 0, 1.4); s.modell('star_yellow', -r * 0.3, 5.6, -r * 0.2, 0.4, 1.7); s.modell('pipe_180_A_green', r * 0.15, 0, r * 0.45, Math.PI / 2, 0.8);
+      s.modell('ball_yellow', -r * 0.45, 1, r * 0.5, 0, 1); s.modell('spring_pad_yellow', r * 0.65, 0, r * 0.25, 0, 1.2); s.modell('barrier_1x1x4_red', -r * 0.72, 0, 0, 0.3, 0.8); s.modell('flag_C_red', r * 0.55, 0, -r * 0.5, 0.5, 1.2); s.modell('flag_A_yellow', -r * 0.1, 0, r * 0.7, 0, 1.2); rand('cone', 5, 1.5);
     }
-    g.position.set(seite * zufall(17, 42), WASSER_Y + zufall(2, 6), 4 - i * 7.5);
-    g.traverse(o => { o.castShadow = o.receiveShadow = false; });
-    szene.add(g);
+    return s.netz();
   }
+  ['wald', 'show', 'strand', 'burg', 'lager', 'wald', 'show', 'strand', 'wald', 'lager', 'burg', 'wald', 'strand', 'show', 'lager', 'wald', 'wald', 'burg'].forEach((thema, i) => {
+    const nah = i % 4 < 2, r = thema === 'burg' ? 7 : nah ? zw(4.6, 5.6) : zw(5.5, 7.5), insel = baueInsel(thema, r);
+    insel.position.set((i % 2 ? 1 : -1) * (nah ? zw(14.5, 17) + (thema === 'burg' ? 4 : 0) : zw(27, 33)), WASSER_Y + zw(3.2, 5.2), 2 - i * 6.6);
+    insel.rotation.y = (i % 2 ? -1 : 1) * 0.35; szene.add(insel);
+  });
+  // Treibgut, das auf den Wellen schaukelt
+  const treibgut = [];
+  if (modelle.ball_red) for (let i = 0; i < 16; i++) {
+    const m = new THREE.Mesh(modelle[['ball_red', 'lily_large', 'ball_yellow', 'lily_large', 'ball_blue', 'canoe'][i % 6]], bunt), klein = i % 6 === 1 || i % 6 === 3 || i % 6 === 5;
+    m.scale.setScalar(klein ? 5 : 0.85); m.position.set((i % 2 ? 1 : -1) * zw(6.5, 11), WASSER_Y + (klein ? 0.1 : 0.3), -3 - i * 6.5); m.rotation.y = zw(0, 6); m.userData.y = m.position.y; szene.add(m); treibgut.push(m);
+  }
+
+  const kugel = new THREE.IcosahedronGeometry(1, 2), wolkenstoff = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, emissive: 0xbfd8e8, emissiveIntensity: 0.35 });
   const wolken = new THREE.Group(); szene.add(wolken);
   for (let i = 0; i < 9; i++) {
-    const g = new THREE.Group();
-    [[0, 0, 2.6], [2.6, -0.5, 1.9], [-2.7, -0.6, 1.8], [4.5, -0.9, 1.1]].forEach(([x, y, r]) => { const m = new THREE.Mesh(kugel, wolkenstoff); m.position.set(x, y, 0); m.scale.set(r * 1.2, r * 0.8, r); g.add(m); });
+    const w = sammler(); [[0, 0, 2.6], [2.6, -0.5, 1.9], [-2.7, -0.6, 1.8], [4.5, -0.9, 1.1]].forEach(([x, y, r]) => w.form(kugel, 0xffffff, lage(x, y, 0, 0, r * 1.2, r * 0.8, r)));
+    const g = w.netz(wolkenstoff);
     g.position.set((i % 2 ? 1 : -1) * zufall(16, 60), zufall(9, 19), -25 - i * 12);
     wolken.add(g);
   }
@@ -89,7 +145,7 @@ export function erstelleWelt(canvas) {
   const figur = baueFigur(FARBEN.orange); szene.add(figur);
 
   // ---- Brücke ----
-  let bruecke = null, zuschauer = [], teilchen = [];
+  let bruecke = null, zuschauer = [], teilchen = [], effekte = [], beben = 0;
   const textur = text => {
     const c = document.createElement('canvas'); c.width = 512; c.height = 448;
     const k = c.getContext('2d');
@@ -116,7 +172,7 @@ export function erstelleWelt(canvas) {
   const geo = {
     rahmen: rundkasten(PLATTE.b + 0.3, 0.34, PLATTE.t + 0.3), glas: new THREE.PlaneGeometry(PLATTE.b - 0.1, PLATTE.t - 0.1).rotateX(-Math.PI / 2),
     treffer: new THREE.BoxGeometry(3.75, 0.5, 3.9), insel: rundkasten(8.4, 1.1, 4.6, 0.8), stufe: rundkasten(7.4, 0.9, 3.8, 0.7),
-    scherbe: new THREE.CircleGeometry(0.34, 3), tropfen: new THREE.SphereGeometry(0.16, 6, 5), wimpel: new THREE.CircleGeometry(0.42, 3).rotateZ(-Math.PI / 2)
+    scherbe: new THREE.CircleGeometry(0.34, 3), tropfen: new THREE.SphereGeometry(0.16, 6, 5)
   };
   const unsichtbar = new THREE.MeshBasicMaterial({ visible: false });
   const scherbenstoff = new THREE.MeshStandardMaterial({ color: 0xd8f7ff, emissive: 0x6fc6dc, emissiveIntensity: 0.4, side: THREE.DoubleSide, roughness: 0.2 });
@@ -136,33 +192,44 @@ export function erstelleWelt(canvas) {
   function setzeGanz(p) { p.rahmen.visible = p.glas.visible = true; faerbe(p, false); beschrifte(p, ''); }
 
   function bauPlattform(z, art) {
-    const g = new THREE.Group(); g.position.z = z;
+    const g = new THREE.Group(), s = sammler(), fest = sammler(); g.position.z = z;
     netz(geo.insel, M.lila, 0, 0, 0, g);
-    netz(geo.stufe, M.koralle, 0, -1.0, 0, g);
-    [-3.9, 3.9].forEach(x => { netz(new THREE.CylinderGeometry(0.3, 0.3, 4, 14), M.weiss, x, 2, -1.3, g); netz(new THREE.SphereGeometry(0.42, 16, 12), M.gelb, x, 0.25, -1.3, g); });
-    const farben = art === 'ziel' ? [M.gelb, M.weiss] : [M.koralle, M.weiss];
-    for (let i = 0; i < 10; i++) {
-      const b = netz(new THREE.TorusGeometry(3.9, 0.36, 12, 5, Math.PI / 10), farben[i % 2], 0, 3.9, -1.3, g); b.rotation.z = i * Math.PI / 10; b.castShadow = false;
-    }
+    // Aufgemalte Pfeile in Laufrichtung
+    if (art !== 'ziel') [-1.1, 0.2].forEach(dz => [-1, 1].forEach(sx => {
+      const p = new THREE.Shape(); p.moveTo(0, 0); p.lineTo(1.5, -0.75); p.lineTo(1.5, -1.2); p.lineTo(0, -0.45); p.closePath();
+      const f = new THREE.ShapeGeometry(p).rotateX(-Math.PI / 2); if (sx < 0) { f.scale(-1, 1, 1); f.index.array.reverse(); }
+      fest.form(f, 0x9a71ef, lage(0, 0.012, dz - 0.35));
+    }));
+    fest.form(geo.stufe.clone(), FARBEN.koralle, lage(0, -1.0, 0));
+    [-3.9, 3.9].forEach(x => { s.form(new THREE.CylinderGeometry(0.36, 0.36, 3.9, 14), FARBEN.weiss, lage(x, 1.95, -1.3)); s.form(new THREE.SphereGeometry(0.42, 16, 12), FARBEN.gelb, lage(x, 0.25, -1.3)); });
+    const farben = art === 'ziel' ? [FARBEN.gelb, FARBEN.weiss] : [FARBEN.koralle, FARBEN.weiss];
+    for (let i = 0; i < 10; i++) s.form(new THREE.TorusGeometry(3.9, 0.36, 12, 5, Math.PI / 10).rotateZ(i * Math.PI / 10), farben[i % 2], lage(0, 3.9, -1.3));
+    // Pfeiler bis ins Wasser, Geländer, Fahnen
+    [-2.6, 2.6].forEach(x => { s.modell('pillar_2x2x8', x, WASSER_Y - 0.6, 0, 0, 1); s.form(new THREE.TorusGeometry(1.35, 0.2, 8, 22).rotateX(Math.PI / 2), 0xd9fbff, lage(x, WASSER_Y + 0.05, 0)); });
+    const gel = art === 'ziel' ? 'railing_straight_padded_yellow' : 'railing_straight_padded_blue';
+    [-3.75, 3.75].forEach(x => [-0.1, 1.1].forEach(dz => s.modell(gel, x, 0, dz, Math.PI / 2, 0.6)));
+    [-5, 5].forEach((x, i) => { s.modell(art === 'ziel' ? 'flag_C_yellow' : 'flag_C_red', x * 0.79, 0, -2, i ? -0.5 : 0.5 + Math.PI, 1); });
+    if (art === 'ziel') { s.modell('signage_finish_wide', 0, 4.1, -1.25, 0, 0.92); [-1.9, 0, 1.9].forEach((x, i) => s.modell('star_yellow', x, 8.35 - Math.abs(x) * 0.32, -1.3, 0, i === 1 ? 1.5 : 1)); }
+    const oben = s.netz(), unten = fest.netz(); unten.receiveShadow = oben.receiveShadow = true; g.add(oben, unten);
     bruecke.add(g);
     if (art === 'ziel') [[-2.6, FARBEN.lila], [2.6, FARBEN.gruen], [-1.2, FARBEN.koralle], [1.3, 0x2f9df0]].forEach(([x, f], i) => {
       const z2 = baueFigur(f); z2.position.set(x, 0, z - (i > 1 ? 1.1 : 0.2)); z2.rotation.y = Math.PI; z2.scale.setScalar(0.8); bruecke.add(z2); zuschauer.push(z2);
     });
   }
   function balken(z1, z2) {
-    const l = z1 - z2, mitte = (z1 + z2) / 2;
-    [-3.85, 0, 3.85].forEach(x => netz(new THREE.BoxGeometry(0.28, 0.3, l), M.koralle, x, -0.24, mitte, bruecke));
-    [-4.5, 4.5].forEach((x, s) => {
-      const n = Math.round(l / 1.15);
-      for (let i = 0; i < n; i++) {
-        const h = i / (n - 1) * 2 - 1, w = netz(geo.wimpel, beidseitig[(i + s) % 4], x, 1.1 + 1.5 * h * h, mitte + h * (l / 2 - 0.5), bruecke); w.rotation.y = Math.PI / 2; w.castShadow = false;
-      }
+    const l = z1 - z2, mitte = (z1 + z2) / 2, s = sammler(), w = sammler(), bunte = [FARBEN.gelb, FARBEN.koralle, FARBEN.weiss, FARBEN.lila];
+    [-3.85, 0, 3.85].forEach(x => s.form(new THREE.BoxGeometry(0.28, 0.3, l), FARBEN.koralle, lage(x, -0.24, mitte)));
+    [-4.5, 4.5].forEach((x, k) => {
+      const n = Math.round(l / 1.15), hoch = h => 1.1 + 1.5 * h * h;
+      s.form(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([-1, -0.5, 0, 0.5, 1].map(h => new THREE.Vector3(x, hoch(h) + 0.36, mitte + h * (l / 2 - 0.2)))), 20, 0.04, 5), FARBEN.weiss, lage(0, 0, 0));
+      for (let i = 0; i < n; i++) { const h = i / (n - 1) * 2 - 1; w.form(new THREE.CircleGeometry(0.42, 3).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2), bunte[(i + k) % 4], lage(x, hoch(h), mitte + h * (l / 2 - 0.5))); }
     });
+    const u = s.netz(); u.receiveShadow = true; bruecke.add(u, w.netz(buntBeidseitig));
   }
 
   // abschnitte: [4, 4] = zwei Abschnitte mit je vier Reihen
   function baueBruecke(abschnitte) {
-    if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } }); }
+    if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
     bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = [];
     let z = 0; const reihen = [], inseln = [0];
     bauPlattform(0, 'start');
@@ -184,13 +251,30 @@ export function erstelleWelt(canvas) {
       szene.add(m); teilchen.push(m);
     }
   }
-  const scherben = p => { p.rahmen.visible = p.glas.visible = false; streue(p.x, 0, p.z, 34, 'glas'); };
-  const platsch = (x, z) => streue(x, WASSER_Y, z, 26, 'wasser');
+  // Kurze Effekte: fn(p) läuft von 0 bis 1, danach verschwindet das Objekt
+  function effekt(objekt, dauer, fn) { szene.add(objekt); fn(0); effekte.push({ objekt, dauer, fn, t: 0 }); }
+  const ringform = new THREE.TorusGeometry(1, 0.07, 8, 36).rotateX(Math.PI / 2), staubform = new THREE.IcosahedronGeometry(0.22, 1);
+  function ring(x, y, z, farbe, bis, dauer = 0.6) {
+    const mat = new THREE.MeshBasicMaterial({ color: farbe, transparent: true }), m = new THREE.Mesh(ringform, mat); m.position.set(x, y, z);
+    effekt(m, dauer, p => { const q = 1 - (1 - p) ** 2; m.scale.set(0.3 + q * bis, 1, 0.3 + q * bis); mat.opacity = 1 - p; if (p === 1) mat.dispose(); });
+  }
+  function staub(x, z) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }); g.position.set(x, 0.12, z);
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(staubform, mat); m.userData.w = i * 0.7 + zufall(-0.2, 0.2); m.userData.d = zufall(0.7, 1.2); g.add(m); }
+    effekt(g, 0.45, p => { const q = 1 - (1 - p) ** 3; g.children.forEach(m => { const { w, d } = m.userData; m.position.set(Math.cos(w) * (0.35 + q * d), q * 0.3, Math.sin(w) * (0.35 + q * d)); m.scale.setScalar(Math.max(0.01, 1.1 - p)); }); mat.opacity = 0.85 * (1 - p); if (p === 1) mat.dispose(); });
+  }
+  function belohne(p) { // Die Platte federt, ein Ring breitet sich aus, ein Stern steigt auf
+    ring(p.x, 0.15, p.z, 0xffffff, 2.3);
+    if (modelle.star_yellow) { const m = new THREE.Mesh(modelle.star_yellow, bunt), seite = Math.sign(p.x); effekt(m, 1, q => { m.position.set(p.x + seite * 1.5, 0.6 + 2.6 * (1 - (1 - q) ** 3), p.z); m.rotation.y = q * 7; m.scale.setScalar(Math.max(0.01, 0.95 * Math.min(1, q * 6) * Math.min(1, (1 - q) * 4))); }); }
+  }
+  const federn = p => effekte.push({ objekt: null, dauer: 0.5, t: 0, fn: q => { p.g.position.y = -0.22 * Math.sin(q * Math.PI * 2.5) * (1 - q); if (q === 1) p.g.position.y = 0; } });
+  const scherben = p => { p.rahmen.visible = p.glas.visible = false; streue(p.x, 0, p.z, 34, 'glas'); if (!ruhig) beben = 0.35; };
+  const platsch = (x, z) => { streue(x, WASSER_Y, z, 30, 'wasser'); ring(x, WASSER_Y + 0.15, z, 0xe8ffff, 4.5, 1.1); ring(x, WASSER_Y + 0.15, z, 0xe8ffff, 2.6, 0.8); };
   const konfetti = z => { streue(-3, 1, z, 30, 'konfetti'); streue(3, 1, z, 30, 'konfetti'); };
 
   // ---- Kamera und Bild ----
   const blick = new THREE.Vector3(0, 0, -6), ort = new THREE.Vector3(0, 7, 9);
-  let rueck = 1, menue = true, schaerfe = 2, langsam = 0;
+  let rueck = 1, menue = true, feier = false, schaerfe = 2, langsam = 0;
   function groesse() {
     const b = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, schaerfe)); renderer.setSize(b, h, false);
@@ -204,10 +288,15 @@ export function erstelleWelt(canvas) {
     if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);
     if (langsam > 45 && schaerfe > 1) { schaerfe -= 0.25; langsam = 0; groesse(); }
     const f = figur.position, weich = 1 - Math.exp(-dt * 5);
-    const zielOrt = menue ? new THREE.Vector3(6.2, 3.6, 9) : new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck);
-    const zielBlick = menue ? new THREE.Vector3(0.3, 1.6, -3) : new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2);
+    const zielOrt = feier ? new THREE.Vector3(1.2, 3 * rueck, f.z + 11.5 * rueck) : menue ? new THREE.Vector3(6.2, 3.6, 9) : new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck);
+    const zielBlick = feier ? new THREE.Vector3(0, 3.9, f.z - 1.5) : menue ? new THREE.Vector3(0.3, 1.6, -3) : new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2);
     ort.lerp(zielOrt, weich); blick.lerp(zielBlick, weich);
-    kamera.position.copy(ort); kamera.lookAt(blick);
+    kamera.position.copy(ort);
+    if (beben > 0) { beben -= dt; const w = beben * 0.7; kamera.position.x += Math.sin(t * 71) * w; kamera.position.y += Math.sin(t * 93) * w; }
+    kamera.lookAt(blick);
+    for (const e of effekte) { e.t += dt; e.fn(Math.min(1, e.t / e.dauer)); if (e.t >= e.dauer && e.objekt) szene.remove(e.objekt); }
+    effekte = effekte.filter(e => e.t < e.dauer);
+    treibgut.forEach((m, i) => { m.position.y = m.userData.y + Math.sin(t * 1.3 + i) * 0.16; m.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.08; m.rotation.y += dt * 0.08; });
     sonne.position.set(-9, 20, f.z + 7); sonne.target.position.set(0, 0, f.z - 6);
     wasser.material.uniforms.t.value = t; wasser.position.z = f.z - 60;
     wolken.position.z = f.z * 0.8;
@@ -227,7 +316,7 @@ export function erstelleWelt(canvas) {
     const t = strahl.intersectObjects(platten.map(p => p.treffer), false)[0];
     return t ? platten.findIndex(p => p.treffer === t.object) : -1;
   }
-  return { figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, zeichne, getroffen, zeigeMenue: m => { menue = m; } };
+  return { figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, zeigeMenue: m => { menue = m; feier = false; }, zeigeZiel: () => { feier = true; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
