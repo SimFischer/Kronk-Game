@@ -1,6 +1,6 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { verschmelze } from './modelle.js?v=10';
+import { verschmelze } from './modelle.js?v=11';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -216,10 +216,10 @@ export function erstelleWelt(canvas, modelle = {}) {
   const gleich = liste => { const px = Math.min(...liste.map(([m, t]) => t ? m.px(t) : 999)); liste.forEach(([m, t]) => m.setze(t || '', false, px)); };
   // Namensschild mit Spitze über einer Figur, immer zur Kamera gedreht
   function namen(figur, text, farbe = '#17182e', hoch = 2.75) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const k = c.getContext('2d'); k.font = `900 62px ${SCHRIFT}`; const b = Math.min(244, k.measureText(text).width + 52);
-    k.fillStyle = '#ffffff'; k.beginPath(); k.roundRect(128 - b / 2, 2, b, 88, 24); k.fill(); k.beginPath(); k.moveTo(98, 84); k.lineTo(158, 84); k.lineTo(128, 124); k.fill(); k.fillStyle = farbe; k.beginPath(); k.roundRect(128 - b / 2 + 7, 9, b - 14, 74, 18); k.fill(); k.beginPath(); k.moveTo(108, 80); k.lineTo(148, 80); k.lineTo(128, 110); k.fill();
-    k.fillStyle = '#ffffff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, 128, 48);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); m.renderOrder = 5; m.scale.set(1.7, 0.85, 1).divideScalar(figur.scale.x); m.position.y = hoch; figur.add(m); return m;
+    const c = document.createElement('canvas'), k = c.getContext('2d'), gr = Math.min(62, 62 * 22 / (text.length * 1.9)), schrift = `900 ${gr}px ${SCHRIFT}`; k.font = schrift; const b = k.measureText(text).width + 52, W = Math.max(256, Math.ceil(b + 12)), X = W / 2; c.width = W; c.height = 128; k.font = schrift;
+    k.fillStyle = '#ffffff'; k.beginPath(); k.roundRect(X - b / 2, 2, b, 88, 24); k.fill(); k.beginPath(); k.moveTo(X - 30, 84); k.lineTo(X + 30, 84); k.lineTo(X, 124); k.fill(); k.fillStyle = farbe; k.beginPath(); k.roundRect(X - b / 2 + 7, 9, b - 14, 74, 18); k.fill(); k.beginPath(); k.moveTo(X - 20, 80); k.lineTo(X + 20, 80); k.lineTo(X, 110); k.fill();
+    k.fillStyle = '#ffffff'; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillText(text, X, 48);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, toneMapped: false })); m.renderOrder = 5; m.scale.set(1.7 * W / 256, 0.85, 1).divideScalar(figur.scale.x); m.position.y = hoch; figur.add(m); return m;
   }
   const duPfeil = namen(figur, 'Du', '#e6127a'); duPfeil.visible = false;
   const hexText = f => '#' + f.toString(16).padStart(6, '0');
@@ -372,6 +372,7 @@ export function erstelleWelt(canvas, modelle = {}) {
     const f = figur.position, weich = 1 - Math.exp(-dt * 5);
     let zielOrt, zielBlick;
     if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }
+    else if (menue === 'podium') { const quer = kamera.aspect > 1, d = weite(quer ? 8.9 : 4.1, 8.2); zielOrt = new THREE.Vector3(Math.sin(t * 0.25) * 0.4, 1.6, 0.6 + d); zielBlick = new THREE.Vector3(0, quer ? 0.8 : 1.4, 0); }
     else if (menue) { const d = weite(kamera.aspect > 1 ? 3.9 : 2.9, kamera.aspect > 1 ? 8.2 : 9.8), y = kamera.aspect > 1 ? 1 : -0.4; const x = kamera.aspect > 1 ? 0.75 : 0; zielOrt = new THREE.Vector3(x + Math.sin(t * 0.25) * 0.4, y + 0.7, 0.6 + d); zielBlick = new THREE.Vector3(x, y, 0); }
     else if (kameraFn) { const k = kameraFn(); zielOrt = new THREE.Vector3(k[0], k[1], k[2]); zielBlick = new THREE.Vector3(k[3], k[4], k[5]); }
     else { zielOrt = new THREE.Vector3(f.x * 0.35, (kamera.aspect > 1 ? 8.6 : 7.8) * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
@@ -412,16 +413,16 @@ export function erstelleWelt(canvas, modelle = {}) {
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
 function baueFigur(farbe) {
-  const aussen = new THREE.Group(), g = new THREE.Group(), haut = stoff(farbe, 0.4); aussen.add(g);
+  const aussen = new THREE.Group(), g = new THREE.Group(), haut = stoff(farbe, 0.4), kamm = []; aussen.add(g);
   netz(new THREE.CapsuleGeometry(0.52, 0.6, 8, 20), haut, 0, 1.06, 0, g);
   const gesicht = netz(new THREE.SphereGeometry(0.4, 20, 14), M.weiss, 0, 1.38, -0.24, g); gesicht.scale.set(1, 0.72, 0.85);
   [-0.15, 0.15].forEach(x => { netz(new THREE.SphereGeometry(0.075, 10, 8), M.tinte, x, 1.42, -0.55, g).scale.y = 1.6; });
-  for (let i = 0; i < 4; i++) netz(new THREE.SphereGeometry(0.17 - i * 0.018, 12, 10), M.gelb, 0, 1.9 - i * 0.16, -0.08 + i * 0.17 + (i > 1 ? 0.03 : 0), g);
+  for (let i = 0; i < 4; i++) kamm.push(netz(new THREE.SphereGeometry(0.17 - i * 0.018, 12, 10), M.gelb, 0, 1.9 - i * 0.16, -0.08 + i * 0.17 + (i > 1 ? 0.03 : 0), g));
   const gurt = netz(new THREE.TorusGeometry(0.52, 0.085, 8, 28), M.weiss, 0, 0.82, 0, g); gurt.rotation.x = Math.PI / 2;
   const arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.5, 1.18, 0); netz(new THREE.CapsuleGeometry(0.14, 0.34, 6, 12), haut, s * 0.08, -0.24, 0, a); g.add(a); a.userData.s = s; return a; });
   const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * 0.24, 0.46, 0); netz(new THREE.CapsuleGeometry(0.16, 0.16, 6, 12), haut, 0, -0.18, 0, b); g.add(b); return b; });
   aussen.userData = {
-    koerper: g,
+    koerper: g, haut, kamm,
     arme: w => arme.forEach(a => { a.rotation.z = a.userData.s * w; }),
     beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; }
   };

@@ -1,9 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=10';
-import { erstelleSpiele } from './spiele.js?v=10';
-import { NESTFARBEN } from './eierjagd.js?v=10';
-import { ladeModelle } from './modelle.js?v=10';
-import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, SPIELE } from './aufgaben.js?v=10';
+import { erstelleWelt } from './welt.js?v=11';
+import { erstelleSpiele } from './spiele.js?v=11';
+import { NESTFARBEN } from './eierjagd.js?v=11';
+import { erstelleRaum } from './raum.js?v=11';
+import { juble } from './stil.js?v=11';
+import { ladeModelle } from './modelle.js?v=11';
+import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, SPIELE } from './aufgaben.js?v=11';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -11,7 +13,7 @@ const zahl = s => s.toFixed(1).replace('.', ',');
 const mische = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const el = (tag, text, klasse) => { const e = document.createElement(tag); if (text) e.textContent = text; if (klasse) e.className = klasse; return e; };
 
-let sammlung, inhalt, welt, spiele, lauf = null;
+let sammlung, inhalt, welt, spiele, raum, lauf = null;
 let editor = null, editorOffen = false, probe = false; // probe: Testspiel aus dem Editor
 
 // ---- Bewegungen: laufen im Takt der Bildschleife, Abbruch leert die Liste ----
@@ -113,7 +115,7 @@ let ausUeben = false; // nach dem Üben geht es zurück zur Übungsauswahl
 
 const menueText = () => probe ? 'Zum Editor' : 'Menü';
 function zeigeMenue() {
-  stopp(); lauf = demo = null; bewegungen = []; $('antworten').replaceChildren();
+  stopp(); lauf = demo = null; bewegungen = []; $('antworten').replaceChildren(); raum.verlasse(); raum.kleide();
   if (probe) { $('dialog').hidden = $('anzeige').hidden = $('ansage').hidden = true; $('meldung').classList.remove('an'); return oeffneEditor(); }
   $('dialog').hidden = $('anzeige').hidden = true; $('start').hidden = false; $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
   $('ansage').hidden = $('ueben').hidden = true; $('ruf').replaceChildren();
@@ -121,7 +123,8 @@ function zeigeMenue() {
   $('untertitel').textContent = 'Die Lernshow'; $('zurueck').textContent = menueText();
   // Mit Direktlink (#kennung) sieht die Klasse nur dieses eine Thema oder diese eine Show
   const passt = x => frei(x) && '#' + x.id === location.hash, direktShow = sammlung.shows.find(passt), direktThema = sammlung.saetze.find(passt);
-  $('klassenwahl').hidden = $('leiste').hidden = !!(direktShow || direktThema);
+  $('klassenwahl').hidden = $('leiste').hidden = $('raumknopf').hidden = !!(direktShow || direktThema); $('figurknopf').hidden = false;
+  $('figurknopf').replaceChildren('Meine Figur', el('small', `${raum.ich.sterne} ★`)); $('raumknopf').replaceChildren('Klassenraum', el('small', raum.imRaum() ? `Zurück in Raum ${raum.imRaum()}` : 'Mit Code beitreten'));
   $('klassenwahl').replaceChildren(`${wahl.fach}${wahl.klasse ? `, Klasse ${wahl.klasse}` : ''}`, el('small', 'Klasse wechseln'));
   if (direktThema) return zeigeUeben(direktThema);
   zeigePult(direktShow ? [direktShow] : showsFuer());
@@ -142,8 +145,9 @@ function starteLevel(satz, i, spiel) {
   const l = satz.level[i], naechstes = rundenPaare(satz, i + 2, spiel).length ? satz.level[i + 1] : null;
   starteRunde({ titel: l.name, schluessel: schluessel(satz, i, spiel), nochmal: () => starteLevel(satz, i, spiel), weiter: naechstes && !probe && [naechstes.name, () => starteLevel(satz, i + 1, spiel)], ergebnisse: [], runden: [{ spiel, satz, paare: rundenPaare(satz, i + 1, spiel), kette: istKette(satz, { spiel, level: i + 1 }), quellen: [{ satz, level: i + 1 }], anzahl: spiel === 'jagd' ? 8 : anzahlFuer(spiel, l.reihen), limit: spiele[spiel].frei ? 0 : l.zeitlimit }] }, 0);
 }
-function starteShow(show, saetze) {
-  starteRunde({ titel: show.titel, show: true, schluessel: showSchluessel(show), nochmal: () => starteShow(show, saetze), ergebnisse: [], runden: rundenVon(show, saetze) }, 0);
+// klasse: Verbindung zum Klassenraum, wenn die Show dort gestartet wurde
+function starteShow(show, saetze, klasse) {
+  starteRunde({ titel: show.titel, show: true, klasse, schluessel: showSchluessel(show), nochmal: () => starteShow(show, saetze), ergebnisse: [], runden: rundenVon(show, saetze) }, 0);
 }
 // „So wird gespielt“: kommt vor jeder Runde der Show, beim Üben nur beim ersten Mal. Im Bild läuft das echte Spiel als Vorführung
 let demo = null; const gesehen = new Set();
@@ -323,15 +327,17 @@ async function ziel() {
   const s = Math.round(gesamt() * 10) / 10; programm.ergebnisse[l.nr] = { spiel: l.runde.spiel, zeit: s, stuerze: l.stuerze, fehler: l.fehler, platz: l.platz };
   const fertig = l.nr === programm.runden.length - 1, summe = Math.round(programm.ergebnisse.reduce((a, e) => a + e.zeit, 0) * 10) / 10;
   rufe(l.verpasst ? 'Krone verpasst!' : l.platz ? `${l.platz}. Platz!` : 'Geschafft!', fertig ? 1.9 : 1.2); welt.zeigeZiel(l.bild.ziel); welt.konfetti(l.bild.ziel.z, l.bild.ziel.y);
-  const f = welt.figur, u = f.userData, y = l.bild.ziel.y;
-  await bewege(fertig ? 2 : 1.3, p => { f.position.y = y + Math.abs(Math.sin(p * Math.PI * 3)) * 0.9; f.rotation.y = p * Math.PI * 2; u.arme(2.6); });
-  const nochmal = l.verpasst && ['Noch einmal klettern', () => starteRunde(programm, l.nr)], zusatz = l.zuspaet ? [el('p', `Nur die ersten ${l.zuspaet} kommen ohne Strafe weiter: ${l.satz.zeitstrafe} Strafsekunden.`)] : l.verpasst ? [el('p', 'Ein anderer war schneller. Hol dir die Krone im nächsten Versuch!')] : [];
-  if (!fertig) return dialog('Runde geschafft!', [werte([[`${zahl(s)} s`, 'Diese Runde'], [`${zahl(summe)} s`, 'Gesamtzeit'], ...(l.platz ? [[`${l.platz}.`, 'Platz']] : [])]), ...zusatz, el('p', `Als Nächstes: ${SPIELE[programm.runden[l.nr + 1].spiel]}`)], [['Nächste Runde', () => starteRunde(programm, l.nr + 1)], ...(nochmal ? [[...nochmal, true]] : [])]);
+  const f = welt.figur, y = l.bild.ziel.y; f.rotation.y = 0;
+  await bewege(fertig ? 2 : 1.3, p => juble(f, raum.jubel(), p, y));
+  const kl = programm.klasse, lohn = probe ? [] : raum.belohne(Math.round(3 * Math.max(0, l.n - l.fehler.size) / l.n) + (l.stuerze ? 0 : 1) + (fertig && !l.verpasst && bestzeit(programm.schluessel) !== null && summe < bestzeit(programm.schluessel) ? 1 : 0));
+  const tabelle = kl ? [kl.tabelle(kl.melde({ runde: l.nr + 1, zeit: summe, fehler: programm.ergebnisse.reduce((a, e) => a + e.stuerze, 0), fertig }))] : [];
+  const nochmal = !kl && l.verpasst && ['Noch einmal klettern', () => starteRunde(programm, l.nr)], zusatz = l.zuspaet ? [el('p', `Nur die ersten ${l.zuspaet} kommen ohne Strafe weiter: ${l.satz.zeitstrafe} Strafsekunden.`)] : l.verpasst ? [el('p', 'Ein anderer war schneller. Hol dir die Krone im nächsten Versuch!')] : [];
+  if (!fertig) return dialog('Runde geschafft!', [werte([[`${zahl(s)} s`, 'Diese Runde'], [`${zahl(summe)} s`, 'Gesamtzeit'], ...(l.platz ? [[`${l.platz}.`, 'Platz']] : [])]), ...zusatz, ...lohn, ...tabelle, el('p', `Als Nächstes: ${SPIELE[programm.runden[l.nr + 1].spiel]}`)], [['Nächste Runde', () => starteRunde(programm, l.nr + 1)], ...(nochmal ? [[...nochmal, true]] : [])]);
   const alt = bestzeit(programm.schluessel), rekord = alt === null || summe < alt; if (rekord && !probe && !l.verpasst) merke(programm.schluessel, summe);
   const stuerze = programm.ergebnisse.reduce((a, e) => a + e.stuerze, 0), teile = [werte([[`${zahl(summe)} s`, l.verpasst ? 'Gesamtzeit' : rekord ? 'Neue Bestzeit' : `Bestzeit ${zahl(alt)} s`], [String(stuerze), 'Fehler'], ...(!programm.show && l.platz ? [[`${l.platz}.`, 'Platz']] : [])])];
   if (programm.show) { const t = el('ol', '', 'runden'); programm.ergebnisse.forEach(e => { const z = el('li'); z.append(marke(e.spiel), SPIELE[e.spiel], el('strong', `${e.platz ? e.platz + '. Platz\n' : ''}${zahl(e.zeit)} s`)); t.append(z); }); teile.push(t); }
-  dialog(l.verpasst ? 'Krone verpasst!' : programm.show ? 'Show geschafft!' : 'Geschafft!', [...teile, ...zusatz, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
-    [...(nochmal && programm.show ? [nochmal] : []), ...(programm.weiter ? [programm.weiter] : []), [programm.show ? 'Neue Show' : 'Noch einmal', programm.nochmal, !!programm.weiter || !!(nochmal && programm.show)], [menueText(), zeigeMenue, true]]);
+  dialog(l.verpasst ? 'Krone verpasst!' : programm.show ? 'Show geschafft!' : 'Geschafft!', [...teile, ...zusatz, ...lohn, ...tabelle, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
+    kl ? [['Zur Bestenliste', kl.weiter]] : [...(nochmal && programm.show ? [nochmal] : []), ...(programm.weiter ? [programm.weiter] : []), [programm.show ? 'Neue Show' : 'Noch einmal', programm.nochmal, !!programm.weiter || !!(nochmal && programm.show)], [menueText(), zeigeMenue, true]]);
 }
 
 // ---- Editor: wird erst geladen, wenn ihn jemand öffnet ----
@@ -353,10 +359,10 @@ function betreteEditor(meldung) {
   f.focus();
 }
 async function oeffneEditor() {
-  stopp(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
+  stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=10');
+    const { erstelleEditor } = await import('./editor.js?v=11');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -373,6 +379,7 @@ function folgeAdresse() {
   probe = false; const direkt = sammlung.saetze.find(x => frei(x) && '#' + x.id === location.hash);
   ladeWahl(); if (direkt) inhalt = direkt;
   zeigeMenue();
+  const code = location.hash.match(/^#raum-(\w{4})$/)?.[1]; if (code) { history.replaceState(null, '', '#'); raum.frageRaum(code.toUpperCase()); }
 }
 
 // ---- Eingabe ----
@@ -395,7 +402,7 @@ addEventListener('keydown', e => {
 });
 $('zurueck').onclick = zeigeMenue; $('springen').addEventListener('pointerdown', e => { e.preventDefault(); lauf?.bild.springe?.(); });
 const raender = new ResizeObserver(() => { const u = $('aufgabe').offsetHeight && $('unten').offsetHeight; welt?.rand(u ? $('kopf').getBoundingClientRect().bottom : 0, u ? u + 18 : 0); document.documentElement.style.setProperty('--unten', u + 'px'); document.documentElement.style.setProperty('--oben', $('kopf').getBoundingClientRect().bottom + 12 + 'px'); }); ['unten', 'kopf'].forEach(x => raender.observe($(x)));
-$('klassenwahl').onclick = waehleKlasse; $('uebenknopf').onclick = () => zeigeUeben(); $('showknopf').onclick = zeigeMenue;
+$('klassenwahl').onclick = waehleKlasse; $('figurknopf').onclick = () => raum.zeigeGarderobe(); $('raumknopf').onclick = () => raum.frageRaum(); $('uebenknopf').onclick = () => zeigeUeben(); $('showknopf').onclick = zeigeMenue;
 
 // ---- Bildschleife ----
 let letzte = 0;
@@ -428,13 +435,14 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=10').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=11').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();
   welt = erstelleWelt($('welt'), modelle);
   spiele = erstelleSpiele({ welt, bewege, warte, melde: (...x) => lauf && melde(...x) });
-  zeigeMenue(); folgeAdresse(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
+  raum = erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klassen, rundenVon, welt, spiele, bewege, starteShow, zeigeMenue, leere: () => { bewegungen = []; } });
+  zeigeMenue(); folgeAdresse(); if (!location.hash && raum.imRaum()) raum.zeigeRaum(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
 } catch (f) {
   console.error(f);
   $('untertitel').textContent = inhalt ? 'Dieses Gerät kann die 3D-Ansicht nicht starten.' : 'Die Aufgaben konnten nicht geladen werden. Prüfe die Datei ' + INHALT + '.';

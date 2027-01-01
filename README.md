@@ -36,6 +36,19 @@ Die Datei ist öffentlich. Sie darf keine Namen oder andere Daten von Schülerin
 
 Im Editor auf „Neues Thema“ und dann auf „Mit KI erstellen“ tippen, das Thema eintragen und den Auftrag in eine KI kopieren. Die Antwort wird im selben Fenster eingefügt. Daraus entstehen vier Themen und eine fertige Show. Die Aufgaben vor der Freigabe prüfen, denn eine KI macht Fehler.
 
+## Eigene Figur und Klassenraum
+
+Für richtige Antworten, fehlerfreie Runden und neue Bestzeiten gibt es Sterne. Sie schalten Farben, Muster, Hüte, Brillen, Umhänge und Jubelposen frei. Alles ist reine Optik, niemand wird dadurch schneller.
+
+Im Klassenraum spielt eine Klasse dieselbe Show mit gemeinsamer Bestenliste: Die Lehrkraft tippt auf „Klassenraum“, dann auf „Raum öffnen“ und zeigt den Raumcode am Beamer. Die Klasse gibt ihn ein und wartet auf den Start.
+
+- **Nicknames** bestehen aus zwei Wörtern einer festen Liste. Echte Namen lassen sich nicht eingeben.
+- **Gespeichert** werden Nickname, Aussehen, Sterne und die Ergebnisse im Raum, und zwar erst, wenn jemand einen Raum betritt oder einen Spielercode anfordert. Räume werden nach einem Tag gelöscht, unbenutzte Figuren nach sechs Monaten, jeweils sobald danach wieder jemand einen Raum öffnet oder eine Figur anlegt. Unter „Meine Figur“ und „Spielercode“ lässt sich alles sofort löschen.
+- **Der Spielercode** holt Figur und Sterne auf ein anderes Gerät.
+- **Zeiten und Sterne** misst das Gerät. Sie sind für den Spaß gedacht, nicht für Noten.
+
+**Einrichtung:** In einem Supabase-Projekt den Inhalt von `server/einrichten.sql` im SQL Editor ausführen und vorher den Lehrkräftecode eintragen. Danach Adresse und öffentlichen Schlüssel oben in `raum.js` eintragen. Der geheime Schlüssel und das Datenbank-Passwort gehören nicht ins Repository. Der Code zum Öffnen eines Raums ist vom Code des Editors unabhängig. Wer ihn ändern will, führt die Datei mit dem neuen Code noch einmal aus.
+
 ## Lehrkräftecode
 
 Der Code wird im Editor unter „Einstellungen“ festgelegt und gilt, sobald die gespeicherte Datei hochgeladen ist. In der Datei steht nur ein Prüfwert, nicht der Code.
@@ -56,6 +69,9 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt und Spielfigur |
+| `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
+| `stil.js` | Accessoires und Nicknames |
+| `server/einrichten.sql` | Datenbank für den Klassenraum |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |
 | `modelle.js`, `modelle/` | 3D-Modelle in einer kompakten Datei |

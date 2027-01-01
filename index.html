@@ -5,8 +5,9 @@
 <title>Kronk Game</title>
 <meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Zehn Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Dünnes Eis, Sprungturm, Rotes Licht, Rollende Kugeln, Irrgarten, Brückenbauer, Eierjagd und Kronenturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Deutsch: Grammatik für Klasse 5, Literaturepochen für die Oberstufe; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=10">
-<link rel="stylesheet" href="editor.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="raum.css?v=11">
+<link rel="stylesheet" href="editor.css?v=11">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
@@ -39,13 +40,16 @@
   <div id="logo"><h1 class="gross">Kronk Game</h1><p id="untertitel">Das Spiel wird geladen …</p></div>
   <section id="pult" class="tafel" aria-label="Show" hidden></section>
   <button id="spielen" type="button" hidden>Spielen</button>
-  <button id="klassenwahl" type="button" hidden></button>
+  <div id="ecke"><button id="figurknopf" type="button" hidden></button><button id="raumknopf" type="button" hidden></button><button id="klassenwahl" type="button" hidden></button></div>
 </main>
 
 <section id="ueben" class="schirm" aria-label="Einzeln üben" hidden>
   <div id="spielwahl"></div>
   <div id="themenliste"></div>
 </section>
+
+<section id="garderobe" class="schirm" aria-label="Meine Figur" hidden></section>
+<section id="raum" class="schirm" aria-label="Klassenraum" hidden></section>
 
 <section id="ansage" class="schirm" role="dialog" aria-modal="true" aria-labelledby="atitel" hidden></section>
 
@@ -59,6 +63,6 @@
   </div>
 </section>
 
-<script type="module" src="spiel.js?v=10"></script>
+<script type="module" src="spiel.js?v=11"></script>
 </body>
 </html>

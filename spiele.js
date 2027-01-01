@@ -4,10 +4,11 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=10';
-import { mehrSpiele } from './spiele-mehr.js?v=10';
-import { eierjagd, GEGNER } from './eierjagd.js?v=10';
-import { rennSpiele } from './rennen.js?v=10';
+import { FARBEN } from './welt.js?v=11';
+import { zieheAn } from './stil.js?v=11';
+import { mehrSpiele } from './spiele-mehr.js?v=11';
+import { eierjagd, GEGNER } from './eierjagd.js?v=11';
+import { rennSpiele } from './rennen.js?v=11';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -268,8 +269,9 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     };
   }
   // ---- Lobby: die Figur und zwei Mitspieler begrüßen die Klasse ----
-  let freunde = [];
+  let freunde = [], schilder = [];
   function lobby() {
+    schilder.forEach(([m, x]) => m.remove(x)); schilder = []; f.visible = true;
     const g = welt.buehne(), c = document.createElement('canvas'); c.width = c.height = 1024; const k = c.getContext('2d');
     k.fillStyle = '#ffc400'; k.fillRect(0, 0, 1024, 1024); // gelbe Wand mit Wasserringen
     [[40, 26, 0.34], [90, 34, 0.2], [142, 9, 0.42], [196, 50, 0.18], [262, 12, 0.36], [322, 60, 0.16], [392, 10, 0.34], [462, 70, 0.16], [545, 14, 0.3], [640, 80, 0.16]].forEach(([r, b, a]) => { k.strokeStyle = `rgba(255,255,255,${a})`; k.lineWidth = b; k.beginPath(); k.arc(512, 512, r, 0, 7); k.stroke(); });
@@ -279,12 +281,17 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     stelle(0, 0, 0.6); f.rotation.y = Math.PI;
     freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; g.add(m); return m; });
   }
+  // Siegerehrung: die ersten drei stehen mit Namen auf den Podesten, die eigene Figur leiht dem Sieger ihren Platz
+  function podium(sieger) {
+    lobby(); welt.zeigeMenue('podium'); [f, freunde[1], freunde[0]].forEach((m, i) => { const p = sieger[i]; m.visible = !!p; if (!p) return; zieheAn(m, p.stil); const schild = welt.namen(m, p.name, ['#b07a00', '#5a6685', '#a3541f'][i], 2.8); schild.scale.multiplyScalar(0.72); schilder.push([m, schild]); });
+    welt.konfetti(0.6, 0);
+  }
   function lobbyTakt(t) {
-    [f, ...freunde].forEach((m, i) => { const p = t * 2.1 + i * 1.7, sprung = Math.max(0, Math.sin(p)), v = m.userData; m.position.y = (v.boden || 0) + sprung * (i ? 0.45 : 0.6); v.arme(0.5 + sprung * 2.1 + Math.sin(t * 9 + i) * 0.12); v.beine(sprung * 0.5); const st = Math.max(0, -Math.sin(p)) ** 6 * 0.12; v.koerper.scale.set(1 + st, 1 - st, 1 + st); });
+    [f, ...freunde].forEach((m, i) => { if (m.userData.pose) return; const p = t * 2.1 + i * 1.7, sprung = Math.max(0, Math.sin(p)), v = m.userData; m.position.y = (v.boden || 0) + sprung * (i ? 0.45 : 0.6); v.arme(0.5 + sprung * 2.1 + Math.sin(t * 9 + i) * 0.12); v.beine(sprung * 0.5); const st = Math.max(0, -Math.sin(p)) ** 6 * 0.12; v.koerper.scale.set(1 + st, 1 - st, 1 + st); });
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle, lobby, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
+    stelle, lobby, podium, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
     bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies unten die Frage und tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.', 'Neben dir hüpfen drei Gegner. Wer ist zuerst drüben?'], sturz: 'Platsch!' },
     inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen. Die anderen stehen nicht immer richtig!'], sturz: 'Platsch!' },
     turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies unten die Frage. Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.', 'Drei Gegner springen mit. Wer ist zuerst oben?'], sturz: 'Abgestürzt!' }

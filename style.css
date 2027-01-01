@@ -98,8 +98,9 @@ button.schlicht { --f: var(--blau); }
 #logo { grid-area: logo; align-self: start; justify-self: start; transform: rotate(-4deg); margin-top: 16px; }
 #logo h1 { margin: 0; font-size: clamp(54px, 7vw, 86px); line-height: .9; color: var(--weiss); -webkit-text-stroke: .17em var(--pink); paint-order: stroke fill; text-shadow: .07em .085em 0 var(--tinte); }
 #untertitel { width: max-content; max-width: 100%; margin: 12px 0 0 auto; padding: 3px 20px 4px; font-size: 21px; font-weight: 900; color: var(--weiss); background: var(--tinte); border-radius: 6px; transform: skewX(-10deg); }
-#klassenwahl { grid-area: karte; justify-self: start; --f: var(--zacken), var(--blau); text-align: left; font-size: 19px; line-height: 1.15; padding: 11px 34px 12px 24px; }
-#klassenwahl small { display: block; font-size: 14px; font-weight: 700; text-shadow: none; }
+#ecke { grid-area: karte; justify-self: start; display: grid; gap: 14px; justify-items: start; }
+#ecke button { --f: var(--zacken), var(--blau); text-align: left; font-size: 19px; line-height: 1.15; padding: 11px 34px 12px 24px; }
+#ecke small { display: block; font-size: 14px; font-weight: 700; text-shadow: none; }
 #pult { grid-area: show; align-self: end; margin-right: 26px; overflow: hidden; }
 #pult h2 { margin: 0; padding: 10px 14px; font-size: 25px; line-height: 1.1; background: var(--cyan); color: var(--tinte); font-weight: 900; }
 #pult > .chips { padding: 14px 14px 0; justify-content: center; }
@@ -197,7 +198,7 @@ button.schlicht { --f: var(--blau); }
   #pult { margin: 0; width: min(560px, 100%); justify-self: center; }
   .strecke { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #spielen { width: min(560px, 100%); justify-self: center; padding-right: 20px; }
-  #klassenwahl { justify-self: center; }
+  #ecke { justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; } #ecke button { padding: 9px 20px 10px; font-size: 17px; }
   #ansage { grid-template: "runde" auto "name" auto "bild" auto "text" 1fr "fuss" auto / minmax(0, 1fr); gap: 16px; }
   #ansage .text { margin: 0 24px 24px; align-self: start; }
   #vorschau { width: calc(100% - 48px); margin-left: 24px; }

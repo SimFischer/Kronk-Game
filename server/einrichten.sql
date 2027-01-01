@@ -1,0 +1,157 @@
+-- Kronk Game: Klassenräume, Nicknames und Spielercodes
+-- Einmal in Supabase unter "SQL Editor" einfügen und mit "Run" starten.
+-- Vorher HIER-DEN-LEHRKRAEFTECODE ersetzen. Erneutes Ausführen schadet nicht und setzt nur den Code neu.
+-- Die Tabellen liegen in einem eigenen Bereich, den das Internet nicht erreicht.
+-- Das Spiel darf nur die Funktionen kronk_... am Ende aufrufen.
+
+create extension if not exists pgcrypto with schema extensions;
+create schema if not exists kronk;
+revoke all on schema kronk from public, anon, authenticated;
+
+create table if not exists kronk.zugang (nur boolean primary key default true check (nur), pruefwert text not null);
+insert into kronk.zugang (pruefwert) values (extensions.crypt(upper(trim('HIER-DEN-LEHRKRAEFTECODE')), extensions.gen_salt('bf', 8)))
+  on conflict (nur) do update set pruefwert = excluded.pruefwert;
+
+-- Keine echten Namen: Der Nickname besteht aus zwei Nummern einer festen Wortliste
+create table if not exists kronk.spieler (
+  code text primary key, id uuid not null unique default gen_random_uuid(),
+  wort_a int not null, wort_b int not null, stil int[] not null,
+  sterne int not null default 0, gold boolean not null default false, zuletzt timestamptz not null default now());
+create table if not exists kronk.raum (
+  code text primary key, leitung text not null, show text not null, gold boolean not null default false,
+  status text not null default 'warten' check (status in ('warten', 'laeuft', 'ende')),
+  durchgang int not null default 0, angelegt timestamptz not null default now());
+create table if not exists kronk.teilnahme (
+  raum text not null references kronk.raum on delete cascade, spieler uuid not null references kronk.spieler (id) on delete cascade,
+  runden int not null default 0, zeit numeric(7, 1) not null default 0, fehler int not null default 0, fertig boolean not null default false,
+  primary key (raum, spieler));
+alter table kronk.zugang enable row level security;
+alter table kronk.spieler enable row level security;
+alter table kronk.raum enable row level security;
+alter table kronk.teilnahme enable row level security;
+
+-- Zufallscode ohne verwechselbare Zeichen (kein 0/O, 1/I/L)
+create or replace function kronk.zufall(p_laenge int) returns text language sql volatile set search_path = '' as $$
+  select string_agg(substr('ABCDEFGHJKMNPQRSTUVWXYZ23456789', get_byte(b, i) % 31 + 1, 1), '')
+  from (select extensions.gen_random_bytes(p_laenge) as b) z, generate_series(0, p_laenge - 1) i $$;
+create or replace function kronk.zahl(p int, p_max int) returns int language sql immutable set search_path = '' as $$
+  select least(greatest(coalesce(p, 0), 0), p_max) $$;
+create or replace function kronk.stil(p int[]) returns int[] language sql immutable set search_path = '' as $$
+  select array(select least(greatest(coalesce(p[i], 0), 0), 30) from generate_series(1, 6) i order by i) $$;
+-- Räume verschwinden nach einem Tag, unbenutzte Figuren nach sechs Monaten (jeweils beim nächsten Gebrauch)
+create or replace function kronk.aufraeumen() returns void language sql set search_path = '' as $$
+  delete from kronk.raum where angelegt < now() - interval '1 day';
+  delete from kronk.spieler where zuletzt < now() - interval '6 months' $$;
+create or replace function kronk.zeige(s kronk.spieler) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', s.id, 'a', s.wort_a, 'b', s.wort_b, 'stil', s.stil, 'sterne', s.sterne, 'gold', s.gold) $$;
+
+create or replace function public.kronk_spieler_neu(p_a int, p_b int, p_stil int[], p_sterne int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s kronk.spieler;
+begin
+  perform kronk.aufraeumen();
+  if (select count(*) from kronk.spieler) >= 5000 then raise exception 'VOLL'; end if;
+  insert into kronk.spieler (code, wort_a, wort_b, stil, sterne)
+    values (kronk.zufall(8), kronk.zahl(p_a, 99), kronk.zahl(p_b, 99), kronk.stil(p_stil), kronk.zahl(p_sterne, 9999)) returning * into s;
+  return kronk.zeige(s) || jsonb_build_object('code', s.code);
+end $$;
+
+create or replace function public.kronk_spieler_holen(p_code text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s kronk.spieler;
+begin
+  update kronk.spieler set zuletzt = now() where code = upper(p_code) returning * into s;
+  if not found then raise exception 'SPIELER_FEHLT'; end if;
+  return kronk.zeige(s);
+end $$;
+
+create or replace function public.kronk_spieler_sichern(p_code text, p_a int, p_b int, p_stil int[], p_sterne int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare s kronk.spieler;
+begin
+  update kronk.spieler set wort_a = kronk.zahl(p_a, 99), wort_b = kronk.zahl(p_b, 99), stil = kronk.stil(p_stil),
+    sterne = greatest(sterne, kronk.zahl(p_sterne, 9999)), zuletzt = now() where code = upper(p_code) returning * into s;
+  if not found then raise exception 'SPIELER_FEHLT'; end if;
+  return kronk.zeige(s);
+end $$;
+
+create or replace function public.kronk_spieler_loeschen(p_code text) returns void
+language sql security definer set search_path = '' as $$ delete from kronk.spieler where code = upper(p_code) $$;
+
+create or replace function public.kronk_raum_oeffnen(p_lehrercode text, p_show text, p_gold boolean) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare r kronk.raum;
+begin
+  if not exists (select 1 from kronk.zugang z where z.pruefwert = extensions.crypt(upper(trim(left(p_lehrercode, 64))), z.pruefwert)) then
+    perform pg_sleep(0.5); raise exception 'CODE_FALSCH'; -- bremst Ausprobieren
+  end if;
+  perform kronk.aufraeumen();
+  insert into kronk.raum (code, leitung, show, gold)
+    values (kronk.zufall(4), kronk.zufall(24), left(p_show, 120), coalesce(p_gold, false)) returning * into r;
+  return jsonb_build_object('raum', r.code, 'leitung', r.leitung);
+end $$;
+
+-- p_aktion: start (neuer Durchgang), ende (Siegerehrung), warten (andere Show), schliessen
+create or replace function public.kronk_raum_steuern(p_raum text, p_leitung text, p_aktion text, p_show text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from kronk.raum where code = upper(p_raum) and leitung = p_leitung for update;
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  if p_aktion = 'schliessen' then delete from kronk.raum where code = upper(p_raum);
+  elsif p_aktion = 'start' then
+    update kronk.teilnahme set runden = 0, zeit = 0, fehler = 0, fertig = false where raum = upper(p_raum);
+    update kronk.raum set status = 'laeuft', durchgang = durchgang + 1 where code = upper(p_raum);
+  elsif p_aktion = 'ende' then update kronk.raum set status = 'ende' where code = upper(p_raum);
+  elsif p_aktion = 'warten' then update kronk.raum set status = 'warten', show = left(coalesce(p_show, show), 120) where code = upper(p_raum);
+  end if;
+end $$;
+
+create or replace function public.kronk_raum_beitreten(p_raum text, p_code text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid;
+begin
+  select id into v_id from kronk.spieler where code = upper(p_code);
+  if not found then raise exception 'SPIELER_FEHLT'; end if;
+  perform 1 from kronk.raum where code = upper(p_raum) for update;
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  if exists (select 1 from kronk.teilnahme where raum = upper(p_raum) and spieler = v_id) then return; end if;
+  if (select count(*) from kronk.teilnahme where raum = upper(p_raum)) >= 60 then raise exception 'RAUM_VOLL'; end if;
+  insert into kronk.teilnahme (raum, spieler) values (upper(p_raum), v_id);
+end $$;
+
+-- Zählt nur die jeweils nächste Runde des laufenden Durchgangs. p_zeit ist die Gesamtzeit bis hierher
+create or replace function public.kronk_ergebnis(p_raum text, p_code text, p_durchgang int, p_runde int, p_zeit numeric, p_fehler int, p_fertig boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; v_neu int;
+begin
+  select id into v_id from kronk.spieler where code = upper(p_code);
+  update kronk.teilnahme t set runden = p_runde, zeit = least(greatest(p_zeit, t.zeit), 99999), fehler = kronk.zahl(p_fehler, 999), fertig = coalesce(p_fertig, false)
+    from kronk.raum r where r.code = upper(p_raum) and r.durchgang = p_durchgang and t.raum = r.code and t.spieler = v_id and t.runden = p_runde - 1 and not t.fertig;
+  get diagnostics v_neu = row_count;
+  if v_neu > 0 and p_fertig then
+    update kronk.spieler set gold = true where id = v_id and exists (select 1 from kronk.raum where code = upper(p_raum) and gold);
+  end if;
+end $$;
+
+create or replace function public.kronk_raum_stand(p_raum text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r kronk.raum;
+begin
+  select * into r from kronk.raum where code = upper(p_raum);
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  return jsonb_build_object('status', r.status, 'show', r.show, 'durchgang', r.durchgang, 'gold', r.gold, 'spieler', coalesce((
+    select jsonb_agg(jsonb_build_object('id', s.id, 'a', s.wort_a, 'b', s.wort_b, 'stil', s.stil, 'runden', t.runden, 'zeit', t.zeit, 'fehler', t.fehler, 'fertig', t.fertig)
+      order by t.fertig desc, t.runden desc, t.zeit, s.id)
+    from kronk.teilnahme t join kronk.spieler s on s.id = t.spieler where t.raum = r.code), '[]'::jsonb));
+end $$;
+
+revoke all on all tables in schema kronk from public, anon, authenticated;
+revoke execute on all functions in schema kronk from public, anon, authenticated;
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as name from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname like 'kronk\_%' loop
+    execute format('revoke execute on function %s from public', f.name);
+    execute format('grant execute on function %s to anon, authenticated', f.name);
+  end loop;
+end $$;
+notify pgrst, 'reload schema';
+select 'Fertig. Kronk Game ist eingerichtet.' as ergebnis;

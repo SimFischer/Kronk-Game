@@ -1,7 +1,7 @@
 // Eierjagd: frei durch eine große Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen.
 // Drei Computerfiguren spielen gleichzeitig mit. Alles läuft in Echtzeit, es gibt keine einzelnen Fragen.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=10';
+import { FARBEN } from './welt.js?v=11';
 
 export const NESTFARBEN = [0x1b6fe0, 0xe0304f, 0x1f9d57, 0x7a4ad8], GEGNER = [['Pink', 0xff5d9a], ['Gelb', 0xffc81f], ['Türkis', 0x1fc4bd]];
 const HX = 17, HZ = 13, zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
