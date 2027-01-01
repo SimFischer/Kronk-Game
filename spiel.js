@@ -1,6 +1,6 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js';
-import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js';
+import { erstelleWelt } from './welt.js?v=3';
+import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js?v=3';
 
 const INHALT = 'inhalte/aufgaben.json';
 const PRO_ABSCHNITT = 4;
@@ -237,7 +237,7 @@ async function oeffneEditor() {
   lauf = null; bewegungen = []; probe = false; editorOffen = true;
   $('start').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js');
+    const { erstelleEditor } = await import('./editor.js?v=3');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog,
       spiele: (satz, nr) => { weckeTon(); inhalt = satz; probe = true; schliesseEditor(); starte(nr); },
@@ -290,7 +290,7 @@ function bild(ms) {
 }
 
 try {
-  const antwort = await fetch(INHALT); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const antwort = await fetch(INHALT, { cache: 'no-cache' }); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

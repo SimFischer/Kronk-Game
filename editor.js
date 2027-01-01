@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode } from './aufgaben.js';
+import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode } from './aufgaben.js?v=3';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json';
 const kopie = x => JSON.parse(JSON.stringify(x));
