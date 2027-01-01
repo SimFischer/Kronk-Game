@@ -1,6 +1,7 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { verschmelze } from './modelle.js?v=11';
+import { baueFigur, zieheAn } from './figur.js?v=12';
+import { verschmelze } from './modelle.js?v=12';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -366,6 +367,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   addEventListener('resize', groesse); groesse();
 
   function zeichne(dt, t) {
+    if (wartend.length) fotografiere();
     // Ruckelt es länger (unter etwa 35 Bilder/s), wird die Auflösung schrittweise gesenkt
     if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);
     if (langsam > 45 && schaerfe > 1) { schaerfe -= 0.25; langsam = 0; groesse(); }
@@ -373,6 +375,7 @@ export function erstelleWelt(canvas, modelle = {}) {
     let zielOrt, zielBlick;
     if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }
     else if (menue === 'podium') { const quer = kamera.aspect > 1, d = weite(quer ? 8.9 : 4.1, 8.2); zielOrt = new THREE.Vector3(Math.sin(t * 0.25) * 0.4, 1.6, 0.6 + d); zielBlick = new THREE.Vector3(0, quer ? 0.8 : 1.4, 0); }
+    else if (menue === 'garderobe' && kamera.aspect <= 1) { const d = weite(2.4, 8.7); zielOrt = new THREE.Vector3(0, -0.9, 0.6 + d); zielBlick = new THREE.Vector3(0, -1.3, 0); }
     else if (menue) { const d = weite(kamera.aspect > 1 ? 3.9 : 2.9, kamera.aspect > 1 ? 8.2 : 9.8), y = kamera.aspect > 1 ? 1 : -0.4; const x = kamera.aspect > 1 ? 0.75 : 0; zielOrt = new THREE.Vector3(x + Math.sin(t * 0.25) * 0.4, y + 0.7, 0.6 + d); zielBlick = new THREE.Vector3(x, y, 0); }
     else if (kameraFn) { const k = kameraFn(); zielOrt = new THREE.Vector3(k[0], k[1], k[2]); zielBlick = new THREE.Vector3(k[3], k[4], k[5]); }
     else { zielOrt = new THREE.Vector3(f.x * 0.35, (kamera.aspect > 1 ? 8.6 : 7.8) * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
@@ -408,32 +411,33 @@ export function erstelleWelt(canvas, modelle = {}) {
   }
   // Abstand, aus dem eine halbe Breite ins Bild passt, mindestens aber min
   const weite = (halb, min) => Math.max(min, halb / (Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect));
-  return { wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  // Kleine Bilder der Figur für Kleiderschrank und Listen: kurz in eine Ecke der Spielfläche gezeichnet und abfotografiert
+  const bilder = new Map(), atelier = new THREE.Scene(), linse = new THREE.PerspectiveCamera(20, 1, 0.1, 50), BILD = 168;
+  atelier.add(new THREE.HemisphereLight(0xf4fbff, 0x8fb4d8, 2.3)); { const l = new THREE.DirectionalLight(0xfff2dd, 2.5); l.position.set(-3, 6, -7).multiplyScalar(-1).setY(6); atelier.add(l); }
+  const SICHT = { voll: [1.28, 2.75, 0.4], muster: [1.12, 2.3, 0.35], kopf: [1.78, 2.05, 0.4], brille: [1.33, 1.3, 0.3], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35] };
+  const wartend = [];
+  function portraet(stil, art = 'liste', grund = '#d5ecff') {
+    const b = document.createElement('canvas'), k = [stil.join(), art, grund].join('/'), da = bilder.get(k); b.width = b.height = BILD; b.className = 'bildchen'; b.setAttribute('aria-hidden', 'true');
+    if (da) b.getContext('2d').drawImage(da, 0, 0); else wartend.push({ b, k, stil: [...stil], art, grund }); return b;
+  }
+  // Höchstens drei neue Bilder je Bildwechsel, damit nichts ruckelt
+  function fotografiere() {
+    for (let n = 0; n < 3 && wartend.length;) {
+      const { b, k, stil, art, grund } = wartend.shift(); if (!b.isConnected) continue; let c = bilder.get(k); if (c) { b.getContext('2d').drawImage(c, 0, 0); continue; } n++;
+      const [y, spanne, dreh] = SICHT[art], m = baueFigur(0xffffff), q = renderer.getPixelRatio(), alt = renderer.getScissorTest(), sicht = renderer.getViewport(new THREE.Vector4()); zieheAn(m, stil); m.rotation.y = Math.PI - dreh; atelier.add(m); atelier.background = new THREE.Color(grund);
+      const d = spanne / 2 / Math.tan(Math.PI / 18); linse.position.set(0, y + d * 0.1, d); linse.lookAt(0, y, 0); renderer.setScissorTest(true); renderer.setScissor(0, 0, BILD / q, BILD / q); renderer.setViewport(0, 0, BILD / q, BILD / q); renderer.render(atelier, linse);
+      c = document.createElement('canvas'); c.width = c.height = BILD; c.getContext('2d').drawImage(canvas, 0, canvas.height - BILD, BILD, BILD, 0, 0, BILD, BILD);
+      renderer.setScissorTest(alt); renderer.setViewport(sicht); atelier.remove(m); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); m.userData.haut.dispose(); if (bilder.size > 160) bilder.clear(); bilder.set(k, c); b.getContext('2d').drawImage(c, 0, 0);
+    }
+  }
+  return { portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
-function baueFigur(farbe) {
-  const aussen = new THREE.Group(), g = new THREE.Group(), haut = stoff(farbe, 0.4), kamm = []; aussen.add(g);
-  netz(new THREE.CapsuleGeometry(0.52, 0.6, 8, 20), haut, 0, 1.06, 0, g);
-  const gesicht = netz(new THREE.SphereGeometry(0.4, 20, 14), M.weiss, 0, 1.38, -0.24, g); gesicht.scale.set(1, 0.72, 0.85);
-  [-0.15, 0.15].forEach(x => { netz(new THREE.SphereGeometry(0.075, 10, 8), M.tinte, x, 1.42, -0.55, g).scale.y = 1.6; });
-  for (let i = 0; i < 4; i++) kamm.push(netz(new THREE.SphereGeometry(0.17 - i * 0.018, 12, 10), M.gelb, 0, 1.9 - i * 0.16, -0.08 + i * 0.17 + (i > 1 ? 0.03 : 0), g));
-  const gurt = netz(new THREE.TorusGeometry(0.52, 0.085, 8, 28), M.weiss, 0, 0.82, 0, g); gurt.rotation.x = Math.PI / 2;
-  const arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.5, 1.18, 0); netz(new THREE.CapsuleGeometry(0.14, 0.34, 6, 12), haut, s * 0.08, -0.24, 0, a); g.add(a); a.userData.s = s; return a; });
-  const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * 0.24, 0.46, 0); netz(new THREE.CapsuleGeometry(0.16, 0.16, 6, 12), haut, 0, -0.18, 0, b); g.add(b); return b; });
-  aussen.userData = {
-    koerper: g, haut, kamm,
-    arme: w => arme.forEach(a => { a.rotation.z = a.userData.s * w; }),
-    beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; }
-  };
-  aussen.userData.arme(0.3);
-  return aussen;
-}
-
 // Mitspieler für große Gruppen: gleiche Gestalt, aber aus nur fünf Netzen statt siebzehn
 function kleineFigur(farbe, sammler) {
   const aussen = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.4); aussen.add(g); const o = (x, y, z, sx = 1, sy = 1, sz = 1) => lage(x, y, z, 0, sx, sy, sz);
-  s.form(new THREE.CapsuleGeometry(0.52, 0.6, 5, 14), farbe, o(0, 1.06, 0)); s.form(new THREE.SphereGeometry(0.4, 12, 9), 0xffffff, o(0, 1.38, -0.24, 1, 0.72, 0.85)); [-0.15, 0.15].forEach(x => s.form(new THREE.SphereGeometry(0.075, 7, 6), FARBEN.tinte, o(x, 1.42, -0.55, 1, 1.6, 1))); s.form(new THREE.TorusGeometry(0.52, 0.085, 6, 20).rotateX(Math.PI / 2), 0xffffff, o(0, 0.82, 0));
+  s.form(new THREE.CapsuleGeometry(0.52, 0.6, 5, 14), farbe, o(0, 1.06, 0)); s.form(new THREE.SphereGeometry(0.4, 12, 9), 0xffffff, o(0, 1.3, -0.24, 1, 0.68, 0.85)); [-0.15, 0.15].forEach(x => s.form(new THREE.SphereGeometry(0.075, 7, 6), FARBEN.tinte, o(x, 1.33, -0.55, 1, 1.6, 1))); s.form(new THREE.TorusGeometry(0.52, 0.085, 6, 20).rotateX(Math.PI / 2), 0xffffff, o(0, 0.82, 0));
   const leib = s.netz(); leib.castShadow = true; g.add(leib); const armform = new THREE.CapsuleGeometry(0.14, 0.34, 3, 8), beinform = new THREE.CapsuleGeometry(0.16, 0.16, 3, 8);
   const arme = [-1, 1].map(r => { const a = new THREE.Group(); a.position.set(r * 0.5, 1.18, 0); netz(armform, haut, r * 0.08, -0.24, 0, a).castShadow = false; g.add(a); return a; }), beine = [-1, 1].map(r => { const b = new THREE.Group(); b.position.set(r * 0.24, 0.46, 0); netz(beinform, haut, 0, -0.18, 0, b).castShadow = false; g.add(b); return b; });
   aussen.userData = { koerper: g, arme: w => { arme[0].rotation.z = -w; arme[1].rotation.z = w; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;

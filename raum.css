@@ -15,14 +15,17 @@
 .sternleiste { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; margin: 14px 0; text-align: left; font-size: 15px; }
 .sternleiste b { grid-row: 1 / 3; font-size: 30px; line-height: 1; font-weight: 900; color: var(--gelb); }
 .schiene { height: 16px; background: var(--tinte); border-radius: 8px; overflow: hidden; } .schiene i { display: block; height: 100%; background: var(--gelb); border-radius: 8px; }
-.schrank .chips { gap: 8px 10px; justify-content: center; } .schrank .chips button { padding-inline: 13px; font-size: 16px; --f: var(--tinte); } .schrank .chips button::before { box-shadow: none; } .schrank .chips button[aria-pressed=true] { --f: var(--pink); }
+.schrank .chips { gap: 8px; justify-content: center; } .schrank .chips button { min-height: 44px; padding-inline: clamp(6px, .75vw, 13px); font-size: clamp(13.5px, 1.15vw, 16px); --f: var(--tinte); } .schrank .chips button::before { box-shadow: none; } .schrank .chips button[aria-pressed=true] { --f: var(--pink); }
+.schrank { display: flex; flex-direction: column; } .schrank > * { flex: none; }
+.schrank .teile { flex: 0 1 auto; min-height: 150px; overflow: hidden auto; padding: 3px; align-content: start; grid-auto-rows: max-content; overscroll-behavior: contain; }
 .teile { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 .teile button { min-height: 0; padding: 8px 4px 9px; font-size: 14px; line-height: 1.15; color: var(--tinte); text-shadow: none; hyphens: auto; display: flex; flex-direction: column; align-items: center; }
-.teile button::before { transform: none; background: #e4f3ff; border-width: 3px; border-color: transparent; box-shadow: none; }
-.teile button[aria-pressed=true]::before { background: #fff; border-color: var(--gelb); outline: 3px solid var(--tinte); }
-.teile .zu::before { background: #a9c3ea; } .teile .zu .bildchen { opacity: .55; }
+.teile button::before { transform: none; background: #d5ecff; border-width: 3px; border-color: transparent; box-shadow: none; }
+.teile button[aria-pressed=true]::before { border-color: var(--gelb); outline: 3px solid var(--tinte); }
+.teile .zu::before { background: #a9c3ea; }
 .teile small { font-size: 13px; font-weight: 900; }
-.bildchen { display: block; width: 46px; flex: none; } .teile .bildchen { width: 56px; margin-bottom: 4px; }
+.bildchen { display: block; width: 46px; aspect-ratio: 1; flex: none; border-radius: 9px; } .teile .bildchen { width: 100%; max-width: 104px; margin-bottom: 4px; }
+.schrank .fuss { gap: 10px 14px; } .schrank .fuss button { padding-inline: clamp(12px, 1.3vw, 22px); font-size: clamp(14px, 1.25vw, 17px); }
 .hinweis { margin: 10px 0 0; min-height: 1.4em; font-size: 16px; }
 .fuss { display: flex; flex-wrap: wrap; gap: 12px 20px; justify-content: center; margin-top: 12px; }
 .sternzeile b { color: var(--gelb); font-size: 24px; font-weight: 900; } .neuteil { font-weight: 900; color: var(--gelb); }
@@ -38,7 +41,7 @@
 .warteliste, .rangliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
 .warteliste { grid-template-columns: 1fr 1fr; }
 .warteliste li, .rangliste li { display: flex; align-items: center; gap: 8px; padding: 4px 10px; line-height: 1.15; font-size: 16px; font-weight: 900; color: var(--tinte); background: #e4f3ff; border-radius: 10px; }
-.warteliste .bildchen { width: 34px; } .rangliste .bildchen { width: 32px; }
+.warteliste .bildchen { width: 46px; } .rangliste .bildchen { width: 42px; }
 .rangliste b { width: 30px; flex: none; font-size: 19px; } .rangliste span:not(.bildchen) { flex: 1; min-width: min-content; } .rangliste small { font-size: 13px; text-align: right; } .rangliste strong { flex: none; font-size: 18px; font-variant-numeric: tabular-nums; }
 .rangliste .ich, .warteliste .ich { background: var(--gelb); }
 .zwischen { margin: 14px 0; }
@@ -51,8 +54,10 @@
 }
 @media (max-width: 600px) {
   #garderobe, #raum { padding-inline: 12px; } .schrank, .raumkarte, .raumliste { padding: 12px 12px 16px; }
-  .namewahl { grid-template-columns: 1fr 1fr; } .namewahl button { grid-column: 1 / 3; margin: 0; min-height: 44px; } .namewahl select { font-size: 16px; }
-  .schrank h2 { font-size: 24px; margin-bottom: 8px; } .teile button { font-size: 12.5px; } .teile .bildchen { width: 46px; } .warteliste li { font-size: 14px; }
+  .namewahl { gap: 7px; } .namewahl button { margin: 0; min-height: 46px; padding-inline: 10px; font-size: 14px; } .namewahl select { font-size: 16px; padding-inline: 4px; }
+  #garderobe { grid-template-rows: minmax(0, 36fr) minmax(0, 64fr); } .schrank h2 { display: none; } .schrank .sternleiste { margin: 10px 0; }
+  .schrank .chips { flex-wrap: nowrap; gap: 4px; } .schrank .chips button { flex: auto; min-width: 0; padding-inline: 3px; font-size: 12.5px; }
+  .schrank .fuss { flex-wrap: nowrap; gap: 8px; } .schrank .fuss button { padding-inline: 10px; font-size: 14px; min-height: 46px; } .teile button { font-size: 12.5px; } .warteliste li { font-size: 14px; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #garderobe, #raum { padding-block: 10px; gap: 12px; } #garderobe { grid-template-columns: minmax(0, 1fr) minmax(0, 40vw); } .schrank h2 { display: none; } .grosscode.riesig { font-size: 64px !important; } .warteliste { grid-template-columns: 1fr; }

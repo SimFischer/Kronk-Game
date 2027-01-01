@@ -38,7 +38,7 @@ Im Editor auf „Neues Thema“ und dann auf „Mit KI erstellen“ tippen, das 
 
 ## Eigene Figur und Klassenraum
 
-Für richtige Antworten, fehlerfreie Runden und neue Bestzeiten gibt es Sterne. Sie schalten Farben, Muster, Hüte, Brillen, Umhänge und Jubelposen frei. Alles ist reine Optik, niemand wird dadurch schneller.
+Für richtige Antworten, fehlerfreie Runden und neue Bestzeiten gibt es Sterne. Sie schalten Farben, Muster, Hüte, Brillen, Umhänge, Flügel, Rucksäcke und Jubelposen frei. Alles ist reine Optik, niemand wird dadurch schneller.
 
 Im Klassenraum spielt eine Klasse dieselbe Show mit gemeinsamer Bestenliste: Die Lehrkraft tippt auf „Klassenraum“, dann auf „Raum öffnen“ und zeigt den Raumcode am Beamer. Die Klasse gibt ihn ein und wartet auf den Start.
 
@@ -68,9 +68,10 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `rennen.js` | Türenlauf, Rollende Kugeln, Irrgarten |
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |
-| `welt.js` | 3D-Welt und Spielfigur |
+| `welt.js` | 3D-Welt |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
-| `stil.js` | Accessoires und Nicknames |
+| `figur.js` | Spielfigur, Aussehen aller Accessoires, Jubelposen |
+| `stil.js` | Namen und Preise der Accessoires, Nicknames |
 | `server/einrichten.sql` | Datenbank für den Klassenraum |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |

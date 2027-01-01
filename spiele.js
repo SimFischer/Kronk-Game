@@ -4,11 +4,11 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=11';
-import { zieheAn } from './stil.js?v=11';
-import { mehrSpiele } from './spiele-mehr.js?v=11';
-import { eierjagd, GEGNER } from './eierjagd.js?v=11';
-import { rennSpiele } from './rennen.js?v=11';
+import { FARBEN } from './welt.js?v=12';
+import { zieheAn } from './figur.js?v=12';
+import { mehrSpiele } from './spiele-mehr.js?v=12';
+import { eierjagd, GEGNER } from './eierjagd.js?v=12';
+import { rennSpiele } from './rennen.js?v=12';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -279,7 +279,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const s = sammler(), podest = (x, y, z, r, farbe) => { s.form(new THREE.CylinderGeometry(r * 0.92, r * 0.92, 9, 36), farbe, lage(x, y - 5, z)); for (let i = 0; i < 4; i++) s.form(new THREE.TorusGeometry(r * 0.92, 0.07, 8, 40).rotateX(Math.PI / 2), FARBEN.weiss, lage(x, y - 1.5 - i * 1.3, z)); s.form(new THREE.CylinderGeometry(r, r, 0.5, 40), farbe, lage(x, y - 0.42, z)); s.form(new THREE.TorusGeometry(r - 0.1, 0.17, 12, 44).rotateX(Math.PI / 2), farbe, lage(x, y - 0.17, z)); };
     podest(0, 0, 0.6, 1.45, 0xff3d9a); podest(-2.45, -0.75, -0.3, 1.05, 0x27b4f0); podest(2.45, -0.75, -0.3, 1.05, 0x7a4ad8); const p = s.netz(); p.receiveShadow = p.castShadow = true; g.add(p);
     stelle(0, 0, 0.6); f.rotation.y = Math.PI;
-    freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; g.add(m); return m; });
+    freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; zieheAn(m, x < 0 ? [3, 1, 11, 0, 6, 0] : [6, 5, 8, 2, 1, 0]); g.add(m); return m; });
   }
   // Siegerehrung: die ersten drei stehen mit Namen auf den Podesten, die eigene Figur leiht dem Sieger ihren Platz
   function podium(sieger) {
