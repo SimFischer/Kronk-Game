@@ -1,0 +1,127 @@
+{
+  "saetze": [
+    {
+      "id": "praeteritum",
+      "titel": "Starke Verben im Präteritum",
+      "aufgabe": "Welches Verb ändert im Präteritum seinen Stammvokal?",
+      "erklaerungFalsch": "Der Stammvokal bleibt gleich.",
+      "erklaerungRichtig": "Der Stammvokal ändert sich.",
+      "lesezeit": 1.5,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Kurze Brücke ohne Zeitlimit",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            { "richtig": "laufen", "richtigLoesung": "lief", "falsch": "kaufen", "falschLoesung": "kaufte" },
+            { "richtig": "fliegen", "richtigLoesung": "flog", "falsch": "siegen", "falschLoesung": "siegte" },
+            { "richtig": "trinken", "richtigLoesung": "trank", "falsch": "winken", "falschLoesung": "winkte" },
+            { "richtig": "reiten", "richtigLoesung": "ritt", "falsch": "leiten", "falschLoesung": "leitete" },
+            { "richtig": "heben", "richtigLoesung": "hob", "falsch": "leben", "falschLoesung": "lebte" },
+            { "richtig": "geben", "richtigLoesung": "gab", "falsch": "kleben", "falschLoesung": "klebte" },
+            { "richtig": "schlafen", "richtigLoesung": "schlief", "falsch": "strafen", "falschLoesung": "strafte" },
+            { "richtig": "tragen", "richtigLoesung": "trug", "falsch": "sagen", "falschLoesung": "sagte" },
+            { "richtig": "fahren", "richtigLoesung": "fuhr", "falsch": "sparen", "falschLoesung": "sparte" },
+            { "richtig": "sehen", "richtigLoesung": "sah", "falsch": "drehen", "falschLoesung": "drehte" },
+            { "richtig": "nehmen", "richtigLoesung": "nahm", "falsch": "zähmen", "falschLoesung": "zähmte" },
+            { "richtig": "schwimmen", "richtigLoesung": "schwamm", "falsch": "stimmen", "falschLoesung": "stimmte" },
+            { "richtig": "fallen", "richtigLoesung": "fiel", "falsch": "knallen", "falschLoesung": "knallte" },
+            { "richtig": "rufen", "richtigLoesung": "rief", "falsch": "suchen", "falschLoesung": "suchte" },
+            { "richtig": "lesen", "richtigLoesung": "las", "falsch": "reisen", "falschLoesung": "reiste" },
+            { "richtig": "finden", "richtigLoesung": "fand", "falsch": "gründen", "falschLoesung": "gründete" }
+          ]
+        },
+        {
+          "name": "Level 2",
+          "beschreibung": "Lange Brücke mit Zeitlimit",
+          "reihen": 12,
+          "zeitlimit": 60,
+          "paare": [
+            { "richtig": "steigen", "richtigLoesung": "stieg", "falsch": "zeigen", "falschLoesung": "zeigte" },
+            { "richtig": "schweigen", "richtigLoesung": "schwieg", "falsch": "neigen", "falschLoesung": "neigte" },
+            { "richtig": "schreien", "richtigLoesung": "schrie", "falsch": "schneien", "falschLoesung": "schneite" },
+            { "richtig": "gießen", "richtigLoesung": "goss", "falsch": "grüßen", "falschLoesung": "grüßte" },
+            { "richtig": "schließen", "richtigLoesung": "schloss", "falsch": "niesen", "falschLoesung": "nieste" },
+            { "richtig": "frieren", "richtigLoesung": "fror", "falsch": "probieren", "falschLoesung": "probierte" },
+            { "richtig": "verlieren", "richtigLoesung": "verlor", "falsch": "verzieren", "falschLoesung": "verzierte" },
+            { "richtig": "lügen", "richtigLoesung": "log", "falsch": "fügen", "falschLoesung": "fügte" },
+            { "richtig": "biegen", "richtigLoesung": "bog", "falsch": "spiegeln", "falschLoesung": "spiegelte" },
+            { "richtig": "springen", "richtigLoesung": "sprang", "falsch": "klingeln", "falschLoesung": "klingelte" },
+            { "richtig": "sinken", "richtigLoesung": "sank", "falsch": "blinken", "falschLoesung": "blinkte" },
+            { "richtig": "graben", "richtigLoesung": "grub", "falsch": "traben", "falschLoesung": "trabte" },
+            { "richtig": "waschen", "richtigLoesung": "wusch", "falsch": "naschen", "falschLoesung": "naschte" },
+            { "richtig": "treten", "richtigLoesung": "trat", "falsch": "beten", "falschLoesung": "betete" },
+            { "richtig": "messen", "richtigLoesung": "maß", "falsch": "pressen", "falschLoesung": "presste" },
+            { "richtig": "werfen", "richtigLoesung": "warf", "falsch": "nerven", "falschLoesung": "nervte" },
+            { "richtig": "sprechen", "richtigLoesung": "sprach", "falsch": "rechnen", "falschLoesung": "rechnete" },
+            { "richtig": "treffen", "richtigLoesung": "traf", "falsch": "hoffen", "falschLoesung": "hoffte" },
+            { "richtig": "pfeifen", "richtigLoesung": "pfiff", "falsch": "reifen", "falschLoesung": "reifte" },
+            { "richtig": "schneiden", "richtigLoesung": "schnitt", "falsch": "kleiden", "falschLoesung": "kleidete" },
+            { "richtig": "ziehen", "richtigLoesung": "zog", "falsch": "blühen", "falschLoesung": "blühte" },
+            { "richtig": "beißen", "richtigLoesung": "biss", "falsch": "reizen", "falschLoesung": "reizte" }
+          ]
+        },
+        {
+          "name": "Level 3",
+          "beschreibung": "Mit Sonderfällen wie bringen und denken",
+          "reihen": 12,
+          "zeitlimit": 60,
+          "paare": [
+            { "richtig": "bringen", "richtigLoesung": "brachte", "falsch": "klingeln", "falschLoesung": "klingelte" },
+            { "richtig": "denken", "richtigLoesung": "dachte", "falsch": "schenken", "falschLoesung": "schenkte" },
+            { "richtig": "rennen", "richtigLoesung": "rannte", "falsch": "trennen", "falschLoesung": "trennte" },
+            { "richtig": "brennen", "richtigLoesung": "brannte", "falsch": "gönnen", "falschLoesung": "gönnte" },
+            { "richtig": "kennen", "richtigLoesung": "kannte", "falsch": "kämmen", "falschLoesung": "kämmte" },
+            { "richtig": "nennen", "richtigLoesung": "nannte", "falsch": "gähnen", "falschLoesung": "gähnte" },
+            { "richtig": "wissen", "richtigLoesung": "wusste", "falsch": "vermissen", "falschLoesung": "vermisste" },
+            { "richtig": "können", "richtigLoesung": "konnte", "falsch": "sollen", "falschLoesung": "sollte" },
+            { "richtig": "müssen", "richtigLoesung": "musste", "falsch": "küssen", "falschLoesung": "küsste" },
+            { "richtig": "dürfen", "richtigLoesung": "durfte", "falsch": "schlürfen", "falschLoesung": "schlürfte" },
+            { "richtig": "mögen", "richtigLoesung": "mochte", "falsch": "wollen", "falschLoesung": "wollte" },
+            { "richtig": "stehen", "richtigLoesung": "stand", "falsch": "drehen", "falschLoesung": "drehte" },
+            { "richtig": "gehen", "richtigLoesung": "ging", "falsch": "flehen", "falschLoesung": "flehte" },
+            { "richtig": "tun", "richtigLoesung": "tat", "falsch": "ruhen", "falschLoesung": "ruhte" },
+            { "richtig": "sitzen", "richtigLoesung": "saß", "falsch": "schwitzen", "falschLoesung": "schwitzte" },
+            { "richtig": "liegen", "richtigLoesung": "lag", "falsch": "kriegen", "falschLoesung": "kriegte" },
+            { "richtig": "kommen", "richtigLoesung": "kam", "falsch": "summen", "falschLoesung": "summte" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "das-oder-dass",
+      "titel": "das oder dass?",
+      "aufgabe": "Welches Wort passt in die Lücke?",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 1.5,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Lückensätze ohne Zeitlimit",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            { "richtig": "dass", "falsch": "das", "frage": "Ich glaube, ___ es morgen regnet.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Mia hofft, ___ sie gewinnt.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Es ist schön, ___ du da bist.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Wir wissen, ___ der Bus später kommt.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Papa sagt, ___ wir gleich essen.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Pass auf, ___ du nicht stolperst!", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "dass", "falsch": "das", "frage": "Er war so müde, ___ er sofort einschlief.", "hinweis": "Weder „dieses“ noch „welches“ passt, also „dass“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Das Buch, ___ ich gerade lese, ist spannend.", "hinweis": "Ersatzprobe: „welches“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Siehst du das Haus, ___ am See steht?", "hinweis": "Ersatzprobe: „welches“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Das Pferd, ___ dort grast, heißt Luna.", "hinweis": "Ersatzprobe: „welches“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Das Spiel, ___ wir spielen, macht Spaß.", "hinweis": "Ersatzprobe: „welches“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Ich glaube dir ___ nicht.", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Morgen repariere ich ___ Fahrrad.", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." },
+            { "richtig": "das", "falsch": "dass", "frage": "Weißt du, ob ___ stimmt?", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+#editor { position: fixed; inset: 0; z-index: 3; overflow-y: auto; background: #fff; -webkit-user-select: text; user-select: text; font-weight: 500; font-size: 16px; }
+#editor header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--tinte); color: #fff; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 14px; }
+#editor h1 { margin: 0 auto 0 0; font-size: 26px; line-height: 1.1; }
+#editor button { min-height: 44px; padding: 8px 16px; font-size: 16px; border-radius: 13px; box-shadow: 0 4px 0 #d08a00; }
+#editor button.schlicht { box-shadow: 0 4px 0 #b9c3dc; }
+#editor main button.schlicht { background: #e9edf8; }
+#editor button:disabled { opacity: .45; cursor: default; }
+#editor .flaeche { display: grid; grid-template-columns: 236px minmax(0, 1fr); min-height: calc(100% - 74px); }
+#editor nav { background: #7a4ad8; color: #fff; padding: 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+#editor nav h2 { margin: 0; font-size: 18px; }
+#editor nav button { text-align: left; line-height: 1.25; }
+#editor nav button.satz { background: #6336bd; color: #fff; box-shadow: none; }
+#editor nav button.satz[aria-current=true] { background: #fff; color: var(--tinte); }
+#editor main { padding: 22px 24px 60px; max-width: 1080px; }
+#editor main h2 { margin: 0 0 12px; font-size: 23px; line-height: 1.15; }
+#editor section { margin-bottom: 34px; }
+#editor .felder { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 14px; }
+#editor label { display: block; font-weight: 700; font-size: 15px; grid-column: span 6; }
+#editor label.kurz { grid-column: span 3; }
+#editor label small { display: block; font-weight: 500; font-size: 14px; line-height: 1.3; color: #4b5379; }
+#editor input, #editor textarea { display: block; width: 100%; margin-top: 4px; font: inherit; font-size: 16px; font-weight: 500; color: var(--tinte); background: #fff; border: 2px solid #8f99bd; border-radius: 11px; padding: 9px 11px; min-height: 44px; }
+#editor input:focus-visible, #editor textarea:focus-visible { outline: 3px solid #7a4ad8; outline-offset: 1px; }
+#editor .reiter, #editor .leiste { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+#editor .reiter button[aria-pressed=true] { background: var(--tinte); color: #fff; box-shadow: 0 4px 0 #0c1130; }
+#editor .paar { display: grid; grid-template-columns: 30px repeat(4, minmax(0, 1fr)) 84px 44px; gap: 8px; align-items: center; padding: 5px 0; }
+#editor .paar input { margin: 0; }
+#editor .paar .g { background: #dbf8ea; border-color: #2f9d6d; }
+#editor .paar .f { background: #ffe6e9; border-color: #d0566a; }
+#editor .kopf { font-weight: 700; font-size: 15px; line-height: 1.25; align-items: end; }
+#editor .nr { text-align: right; font-variant-numeric: tabular-nums; }
+#editor .extra { grid-column: 2 / 6; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#editor .paar button { padding: 4px 8px; box-shadow: none; }
+#editor .pruefung { border-radius: 16px; padding: 14px 18px; background: #c9f5e1; }
+#editor .pruefung.warnt { background: #ffe9b0; }
+#editor .pruefung.fehlt { background: #ffe0e4; }
+#editor .pruefung p, #editor .pruefung ul { margin: 0; }
+#editor .pruefung ul { padding-left: 20px; }
+#editor .hilfe { margin: 0 0 12px; max-width: 70ch; }
+#editor code { background: #e9edf8; border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+#editor ol { margin: 0; padding-left: 22px; max-width: 70ch; }
+#editor li { margin: 4px 0; }
+#dinhalt textarea { width: 100%; min-height: 190px; font: 500 16px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--tinte); border: 2px solid #8f99bd; border-radius: 12px; padding: 10px; -webkit-user-select: text; user-select: text; }
+
+@media (max-width: 860px) {
+  #editor .flaeche { grid-template-columns: minmax(0, 1fr); }
+  #editor nav { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  #editor nav h2 { width: 100%; }
+  #editor main { padding-inline: 16px; }
+}
+@media (max-width: 700px) {
+  #editor header { position: static; }
+  #editor label { grid-column: 1 / -1; }
+  #editor label.kurz { grid-column: span 6; }
+  #editor .kopf { display: none; }
+  #editor .paar { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) 44px; border-bottom: 2px solid #e0e5f2; padding: 12px 0; }
+  #editor .paar > .g, #editor .paar > .f { grid-column: auto; }
+  #editor .paar > :nth-child(4) { grid-column: 2; }
+  #editor .paar > :nth-child(5) { grid-column: 3; }
+  #editor .paar > :nth-child(6) { grid-column: 2; }
+  #editor .paar > :nth-child(7) { grid-column: 4; grid-row: 1; }
+  #editor .extra { grid-column: 2 / 5; grid-template-columns: minmax(0, 1fr); }
+}

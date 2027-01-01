@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Glasbrücke Präteritum</title>
+<meta name="claude:search" content="3D-Lernspiel für den Deutschunterricht in der Unterstufe. Eine Spielfigur springt über eine Glasbrücke; nur Platten mit der richtigen Antwort tragen, etwa starke Verben im Präteritum oder das und dass. Level mit Zeitmessung, bunte Lagune im Stil einer Hindernis-Spielshow. Lehrkräfte legen im eingebauten Editor eigene Aufgaben an. Grammatikspiel, Quiz, Minigame.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<canvas id="welt" aria-hidden="true"></canvas>
+
+<header id="anzeige" hidden>
+  <button id="zurueck" type="button">Menü</button>
+  <div id="aufgabe"><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
+  <div id="uhr"><strong id="zeit">0,0</strong><span id="uhrtext">Sekunden</span></div>
+</header>
+
+<p id="meldung" role="status"></p>
+<p id="vorlesen" aria-live="polite"></p>
+
+<main id="start" class="schirm">
+  <h1>Glasbrücke</h1>
+  <p id="untertitel">Das Spiel wird geladen …</p>
+  <div id="saetze" role="group" aria-label="Aufgabensatz wählen" hidden></div>
+  <div id="level"></div>
+  <p class="klein">Tippe auf die Glasplatte, die trägt. Mit Tastatur: Pfeil links oder rechts.</p>
+  <div id="unten"><button id="ton" class="schlicht" type="button" aria-pressed="true">Ton ist an</button><a id="editorlink" href="#editor">Editor für Lehrkräfte</a></div>
+</main>
+
+<section id="editor" aria-label="Aufgaben-Editor" hidden></section>
+
+<section id="dialog" class="schirm" role="dialog" aria-modal="true" aria-labelledby="dtitel" hidden>
+  <div class="karte">
+    <h2 id="dtitel"></h2>
+    <div id="dinhalt"></div>
+    <div id="dknoepfe"></div>
+  </div>
+</section>
+
+<script type="module" src="spiel.js"></script>
+</body>
+</html>
