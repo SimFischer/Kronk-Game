@@ -1,6 +1,6 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { verschmelze } from './modelle.js?v=5';
+import { verschmelze } from './modelle.js?v=6';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -145,7 +145,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   const figur = baueFigur(FARBEN.orange); szene.add(figur);
 
   // ---- Brücke ----
-  let bruecke = null, zuschauer = [], teilchen = [], effekte = [], beben = 0;
+  let bruecke = null, zuschauer = [], teilchen = [], effekte = [], beben = 0, kameraFn = null, feier = null, schnitt = true;
   const textur = text => {
     const c = document.createElement('canvas'); c.width = 512; c.height = 448;
     const k = c.getContext('2d');
@@ -169,10 +169,29 @@ export function erstelleWelt(canvas, modelle = {}) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     return t;
   };
+  // Schild mit gut lesbarer Schrift: lange Antworten werden an Leerzeichen auf bis zu drei Zeilen verteilt
+  const leer = stoff(0xffffff);
+  function schild(b, h) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(b, h), leer); m.visible = false;
+    m.setze = (text, gut) => {
+      if (m.material !== leer) { m.material.map.dispose(); m.material.dispose(); m.material = leer; } m.visible = !!text; if (!text) return;
+      const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / b); const k = c.getContext('2d');
+      k.fillStyle = gut ? '#c9f5e1' : '#ffffff'; k.fillRect(0, 0, 512, c.height); k.lineWidth = 20; k.strokeStyle = gut ? '#35c987' : '#ffc531'; k.strokeRect(10, 10, 492, c.height - 20);
+      const w = text.split(' '), schrift = px => { k.font = `900 ${px}px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif`; }; let best = { px: 0 };
+      for (let n = 1; n <= Math.min(3, w.length); n++) {
+        const ziel = text.length / n, zeilen = [w[0]]; w.slice(1).forEach(x => { const a = zeilen.at(-1); if (zeilen.length < n && (a + ' ' + x).length > ziel + 1) zeilen.push(x); else zeilen[zeilen.length - 1] = a + ' ' + x; });
+        schrift(100); const px = Math.min(150, 440 / Math.max(...zeilen.map(z => k.measureText(z).width)) * 100, (c.height - 56) / zeilen.length / 1.08); if (px > best.px) best = { px, zeilen };
+      }
+      schrift(best.px); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#1c2350'; best.zeilen.forEach((z, i) => k.fillText(z, 256, c.height / 2 + 4 + (i - (best.zeilen.length - 1) / 2) * best.px * 1.08));
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      m.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 });
+    };
+    return m;
+  }
   const geo = {
     rahmen: rundkasten(PLATTE.b + 0.3, 0.34, PLATTE.t + 0.3), glas: new THREE.PlaneGeometry(PLATTE.b - 0.1, PLATTE.t - 0.1).rotateX(-Math.PI / 2),
     treffer: new THREE.BoxGeometry(3.75, 0.5, 3.9), insel: rundkasten(8.4, 1.1, 4.6, 0.8), stufe: rundkasten(7.4, 0.9, 3.8, 0.7),
-    scherbe: new THREE.CircleGeometry(0.34, 3), tropfen: new THREE.SphereGeometry(0.16, 6, 5)
+    scherbe: new THREE.CircleGeometry(0.34, 3), tropfen: new THREE.SphereGeometry(0.16, 6, 5), brett: new THREE.BoxGeometry(0.55, 1.3, 0.14)
   };
   const unsichtbar = new THREE.MeshBasicMaterial({ visible: false });
   const scherbenstoff = new THREE.MeshStandardMaterial({ color: 0xd8f7ff, emissive: 0x6fc6dc, emissiveIntensity: 0.4, side: THREE.DoubleSide, roughness: 0.2 });
@@ -191,8 +210,8 @@ export function erstelleWelt(canvas, modelle = {}) {
   function faerbe(p, gut) { p.rahmen.material = gut ? M.gruen : M.gelb; }
   function setzeGanz(p) { p.rahmen.visible = p.glas.visible = true; faerbe(p, false); beschrifte(p, ''); }
 
-  function bauPlattform(z, art) {
-    const g = new THREE.Group(), s = sammler(), fest = sammler(); g.position.z = z;
+  function bauPlattform(z, art, y = 0, stuetzen = true) {
+    const g = new THREE.Group(), s = sammler(), fest = sammler(); g.position.set(0, y, z);
     netz(geo.insel, M.lila, 0, 0, 0, g);
     // Aufgemalte Pfeile in Laufrichtung
     if (art !== 'ziel') [-1.1, 0.2].forEach(dz => [-1, 1].forEach(sx => {
@@ -205,7 +224,7 @@ export function erstelleWelt(canvas, modelle = {}) {
     const farben = art === 'ziel' ? [FARBEN.gelb, FARBEN.weiss] : [FARBEN.koralle, FARBEN.weiss];
     for (let i = 0; i < 10; i++) s.form(new THREE.TorusGeometry(3.9, 0.36, 12, 5, Math.PI / 10).rotateZ(i * Math.PI / 10), farben[i % 2], lage(0, 3.9, -1.3));
     // Pfeiler bis ins Wasser, Geländer, Fahnen
-    [-2.6, 2.6].forEach(x => { s.modell('pillar_2x2x8', x, WASSER_Y - 0.6, 0, 0, 1); s.form(new THREE.TorusGeometry(1.35, 0.2, 8, 22).rotateX(Math.PI / 2), 0xd9fbff, lage(x, WASSER_Y + 0.05, 0)); });
+    if (stuetzen) [-2.6, 2.6].forEach(x => { s.modell('pillar_2x2x8', x, WASSER_Y - 0.6, 0, 0, 1); s.form(new THREE.TorusGeometry(1.35, 0.2, 8, 22).rotateX(Math.PI / 2), 0xd9fbff, lage(x, WASSER_Y + 0.05, 0)); });
     const gel = art === 'ziel' ? 'railing_straight_padded_yellow' : 'railing_straight_padded_blue';
     [-3.75, 3.75].forEach(x => [-0.1, 1.1].forEach(dz => s.modell(gel, x, 0, dz, Math.PI / 2, 0.6)));
     [-5, 5].forEach((x, i) => { s.modell(art === 'ziel' ? 'flag_C_yellow' : 'flag_C_red', x * 0.79, 0, -2, i ? -0.5 : 0.5 + Math.PI, 1); });
@@ -213,7 +232,7 @@ export function erstelleWelt(canvas, modelle = {}) {
     const oben = s.netz(), unten = fest.netz(); unten.receiveShadow = oben.receiveShadow = true; g.add(oben, unten);
     bruecke.add(g);
     if (art === 'ziel') [[-2.6, FARBEN.lila], [2.6, FARBEN.gruen], [-1.2, FARBEN.koralle], [1.3, 0x2f9df0]].forEach(([x, f], i) => {
-      const z2 = baueFigur(f); z2.position.set(x, 0, z - (i > 1 ? 1.1 : 0.2)); z2.rotation.y = Math.PI; z2.scale.setScalar(0.8); bruecke.add(z2); zuschauer.push(z2);
+      const z2 = baueFigur(f); z2.userData.y = y; z2.position.set(x, y, z - (i > 1 ? 1.1 : 0.2)); z2.rotation.y = Math.PI; z2.scale.setScalar(0.8); bruecke.add(z2); zuschauer.push(z2);
     });
   }
   function balken(z1, z2) {
@@ -227,10 +246,16 @@ export function erstelleWelt(canvas, modelle = {}) {
     const u = s.netz(); u.receiveShadow = true; bruecke.add(u, w.netz(buntBeidseitig));
   }
 
+  // Räumt das vorige Spiel weg und liefert eine leere Gruppe für das nächste
+  function buehne() {
+    if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
+    effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = [];
+    bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; kameraFn = null; feier = null; schnitt = true; return bruecke;
+  }
+
   // abschnitte: [4, 4] = zwei Abschnitte mit je vier Reihen
   function baueBruecke(abschnitte) {
-    if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
-    bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = [];
+    buehne();
     let z = 0; const reihen = [], inseln = [0];
     bauPlattform(0, 'start');
     abschnitte.forEach((n, a) => {
@@ -244,10 +269,10 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   function streue(x, y, z, n, art) {
     for (let i = 0; i < n; i++) {
-      const glas = art === 'glas', m = new THREE.Mesh(glas ? geo.scherbe : geo.tropfen, glas ? scherbenstoff : art === 'wasser' ? tropfenstoff : beidseitig[i % 4]);
-      if (glas) m.position.set(x + zufall(-1.5, 1.5), y, z + zufall(-1.3, 1.3)); else m.position.set(x, y, z);
+      const glas = art === 'glas', brett = art === 'bretter', m = new THREE.Mesh(glas ? geo.scherbe : brett ? geo.brett : geo.tropfen, glas ? scherbenstoff : art === 'wasser' ? tropfenstoff : beidseitig[i % 4]);
+      if (glas) m.position.set(x + zufall(-1.5, 1.5), y, z + zufall(-1.3, 1.3)); else if (brett) m.position.set(x + zufall(-1.3, 1.3), y + zufall(-1.5, 1.7), z); else m.position.set(x, y, z);
       if (art === 'konfetti') m.scale.set(1.2, 0.4, 1.2); else m.scale.setScalar(zufall(0.6, 1.7));
-      m.userData = { v: glas ? new THREE.Vector3(zufall(-2, 2), zufall(-1, 3), zufall(-2, 2)) : new THREE.Vector3(zufall(-4, 4), zufall(6, 12), zufall(-4, 4)), d: new THREE.Vector3(zufall(-6, 6), zufall(-6, 6), 0), rest: 1.8 };
+      m.userData = { v: brett ? new THREE.Vector3(zufall(-4, 4), zufall(1, 7), zufall(-12, -4)) : glas ? new THREE.Vector3(zufall(-2, 2), zufall(-1, 3), zufall(-2, 2)) : new THREE.Vector3(zufall(-4, 4), zufall(6, 12), zufall(-4, 4)), d: new THREE.Vector3(zufall(-6, 6), zufall(-6, 6), 0), rest: 1.8 };
       szene.add(m); teilchen.push(m);
     }
   }
@@ -258,23 +283,29 @@ export function erstelleWelt(canvas, modelle = {}) {
     const mat = new THREE.MeshBasicMaterial({ color: farbe, transparent: true }), m = new THREE.Mesh(ringform, mat); m.position.set(x, y, z);
     effekt(m, dauer, p => { const q = 1 - (1 - p) ** 2; m.scale.set(0.3 + q * bis, 1, 0.3 + q * bis); mat.opacity = 1 - p; if (p === 1) mat.dispose(); });
   }
-  function staub(x, z) {
-    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }); g.position.set(x, 0.12, z);
+  function staub(x, z, y = 0) {
+    const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }); g.position.set(x, y + 0.12, z);
     for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(staubform, mat); m.userData.w = i * 0.7 + zufall(-0.2, 0.2); m.userData.d = zufall(0.7, 1.2); g.add(m); }
     effekt(g, 0.45, p => { const q = 1 - (1 - p) ** 3; g.children.forEach(m => { const { w, d } = m.userData; m.position.set(Math.cos(w) * (0.35 + q * d), q * 0.3, Math.sin(w) * (0.35 + q * d)); m.scale.setScalar(Math.max(0.01, 1.1 - p)); }); mat.opacity = 0.85 * (1 - p); if (p === 1) mat.dispose(); });
   }
   function belohne(p) { // Die Platte federt, ein Ring breitet sich aus, ein Stern steigt auf
-    ring(p.x, 0.15, p.z, 0xffffff, 2.3);
-    if (modelle.star_yellow) { const m = new THREE.Mesh(modelle.star_yellow, bunt), seite = Math.sign(p.x); effekt(m, 1, q => { m.position.set(p.x + seite * 1.5, 0.6 + 2.6 * (1 - (1 - q) ** 3), p.z); m.rotation.y = q * 7; m.scale.setScalar(Math.max(0.01, 0.95 * Math.min(1, q * 6) * Math.min(1, (1 - q) * 4))); }); }
+    const y = p.y || 0; ring(p.x, y + 0.15, p.z, 0xffffff, 2.3);
+    if (modelle.star_yellow) { const m = new THREE.Mesh(modelle.star_yellow, bunt), seite = Math.sign(p.x); effekt(m, 1, q => { m.position.set(p.x + seite * 1.5, y + 0.6 + 2.6 * (1 - (1 - q) ** 3), p.z); m.rotation.y = q * 7; m.scale.setScalar(Math.max(0.01, 0.95 * Math.min(1, q * 6) * Math.min(1, (1 - q) * 4))); }); }
   }
   const federn = p => effekte.push({ objekt: null, dauer: 0.5, t: 0, fn: q => { p.g.position.y = -0.22 * Math.sin(q * Math.PI * 2.5) * (1 - q); if (q === 1) p.g.position.y = 0; } });
   const scherben = p => { p.rahmen.visible = p.glas.visible = false; streue(p.x, 0, p.z, 34, 'glas'); if (!ruhig) beben = 0.35; };
   const platsch = (x, z) => { streue(x, WASSER_Y, z, 30, 'wasser'); ring(x, WASSER_Y + 0.15, z, 0xe8ffff, 4.5, 1.1); ring(x, WASSER_Y + 0.15, z, 0xe8ffff, 2.6, 0.8); };
-  const konfetti = z => { streue(-3, 1, z, 30, 'konfetti'); streue(3, 1, z, 30, 'konfetti'); };
+  const konfetti = (z, y = 0) => { streue(-3, y + 1, z, 30, 'konfetti'); streue(3, y + 1, z, 30, 'konfetti'); };
+  const erschuettere = s => { if (!ruhig) beben = s; };
+  function sterne(x, y, z) { // kreisende Sternchen nach einem Zusammenstoß
+    if (!modelle.star_yellow) return; const g = new THREE.Group(); g.position.set(x, y, z);
+    for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(modelle.star_yellow, bunt); m.position.set(Math.cos(i * 1.57) * 0.8, 0, Math.sin(i * 1.57) * 0.8); m.scale.setScalar(0.35); g.add(m); }
+    effekt(g, 1.1, p => { g.rotation.y = p * 9; g.scale.setScalar(Math.max(0.01, Math.min(1, (1 - p) * 5))); });
+  }
 
   // ---- Kamera und Bild ----
   const blick = new THREE.Vector3(0, 0, -6), ort = new THREE.Vector3(0, 7, 9);
-  let rueck = 1, menue = true, feier = false, schaerfe = 2, langsam = 0;
+  let rueck = 1, menue = true, schaerfe = 2, langsam = 0;
   function groesse() {
     const b = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, schaerfe)); renderer.setSize(b, h, false);
@@ -288,8 +319,12 @@ export function erstelleWelt(canvas, modelle = {}) {
     if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);
     if (langsam > 45 && schaerfe > 1) { schaerfe -= 0.25; langsam = 0; groesse(); }
     const f = figur.position, weich = 1 - Math.exp(-dt * 5);
-    const zielOrt = feier ? new THREE.Vector3(1.2, 3 * rueck, f.z + 11.5 * rueck) : menue ? new THREE.Vector3(6.2, 3.6, 9) : new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck);
-    const zielBlick = feier ? new THREE.Vector3(0, 3.9, f.z - 1.5) : menue ? new THREE.Vector3(0.3, 1.6, -3) : new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2);
+    let zielOrt, zielBlick;
+    if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }
+    else if (menue) { zielOrt = new THREE.Vector3(6.2, 3.6, 9); zielBlick = new THREE.Vector3(0.3, 1.6, -3); }
+    else if (kameraFn) { const k = kameraFn(); zielOrt = new THREE.Vector3(k[0], k[1], k[2]); zielBlick = new THREE.Vector3(k[3], k[4], k[5]); }
+    else { zielOrt = new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
+    if (schnitt) { schnitt = false; blick.copy(zielBlick); ort.copy(zielOrt); if (!menue) ort.add(new THREE.Vector3(3, 4, 5)); } // kurzer Anflug statt Flug durch die ganze Lagune
     ort.lerp(zielOrt, weich); blick.lerp(zielBlick, weich);
     kamera.position.copy(ort);
     if (beben > 0) { beben -= dt; const w = beben * 0.7; kamera.position.x += Math.sin(t * 71) * w; kamera.position.y += Math.sin(t * 93) * w; }
@@ -297,10 +332,10 @@ export function erstelleWelt(canvas, modelle = {}) {
     for (const e of effekte) { e.t += dt; e.fn(Math.min(1, e.t / e.dauer)); if (e.t >= e.dauer && e.objekt) szene.remove(e.objekt); }
     effekte = effekte.filter(e => e.t < e.dauer);
     treibgut.forEach((m, i) => { m.position.y = m.userData.y + Math.sin(t * 1.3 + i) * 0.16; m.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.08; m.rotation.y += dt * 0.08; });
-    sonne.position.set(-9, 20, f.z + 7); sonne.target.position.set(0, 0, f.z - 6);
+    const hoch = Math.max(0, f.y); sonne.position.set(-9, 20 + hoch, f.z + 7); sonne.target.position.set(0, hoch, f.z - 6);
     wasser.material.uniforms.t.value = t; wasser.position.z = f.z - 60;
     wolken.position.z = f.z * 0.8;
-    zuschauer.forEach((z, i) => { z.position.y = Math.abs(Math.sin(t * 3.2 + i * 1.3)) * 0.5; z.userData.arme(2.6); });
+    zuschauer.forEach((z, i) => { z.position.y = z.userData.y + Math.abs(Math.sin(t * 3.2 + i * 1.3)) * 0.5; z.userData.arme(2.6); });
     teilchen = teilchen.filter(m => {
       const u = m.userData; u.rest -= dt; u.v.y -= 16 * dt; m.position.addScaledVector(u.v, dt); m.rotation.x += u.d.x * dt; m.rotation.y += u.d.y * dt;
       if (u.rest <= 0) szene.remove(m);
@@ -313,10 +348,12 @@ export function erstelleWelt(canvas, modelle = {}) {
   function getroffen(x, y, platten) {
     const r = canvas.getBoundingClientRect();
     strahl.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2), kamera);
-    const t = strahl.intersectObjects(platten.map(p => p.treffer), false)[0];
+    const t = strahl.intersectObjects(platten.map(p => p.treffer).filter(Boolean), false)[0];
     return t ? platten.findIndex(p => p.treffer === t.object) : -1;
   }
-  return { figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, zeigeMenue: m => { menue = m; feier = false; }, zeigeZiel: () => { feier = true; } };
+  // Abstand, aus dem eine halbe Breite ins Bild passt, mindestens aber min
+  const weite = (halb, min) => Math.max(min, halb / (Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect));
+  return { lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z

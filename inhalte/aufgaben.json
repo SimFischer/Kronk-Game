@@ -1,4 +1,19 @@
 {
+  "shows": [
+    {
+      "id": "grammatik-show",
+      "fach": "Deutsch",
+      "jahrgang": "5, 6",
+      "titel": "Grammatik-Show",
+      "beschreibung": "",
+      "runden": [
+        { "spiel": "bruecke", "thema": "praeteritum", "level": 1, "aufgaben": 6 },
+        { "spiel": "tueren", "thema": "wortarten", "level": 0, "aufgaben": 6 },
+        { "spiel": "inseln", "thema": "das-oder-dass", "level": 0, "aufgaben": 6 },
+        { "spiel": "turm", "thema": "satzglieder", "level": 0, "aufgaben": 6 }
+      ]
+    }
+  ],
   "saetze": [
     {
       "id": "praeteritum",
@@ -123,6 +138,70 @@
             { "richtig": "das", "falsch": "dass", "frage": "Ich glaube dir ___ nicht.", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." },
             { "richtig": "das", "falsch": "dass", "frage": "Morgen repariere ich ___ Fahrrad.", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." },
             { "richtig": "das", "falsch": "dass", "frage": "Weißt du, ob ___ stimmt?", "hinweis": "Ersatzprobe: „dieses“ passt, also „das“." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wortarten",
+      "fach": "Deutsch",
+      "jahrgang": "5, 6",
+      "titel": "Wortarten erkennen",
+      "aufgabe": "Welche Wortart ist das?",
+      "lesezeit": 1.5,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Ohne Zeitlimit",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            { "richtig": "Adjektiv", "falsch": "Nomen", "falsch2": "Verb", "frage": "mutig", "hinweis": "Adjektive beschreiben, wie etwas ist. Viele kann man steigern." },
+            { "richtig": "Nomen", "falsch": "Adjektiv", "falsch2": "Verb", "frage": "die Freiheit", "hinweis": "Nomen kann man sehen, anfassen oder fühlen. Man schreibt sie groß." },
+            { "richtig": "Präposition", "falsch": "Konjunktion", "falsch2": "Verb", "frage": "zwischen", "hinweis": "Präpositionen sagen oft, wo, wann oder wie etwas ist." },
+            { "richtig": "Konjunktion", "falsch": "Präposition", "falsch2": "Artikel", "frage": "weil", "hinweis": "Konjunktionen verbinden Wörter oder Sätze." },
+            { "richtig": "Pronomen", "falsch": "Artikel", "falsch2": "Nomen", "frage": "wir", "hinweis": "Pronomen stehen für Personen oder Dinge." },
+            { "richtig": "Verb", "falsch": "Nomen", "falsch2": "Adjektiv", "frage": "klettern", "hinweis": "Verben sagen, was jemand tut oder was geschieht." },
+            { "richtig": "Artikel", "falsch": "Nomen", "falsch2": "Verb", "frage": "eine (in „eine Tür“)", "hinweis": "Artikel begleiten ein Nomen." },
+            { "richtig": "Nomen", "falsch": "Adjektiv", "falsch2": "Verb", "frage": "der Mut", "hinweis": "Nomen kann man sehen, anfassen oder fühlen. Man schreibt sie groß." },
+            { "richtig": "Konjunktion", "falsch": "Präposition", "falsch2": "Artikel", "frage": "obwohl", "hinweis": "Konjunktionen verbinden Wörter oder Sätze." },
+            { "richtig": "Adjektiv", "falsch": "Verb", "falsch2": "Nomen", "frage": "leise", "hinweis": "Adjektive beschreiben, wie etwas ist. Viele kann man steigern." },
+            { "richtig": "Präposition", "falsch": "Konjunktion", "falsch2": "Adjektiv", "frage": "unter", "hinweis": "Präpositionen sagen oft, wo, wann oder wie etwas ist." },
+            { "richtig": "Verb", "falsch": "Adjektiv", "falsch2": "Nomen", "frage": "lachte", "hinweis": "Verben sagen, was jemand tut oder was geschieht." },
+            { "richtig": "Pronomen", "falsch": "Präposition", "falsch2": "Artikel", "frage": "uns", "hinweis": "Pronomen stehen für Personen oder Dinge." },
+            { "richtig": "Adjektiv", "falsch": "Nomen", "falsch2": "Verb", "frage": "freundlich", "hinweis": "Adjektive beschreiben, wie etwas ist. Viele kann man steigern." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satzglieder",
+      "fach": "Deutsch",
+      "jahrgang": "5, 6",
+      "titel": "Satzglieder bestimmen",
+      "aufgabe": "Welches Satzglied steht in Großbuchstaben?",
+      "lesezeit": 1.5,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Ohne Zeitlimit",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            { "richtig": "Subjekt", "falsch": "Objekt", "frage": "DER HUND bellt laut.", "hinweis": "Wer oder was bellt? Der Hund." },
+            { "richtig": "Prädikat", "falsch": "Subjekt", "frage": "Mia LIEST ein Buch.", "hinweis": "Was tut Mia? Sie liest." },
+            { "richtig": "Objekt", "falsch": "Subjekt", "frage": "Mia liest EIN BUCH.", "hinweis": "Wen oder was liest Mia? Ein Buch." },
+            { "richtig": "Objekt", "falsch": "Prädikat", "frage": "Tom hilft SEINER OMA.", "hinweis": "Wem hilft Tom? Seiner Oma." },
+            { "richtig": "Subjekt", "falsch": "Objekt", "frage": "Morgen kommt MEIN ONKEL.", "hinweis": "Wer oder was kommt? Mein Onkel." },
+            { "richtig": "Prädikat", "falsch": "Objekt", "frage": "Wir SPIELEN im Garten.", "hinweis": "Was tun wir? Wir spielen." },
+            { "richtig": "Objekt", "falsch": "Subjekt", "frage": "DEN KUCHEN isst Papa.", "hinweis": "Wen oder was isst Papa? Den Kuchen." },
+            { "richtig": "Subjekt", "falsch": "Objekt", "frage": "Den Kuchen isst PAPA.", "hinweis": "Wer oder was isst den Kuchen? Papa." },
+            { "richtig": "Prädikat", "falsch": "Subjekt", "frage": "Am Abend REGNET es.", "hinweis": "Was geschieht? Es regnet." },
+            { "richtig": "Objekt", "falsch": "Subjekt", "frage": "Der Lehrer lobt DIE KLASSE.", "hinweis": "Wen oder was lobt der Lehrer? Die Klasse." },
+            { "richtig": "Subjekt", "falsch": "Objekt", "frage": "Gestern gewann UNSER TEAM.", "hinweis": "Wer oder was gewann? Unser Team." },
+            { "richtig": "Objekt", "falsch": "Subjekt", "frage": "Das Fahrrad gehört MIR.", "hinweis": "Wem gehört das Fahrrad? Mir." }
           ]
         }
       ]

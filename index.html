@@ -2,30 +2,31 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Glasbrücke Präteritum</title>
-<meta name="claude:search" content="3D-Lernspiel für den Deutschunterricht in der Unterstufe. Eine Spielfigur springt über eine Glasbrücke; nur Platten mit der richtigen Antwort tragen, etwa starke Verben im Präteritum oder das und dass. Level mit Zeitmessung, bunte Lagune im Stil einer Hindernis-Spielshow. Gewählt wird nach Fach, Klasse und Thema; Lehrkräfte legen im eingebauten Editor eigene Aufgaben an. Grammatikspiel, Quiz, Minigame.">
+<title>Platsch! Die Lernshow</title>
+<meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Vier Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Schrumpfende Inseln und Sprungturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Grammatik für Klasse 5; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=5">
-<link rel="stylesheet" href="editor.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="editor.css?v=6">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
 
 <header id="anzeige" hidden>
   <button id="zurueck" type="button">Menü</button>
-  <div id="aufgabe"><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
+  <div id="aufgabe"><p id="runde"></p><p id="auftrag"></p><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
   <div id="uhr"><strong id="zeit">0,0</strong><span id="uhrtext">Sekunden</span></div>
 </header>
 
 <p id="meldung" role="status"></p>
+<div id="antworten"></div>
 <p id="vorlesen" aria-live="polite"></p>
 
 <main id="start" class="schirm">
-  <h1>Glasbrücke</h1>
+  <h1>Platsch!</h1>
   <p id="untertitel">Das Spiel wird geladen …</p>
   <div id="auswahl" hidden></div>
   <div id="level"></div>
-  <p class="klein">Tippe auf die Glasplatte, die trägt. Mit Tastatur: Pfeil links oder rechts.</p>
+  <p class="klein">Tippe auf die richtige Antwort. Mit Tastatur: Pfeiltasten oder 1, 2, 3.</p>
   <div id="unten"><a id="editorlink" href="#editor">Für Lehrkräfte</a></div>
 </main>
 
@@ -39,6 +40,6 @@
   </div>
 </section>
 
-<script type="module" src="spiel.js?v=5"></script>
+<script type="module" src="spiel.js?v=6"></script>
 </body>
 </html>

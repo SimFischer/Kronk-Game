@@ -1,11 +1,19 @@
-# Glasbrücke
+# Platsch! Die Lernshow
 
-3D-Lernspiel für den Deutschunterricht in der Unterstufe. Die Spielfigur springt über eine Brücke aus Glasplatten, und nur die richtige Antwort trägt.
+3D-Lernspiel für den Unterricht. Vier Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit:
+
+- **Glasbrücke:** Nur die richtige Platte trägt.
+- **Türenlauf:** Nur die richtige Tür geht auf.
+- **Schrumpfende Inseln:** Abspringen, bevor die eigene Insel verschwindet.
+- **Sprungturm:** Das richtige Trampolin schleudert nach oben.
+
+Jedes Thema lässt sich auch einzeln mit jedem Spiel üben.
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 
-Alle nutzen denselben Link und wählen Fach, Klasse und Thema. Direktlinks zeigen nur ein Thema:
+Alle nutzen denselben Link und wählen Fach und Klasse. Direktlinks zeigen nur eine Show oder ein Thema:
 
+- https://simfischer.github.io/Kronk-Game/#grammatik-show
 - https://simfischer.github.io/Kronk-Game/#praeteritum
 - https://simfischer.github.io/Kronk-Game/#das-oder-dass
 
@@ -17,6 +25,10 @@ Alle nutzen denselben Link und wählen Fach, Klasse und Thema. Direktlinks zeige
 4. Nach wenigen Minuten ist der neue Stand online.
 
 Die Datei ist öffentlich. Sie darf keine Namen oder andere Daten von Schülerinnen und Schülern enthalten.
+
+## Aufgaben mit KI erstellen
+
+Im Editor auf „Mit KI erstellen“ tippen, Fach, Klasse und Thema eintragen und den Auftrag in eine KI kopieren. Die Antwort wird im selben Fenster eingefügt. Daraus entstehen vier Themen und eine fertige Show. Die Aufgaben vor der Freigabe prüfen, denn eine KI macht Fehler.
 
 ## Lehrkräftecode
 
@@ -30,8 +42,9 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 
 | Datei | Inhalt |
 |---|---|
-| `inhalte/aufgaben.json` | alle Themen und Aufgaben |
+| `inhalte/aufgaben.json` | alle Shows, Themen und Aufgaben |
 | `spiel.js` | Spielregeln, Zeitmessung, Menü |
+| `spiele.js` | die vier Minispiele |
 | `welt.js` | 3D-Welt und Spielfigur |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |
@@ -52,4 +65,4 @@ Das Spiel hat bewusst weder Musik noch Töne, damit es im Klassenraum mit vielen
 
 Bestzeiten und Entwürfe bleiben im Browser des jeweiligen Geräts. Das Spiel lädt keine Dateien von anderen Anbietern.
 
-Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js`, `welt.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.
+Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js`, `spiele.js`, `welt.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.
