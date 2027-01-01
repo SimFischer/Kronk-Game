@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=9';
+import { FARBEN } from './welt.js?v=10';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -86,35 +86,45 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
     const tasten = [[-3.3, 0xff2440], [3.3, 0x22b45b]].map(([x, c]) => { const t = new THREE.Group(); g.add(t); const p = new THREE.Group(); p.rotation.x = 0.5; p.position.y = 0.75; t.add(p); netz(new THREE.CylinderGeometry(1.75, 1.9, 0.35, 34), welt.stoff(c), 0, 0, 0, p); netz(new THREE.TorusGeometry(1.75, 0.14, 8, 36).rotateX(Math.PI / 2), welt.M.weiss, 0, 0.17, 0, p); const sch = welt.aufschrift(3.1, 1.2, { farbe: '#ffffff' }); sch.rotation.x = -Math.PI / 2; sch.position.y = 0.2; p.add(sch); return { t, x, sch, ...flaeche(4, 2, 4, 0, 0, 0, p) }; });
     // Die anderen entscheiden selbst, zu verschiedenen Zeiten und manchmal falsch. wert = geschaffte Aufgaben
     const bots = GEGNER.map(([name, c], i) => { const m = welt.kleineFigur(c); m.scale.setScalar(0.85); g.add(m); welt.namen(m, name, welt.hexText(c)); return { m, x: [-2.4, 2, 4][i], wert: 0, platz: 0, zeit: 0, rennt: null, name }; }); let stufe = 0, fertige = 0;
-    const botZ = (b, i) => -i * ST - 2.6 - Math.max(-1.1, Math.min(1.2, b.wert - i)) * 2.6, entscheidet = b => { b.rennt = Math.random() < 0.74 ? stimmt : !stimmt; };
-    // Nach deiner Entscheidung zeigt sich, wer von den anderen richtig lag
-    async function loeseBots(neu) { await Promise.all(bots.map(async (b, j) => { if (b.platz) return; if (b.rennt === null) entscheidet(b); const gut = b.rennt === stimmt; b.rennt = null; if (!gut) { await warte(j * 0.15); await spritze(b.m, 8.5); b.m.position.set(b.x, 0, botZ(b, neu)); b.m.userData.koerper.rotation.set(0, 0, 0); return; } b.wert++; const a = b.m.position.z, ziel = botZ(b, neu); await bewege(0.9, p => { b.m.position.z = mitte(a, ziel, p); b.m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; b.m.userData.beine(Math.sin(p * 26)); b.m.userData.arme(0.6); }); if (b.wert >= n) { b.platz = ++fertige; melde(`${b.name} ist im Ziel!`, 1.6); } })); }
+    const botZ = (b, i, z) => z - 2.6 - Math.max(-1.1, Math.min(1.2, b.wert - i)) * 2.6, entscheidet = b => { b.rennt = Math.random() < 0.74 ? stimmt : !stimmt; };
+    const laufe = (m, nach, dauer) => { const a = m.position.z; return bewege(dauer, p => { m.position.z = mitte(a, nach, p); m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; m.userData.beine(p === 1 ? 0 : Math.sin(p * 26)); m.userData.arme(0.6); }); };
+    // Jetzt gilt die Ampel. Grün: Wer steht, wird nass. Rot: Wer losrennt, wird nass, alle anderen rühren sich nicht
+    async function loeseBots(neu, z) {
+      await Promise.all(bots.map(async (b, j) => {
+        if (b.platz) return; if (b.rennt === null) entscheidet(b); const rennt = b.rennt; b.rennt = null; b.m.rotation.y = 0;
+        if (rennt !== stimmt) { if (rennt) { await warte(j * 0.12); await laufe(b.m, b.m.position.z - 2.4, 0.5); } else await warte(0.3 + j * 0.15); return spritze(b.m, 8.5); }
+        b.wert++; if (rennt) await laufe(b.m, botZ(b, neu, z), 0.95); else { b.m.userData.beine(0); b.m.userData.arme(0.1); }
+      }));
+      const da = bots.filter(b => !b.platz && b.wert >= n); if (!da.length) return;
+      zeigeLicht(2); da.forEach(b => { b.platz = ++fertige; }); melde(`${da.map(b => b.name).join(' und ')} im Ziel!`, 1.6); await Promise.all(da.map(b => laufe(b.m, zielZ - 1, Math.min(2, Math.max(0.6, (b.m.position.z - zielZ) / 16))))); // ins Ziel geht es erst bei Grün
+    }
     welt.zeigeDu(true); const strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 10), new THREE.MeshBasicMaterial({ color: 0xbff3ff })); strahl.visible = false; g.add(strahl);
     let z0 = 0, stimmt = false; stelle(0, 0, 0); zeigeLicht(1); w.position.z = -10;
-    welt.setzeKamera(() => { const d = welt.weite(6.1, 12); return [f.position.x * 0.1, 2.6 + d * 0.32, z0 + d, 0, 2.6, z0 - 6]; });
+    welt.setzeKamera(() => { const d = welt.weite(Q && !flach() ? 9.4 : 6.1, 12); return [f.position.x * 0.1, 2.6 + d * 0.32, z0 + d, 0, 2.6, z0 - 6]; });
     const alle = (von, nach, dauer, wer) => bewege(dauer, p => { const q = p * p * (3 - 2 * p); z0 = mitte(von, nach, q); w.position.z = z0 - 10; wer.forEach(m => { m.position.z = (m === f ? 0 : -2.6) + z0; m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; m.userData.beine(Math.sin(p * 26)); m.userData.arme(0.6 + Math.sin(p * 26) * 0.4); }); });
     async function spritze(m, weit = 8) { const a = new THREE.Vector3(0, 4.6, w.position.z + 1), b = m.position.clone().setY(1.1), l = a.distanceTo(b); strahl.visible = true; strahl.position.copy(a).lerp(b, 0.5); strahl.scale.y = l; strahl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); welt.streue(b.x, 1, b.z, 14, 'wasser'); const x = m.position.x, r = x < 0 ? -1 : 1, z = m.position.z; bewege(0.35, p => { if (p === 1) strahl.visible = false; }); await bewege(0.9, p => { m.position.set(mitte(x, r * weit, p), 1.2 + 5 * p * (1 - p) * 2 - 11 * p * p, z + p); m.userData.koerper.rotation.z = -r * p * 6; m.userData.arme(2.4); }); m.visible = false; welt.platsch(r * weit, z + 1); m.userData.koerper.rotation.z = 0; }
+    const decke = () => { tasten.forEach(t => { t.t.visible = false; }); w.rotation.z = 0; tafel.setze(stimmt ? 'Ja: Los!' : 'Nein: Stopp!', stimmt); zeigeLicht(stimmt ? 2 : 0); }; // Ampel und Tafel zeigen die Lösung
     return {
       treffer: [], ziel: { y: 0, z: zielZ - 1.2 }, stand: () => 0, rang: () => ({ platz: 1 + bots.filter(b => b.platz || b.wert > stufe).length, von: 4 }),
-      zeige(i, o) { stufe = i; z0 = -i * ST; stimmt = o[1].gut; w.position.z = z0 - 10; f.position.set(0, 0, z0); f.rotation.y = 0; u.beine(0); u.arme(0.3); tafel.setze(''); zeigeLicht(1); tasten.forEach((t, k) => { t.t.visible = true; flach() ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.1); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { b.m.visible = true; b.m.position.set(b.x, 0, botZ(b, i)); b.m.userData.beine(0); b.m.userData.arme(b.platz ? 2.4 : 0.3); b.rennt = null; b.zeit = 1.2 + Math.random() * 5; }); this.treffer = tasten; },
-      takt(dt, q) { bots.forEach(b => { if (b.platz) return; if (b.rennt === null) { b.zeit -= dt; b.m.rotation.y = Math.sin(b.zeit * 2.2) * 0.25; if (b.zeit < 0) { entscheidet(b); b.m.rotation.y = 0; } } else if (b.rennt) { b.zeit -= dt; b.m.userData.beine(Math.sin(b.zeit * 16) * 0.8); b.m.userData.koerper.rotation.x = -0.18; } else b.m.userData.arme(0.1); }); w.rotation.z = Math.sin(q * 40) * 0.03 * (1 - q); lampen[1].scale.setScalar(1 + Math.sin(q * 50) * 0.08); lampen[1].scale.z = 0.5; },
+      zeige(i, o) { stufe = i; stimmt = o[1].gut; w.position.z = z0 - 10; f.position.set(0, 0, z0); f.rotation.y = 0; u.beine(0); u.arme(0.3); tafel.setze(''); zeigeLicht(1); tasten.forEach((t, k) => { t.t.visible = true; Q ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.1); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { b.m.visible = true; b.m.rotation.y = 0; b.m.userData.koerper.rotation.set(0, 0, 0); b.m.position.set(b.x, 0, b.platz ? zielZ - 1 : botZ(b, i, z0)); b.m.userData.beine(0); b.m.userData.arme(b.platz ? 2.4 : 0.3); b.rennt = null; b.zeit = 1.2 + Math.random() * 5; }); this.treffer = tasten; },
+      takt(dt, q) { bots.forEach(b => { if (b.platz) return; if (b.rennt === null) { b.zeit -= dt; b.m.rotation.y = Math.sin(b.zeit * 2.2) * 0.25; if (b.zeit < 0) { entscheidet(b); b.m.rotation.y = 0; } } else b.m.userData.arme(0.1); }); w.rotation.z = Math.sin(q * 40) * 0.03 * (1 - q); lampen[1].scale.setScalar(1 + Math.sin(q * 50) * 0.08); lampen[1].scale.z = 0.5; },
       async gut(i, k, text, sage) {
-        sage(); tasten.forEach(t => { t.t.visible = false; }); tafel.setze(stimmt ? 'Ja!' : 'Nein!', stimmt);
-        bots.forEach(b => { b.m.userData.koerper.rotation.x = 0; }); stufe = i + 1; zeigeLicht(k === 1 ? 2 : 0); const rest = loeseBots(i + 1); if (k === 0) await bewege(0.85, p => { f.position.y = Math.abs(Math.sin(p * Math.PI * 2)) * 0.5; u.arme(2.3); });
-        zeigeLicht(2); await alle(z0, z0 - ST, 0.95, [f]); await rest;
-        welt.staub(0, f.position.z); f.position.y = 0; if (i === n - 1) { tafel.setze(''); w.visible = false; await renne(0, zielZ - 0.8); }
+        sage(); decke(); stufe = i + 1; const z = stimmt ? -(i + 1) * ST : z0, rest = loeseBots(i + 1, z); // nach Rot geht es beim nächsten Grün entsprechend weiter nach vorn
+        if (stimmt) { await alle(z0, z, Math.min(1.9, 0.6 + (z0 - z) / 20), [f]); f.position.y = 0; welt.staub(0, z); } else { u.beine(0); u.arme(0.1); await warte(0.9); }
+        await rest; if (!stimmt) await bewege(0.5, p => { f.position.y = Math.sin(p * Math.PI) * 0.6; u.arme(p === 1 ? 0.3 : 2.3); });
+        if (i === n - 1) { tafel.setze(''); zeigeLicht(2); if (!stimmt) await warte(0.4); w.visible = false; await renne(0, zielZ - 0.8, 17); }
       },
       async schlecht(i, k) {
-        bots.forEach(b => { b.m.userData.koerper.rotation.x = 0; }); tasten.forEach(t => { t.t.visible = false; }); tafel.setze(stimmt ? 'Ja!' : 'Nein!', stimmt); zeigeLicht(stimmt ? 2 : 0); const rest = loeseBots(i);
-        if (!stimmt) { const z = f.position.z; await bewege(0.4, p => { f.position.z = z - 2 * p; trabe(0.016, 24); }); } else await warte(0.5);
-        welt.erschuettere(0.3); await spritze(f, 8.5); await rest; await warte(0.4);
+        decke(); const rest = loeseBots(i, stimmt ? z0 : z0 + 2.6);
+        if (!stimmt) { const z = f.position.z; await bewege(0.5, p => { f.position.z = z - 2.4 * p; trabe(0.016, 24); }); } else await warte(0.5);
+        welt.erschuettere(0.3); await spritze(f, 8.5); await rest; await warte(0.4); if (!stimmt) z0 = Math.min(1, z0 + 2.6); // wer bei Rot rennt, fällt zurück
       },
-      zurueck(i) { stelle(0, 0, -i * ST); return i; }
+      zurueck(i) { stelle(0, 0, z0); return i; }
     };
   }
 
   return {
-    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Ja? Dann renn los!', sturz: 'Erwischt!', schritte: ['Du bist die orange Figur. Lies unten die Frage und antworte schnell.', 'Ja? Tippe auf „Rennen“. Nein? Tippe auf „Stehen“.', 'Die anderen entscheiden selbst und liegen auch mal falsch. Wer sich irrt, wird nass gespritzt.'] },
+    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Ja? Dann renn los!', sturz: 'Erwischt!', schritte: ['Du bist die orange Figur. Lies unten die Frage und antworte schnell.', 'Ja? Tippe auf „Rennen“. Nein? Tippe auf „Stehen“.', 'Dann schaltet die Ampel um. Bei Rot wird nass, wer losrennt. Bei Grün wird nass, wer stehen bleibt.'] },
     bauen: { baue: bauen, plaetze: 4, frei: true, auftrag: 'Was kommt zuerst, was danach?', tipp: 'Tippe die Teile der Reihe nach an', sturz: 'Krach!', schritte: ['Tippe die Teile in der richtigen Reihenfolge an oder ziehe sie auf ihren Platz.', 'Vertippt? Tippe das Teil noch einmal an, dann kommt es zurück.', 'Tippe auf „Rennen!“. An der ersten falschen Stelle bricht die Brücke. Sei schneller als die anderen!'] }
   };
 }

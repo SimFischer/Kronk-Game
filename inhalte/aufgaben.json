@@ -1,4 +1,9 @@
 {
+  "lehrercode": {
+    "v": 2,
+    "salz": "f1beb753a5c0d2dc2ca92746c4cfedd9",
+    "hash": "ecdca5aa8e2c54546ead437cd9d74d38db46ecb5eea0b3fb753d2625b081b8ca"
+  },
   "shows": [
     {
       "id": "grammatik-show",

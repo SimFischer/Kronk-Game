@@ -1,4 +1,4 @@
-# Platsch! Die Lernshow
+# Kronk Game
 
 3D-Lernspiel für den Unterricht. Zehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
 
@@ -6,7 +6,7 @@
 - **Türenlauf:** Alle rennen gleichzeitig auf die Türen zu. Nur die richtige geht auf.
 - **Dünnes Eis:** Frei über das Eis laufen. Nur Schollen mit richtigen Antworten halten.
 - **Sprungturm:** Das richtige Trampolin katapultiert ein Stockwerk höher.
-- **Rotes Licht:** Stimmt die Aussage, wird gerannt. Stimmt sie nicht, heißt es stehen bleiben.
+- **Rotes Licht:** Stimmt die Aussage, wird die Ampel grün und alle rennen. Stimmt sie nicht, wird sie rot, und wer losrennt, wird nass.
 - **Rollende Kugeln:** Bergauf laufen, richtige Wörter einsammeln und falschen Kugeln ausweichen.
 - **Irrgarten:** Wettlauf durch Hecken und Sackgassen, während das Wasser steigt. Der richtige Weg ist der schnellste. Aufgaben können hier aufeinander aufbauen.
 - **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.
@@ -25,8 +25,8 @@ Alle nutzen denselben Link und wählen Fach und Klasse. Direktlinks zeigen nur e
 
 ## Eigene Aufgaben veröffentlichen
 
-1. Den [Editor](https://simfischer.github.io/Kronk-Game/#editor) öffnen (im Startmenü „Für Lehrkräfte“), Aufgaben eintragen und probespielen.
-2. Auf „Datei speichern“ tippen. Es entsteht die Datei `aufgaben.json`.
+1. Den [Editor](https://simfischer.github.io/Kronk-Game/#editor) öffnen (im Startmenü „Für Lehrkräfte“), Klasse und Fach wählen, ein Thema anlegen, Aufgaben eintragen und ausprobieren. Neue Themen sind zuerst versteckt. Der Schalter „Sichtbar“ gibt sie für die Klasse frei.
+2. Im Schritt „Freigeben“ auf „Datei speichern“ tippen. Es entsteht die Datei `aufgaben.json`.
 3. Die [Upload-Seite für den Ordner `inhalte`](https://github.com/SimFischer/Kronk-Game/upload/main/inhalte) öffnen, die Datei hineinziehen und mit „Commit changes“ bestätigen. Der Dateiname muss genau `aufgaben.json` lauten.
 4. Nach wenigen Minuten ist der neue Stand online.
 
@@ -34,11 +34,11 @@ Die Datei ist öffentlich. Sie darf keine Namen oder andere Daten von Schülerin
 
 ## Aufgaben mit KI erstellen
 
-Im Editor auf „Mit KI erstellen“ tippen, Fach, Klasse und Thema eintragen und den Auftrag in eine KI kopieren. Die Antwort wird im selben Fenster eingefügt. Daraus entstehen vier Themen und eine fertige Show. Die Aufgaben vor der Freigabe prüfen, denn eine KI macht Fehler.
+Im Editor auf „Neues Thema“ und dann auf „Mit KI erstellen“ tippen, das Thema eintragen und den Auftrag in eine KI kopieren. Die Antwort wird im selben Fenster eingefügt. Daraus entstehen vier Themen und eine fertige Show. Die Aufgaben vor der Freigabe prüfen, denn eine KI macht Fehler.
 
 ## Lehrkräftecode
 
-Der Code wird im Editor unter „Lehrkräftecode“ festgelegt und gilt, sobald die gespeicherte Datei hochgeladen ist. In der Datei steht nur ein Prüfwert, nicht der Code.
+Der Code wird im Editor unter „Einstellungen“ festgelegt und gilt, sobald die gespeicherte Datei hochgeladen ist. In der Datei steht nur ein Prüfwert, nicht der Code.
 
 Der Code hält Schülerinnen und Schüler vom Editor fern, ist aber kein echter Zugriffsschutz: Die Aufgaben und Lösungen sind in diesem Repository öffentlich lesbar. Ändern kann sie nur, wer Schreibrechte für das Repository hat.
 

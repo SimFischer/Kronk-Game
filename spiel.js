@@ -1,9 +1,9 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=9';
-import { erstelleSpiele } from './spiele.js?v=9';
-import { NESTFARBEN } from './eierjagd.js?v=9';
-import { ladeModelle } from './modelle.js?v=9';
-import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, SPIELE } from './aufgaben.js?v=9';
+import { erstelleWelt } from './welt.js?v=10';
+import { erstelleSpiele } from './spiele.js?v=10';
+import { NESTFARBEN } from './eierjagd.js?v=10';
+import { ladeModelle } from './modelle.js?v=10';
+import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, SPIELE } from './aufgaben.js?v=10';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -60,12 +60,12 @@ const WAHL = 'glasbruecke:wahl';
 const fachVon = s => s.fach || 'Weitere';
 const inKlasse = (s, k) => !k || !klassen(s).length || klassen(s).includes(k);
 const wahl = { fach: '', klasse: 0, spiel: 'bruecke' };
-const alleEintraege = () => [...sammlung.saetze, ...sammlung.shows];
+const frei = x => !x.versteckt, alleEintraege = () => [...sammlung.saetze, ...sammlung.shows].filter(frei); // Verstecktes sieht nur die Lehrkraft
 const klassenIn = fach => [...new Set(alleEintraege().filter(s => fachVon(s) === fach).flatMap(klassen))].sort((a, b) => a - b);
-const themen = () => sammlung.saetze.filter(s => fachVon(s) === wahl.fach && inKlasse(s, wahl.klasse));
+const themen = () => sammlung.saetze.filter(s => frei(s) && fachVon(s) === wahl.fach && inKlasse(s, wahl.klasse));
 function ladeWahl() {
   let w = {}; try { w = JSON.parse(localStorage.getItem(WAHL)) || {}; } catch { /* ohne gemerkte Wahl */ }
-  inhalt = sammlung.saetze.find(s => s.id === w.id) || sammlung.saetze[0];
+  inhalt = sammlung.saetze.find(s => s.id === w.id && frei(s)) || sammlung.saetze.find(frei) || sammlung.saetze[0];
   if (SPIELE[w.spiel]) wahl.spiel = w.spiel;
   wahl.fach = w.fach; wahl.klasse = w.klasse; ordneWahl();
 }
@@ -77,7 +77,7 @@ function ordneWahl() {
 }
 // Gibt es für eine Klasse keine eigene Show, entsteht eine aus den vorhandenen Themen
 function showsFuer() {
-  const s = sammlung.shows.filter(x => fachVon(x) === wahl.fach && inKlasse(x, wahl.klasse) && rundenVon(x).length); if (s.length || !themen().length) return s;
+  const s = sammlung.shows.filter(x => frei(x) && fachVon(x) === wahl.fach && inKlasse(x, wahl.klasse) && rundenVon(x).length); if (s.length || !themen().length) return s;
   const t = themen(); return [{ id: `auto-${wahl.fach}-${wahl.klasse}`, titel: 'Bunte Show', beschreibung: '', runden: ['bruecke', 'bauen', 'tueren', 'jagd', 'inseln', 'turm'].flatMap((spiel, i) => { const passt = t.filter(x => rundenPaare(x, 0, spiel).length); return passt.length ? [{ spiel, thema: passt[i % passt.length].id, level: 0, aufgaben: spiel === 'bauen' ? 3 : 6 }] : []; }) }];
 }
 function setzeWahl({ inhalt: i, ...w }) { if (i) inhalt = i; Object.assign(wahl, w); ordneWahl(); try { localStorage.setItem(WAHL, JSON.stringify({ id: inhalt.id, ...wahl })); } catch { /* privater Modus */ } }
@@ -120,7 +120,7 @@ function zeigeMenue() {
   spiele.lobby(); welt.zeigeMenue(true); zeigeOrt(false);
   $('untertitel').textContent = 'Die Lernshow'; $('zurueck').textContent = menueText();
   // Mit Direktlink (#kennung) sieht die Klasse nur dieses eine Thema oder diese eine Show
-  const passt = x => '#' + x.id === location.hash, direktShow = sammlung.shows.find(passt), direktThema = sammlung.saetze.find(passt);
+  const passt = x => frei(x) && '#' + x.id === location.hash, direktShow = sammlung.shows.find(passt), direktThema = sammlung.saetze.find(passt);
   $('klassenwahl').hidden = $('leiste').hidden = !!(direktShow || direktThema);
   $('klassenwahl').replaceChildren(`${wahl.fach}${wahl.klasse ? `, Klasse ${wahl.klasse}` : ''}`, el('small', 'Klasse wechseln'));
   if (direktThema) return zeigeUeben(direktThema);
@@ -356,9 +356,9 @@ async function oeffneEditor() {
   stopp(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=9');
+    const { erstelleEditor } = await import('./editor.js?v=10');
     editor = erstelleEditor({
-      wurzel: $('editor'), sammlung, dialog,
+      wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
       spieleShow: (show, saetze) => { probe = true; schliesseEditor(); starteShow(show, saetze); },
       zumSpiel: () => { schliesseEditor(); ladeWahl(); if (location.hash) history.replaceState(null, '', '#'); zeigeMenue(); }
@@ -370,7 +370,7 @@ function schliesseEditor() { editorOffen = false; $('editor').hidden = true; }
 function folgeAdresse() {
   if (location.hash === '#editor') { if (!editorOffen && !probe) betreteEditor(); return; }
   if (editorOffen) schliesseEditor();
-  probe = false; const direkt = sammlung.saetze.find(x => '#' + x.id === location.hash);
+  probe = false; const direkt = sammlung.saetze.find(x => frei(x) && '#' + x.id === location.hash);
   ladeWahl(); if (direkt) inhalt = direkt;
   zeigeMenue();
 }
@@ -428,7 +428,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=9').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=10').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

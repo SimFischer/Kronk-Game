@@ -21,17 +21,18 @@ export const neuesLevel = (l = {}, nr = 1) => ({
   reihen: Math.round(zahl(l?.reihen, 8, 1, 20)), zeitlimit: zahl(l?.zeitlimit, 0, 0, 900), paare: liste(l?.paare).map(neuesPaar),
   folgen: liste(l?.folgen).map(neueFolge), belege: liste(l?.belege).map(neuerBeleg), kette: l?.kette === true // kette: feste Reihenfolge im Irrgarten
 });
+const verstecktes = s => s?.versteckt === true ? { versteckt: true } : {}; // noch nicht für die Klasse freigeschaltet
 export const neuerSatz = (s = {}) => ({
   id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), aufgabe: text(s?.aufgabe),
   kurz: text(s?.kurz), jaNein: text(s?.jaNein), sammeln: text(s?.sammeln), // kurze Fassungen der Frage für schnelle Spiele, alle freiwillig
   erklaerungFalsch: text(s?.erklaerungFalsch), erklaerungRichtig: text(s?.erklaerungRichtig),
-  lesezeit: zahl(s?.lesezeit, 1.5, 0, 30), zeitstrafe: zahl(s?.zeitstrafe, 5, 0, 60), level: liste(s?.level).map((l, i) => neuesLevel(l, i + 1))
+  lesezeit: zahl(s?.lesezeit, 1.5, 0, 30), zeitstrafe: zahl(s?.zeitstrafe, 5, 0, 60), level: liste(s?.level).map((l, i) => neuesLevel(l, i + 1)), ...verstecktes(s)
 });
 export const istLeer = p => !p.richtig && !p.falsch && !p.richtigLoesung && !p.falschLoesung && !p.falsch2 && !p.frage && !p.hinweis;
 
 // Eine Show reiht Runden aneinander. thema ist die Kennung eines Themas, level 0 mischt alle seine Level
 export const neueRunde = (x = {}) => ({ spiel: SPIELE[x?.spiel] ? x.spiel : 'bruecke', thema: text(x?.thema), level: Math.round(zahl(x?.level, 0, 0, 50)), aufgaben: Math.round(zahl(x?.aufgaben, 6, 1, 20)) });
-export const neueShow = (s = {}) => ({ id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), beschreibung: text(s?.beschreibung), runden: liste(s?.runden).map(neueRunde) });
+export const neueShow = (s = {}) => ({ id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), beschreibung: text(s?.beschreibung), runden: liste(s?.runden).map(neueRunde), ...verstecktes(s) });
 // Alle Aufgaben, die ein Spiel aus einem Thema ziehen kann. Ohne Ergebnis passt das Thema nicht zum Spiel
 export function rundenPaare(satz, level, spiel = '') {
   const l = level ? [satz.level[level - 1]].filter(Boolean) : satz.level, paare = l.flatMap(x => x.paare).filter(p => p.richtig && p.falsch);
@@ -98,7 +99,7 @@ export function normalisiere(roh) {
   const shows = liste(roh?.shows).map(neueShow);
   vergibKennungen([...saetze, ...shows]);
   const c = roh?.lehrercode, hex = v => typeof v === 'string' && /^[0-9a-f]{32,64}$/.test(v);
-  return { ...(hex(c?.salz) && hex(c?.hash) ? { lehrercode: { salz: c.salz, hash: c.hash } } : {}), shows, saetze };
+  return { ...(c?.v === 2 && hex(c.salz) && hex(c.hash) ? { lehrercode: { v: 2, salz: c.salz, hash: c.hash } } : {}), shows, saetze };
 }
 // "5", "5, 6" oder "5-7" -> [5, 6, 7]. Ohne Zahl erscheint der Satz in jeder Klasse.
 export function klassen(s) {
@@ -225,8 +226,8 @@ export function ausKi(t, { fach, klasse, thema }) {
 // Lehrkräftecode: gespeichert wird nur ein Prüfwert, nie der Code selbst
 const alsHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function pruefwert(code, salz) {
-  const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(code.trim()), 'PBKDF2', false, ['deriveBits']);
+  const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(code.trim().toLowerCase()), 'PBKDF2', false, ['deriveBits']);
   return alsHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode(salz), iterations: 300000 }, k, 256));
 }
-export async function neuerCode(code) { const salz = alsHex(crypto.getRandomValues(new Uint8Array(16))); return { salz, hash: await pruefwert(code, salz) }; }
+export async function neuerCode(code) { const salz = alsHex(crypto.getRandomValues(new Uint8Array(16))); return { v: 2, salz, hash: await pruefwert(code, salz) }; }
 export const codeStimmt = async (code, c) => await pruefwert(code, c.salz) === c.hash;
