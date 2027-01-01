@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, SPIELE } from './aufgaben.js?v=6';
+import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, SPIELE } from './aufgaben.js?v=7';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -240,7 +240,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
                 feld('Kurzbeschreibung', '', eingabe(l, 'beschreibung', { id: 'e-lbes' }), 'kurz'),
                 feld('Aufgaben pro Durchgang', '', eingabe(l, 'reihen', { id: 'e-reihen', type: 'number', min: 1, max: 20, step: 1, inputMode: 'numeric' }), 'kurz'),
                 feld('Zeitlimit in Sekunden (0 = keins)', '', eingabe(l, 'zeitlimit', { id: 'e-limit', type: 'number', min: 0, max: 900, step: 5, inputMode: 'numeric' }), 'kurz')),
-              el('p', { className: 'hilfe' }, 'Grün ist richtig, Rot ist falsch. Die Lösungsform ist freiwillig und erscheint nach dem Sprung, zum Beispiel „lief“ zu „laufen“. Über „Mehr“ bekommt eine Zeile einen eigenen Satz mit Lücke (___) und eine zweite falsche Antwort für Türenlauf und Inseln.'),
+              el('p', { className: 'hilfe' }, 'Grün ist richtig, Rot ist falsch. Die Lösungsform ist freiwillig und erscheint nach dem Sprung, zum Beispiel „lief“ zu „laufen“. Über „Mehr“ bekommt eine Zeile einen eigenen Satz mit Lücke (___) und eine zweite falsche Antwort für Türenlauf und Dünnes Eis.'),
               el('div', { className: 'paar kopf' }, el('span'), el('span', {}, 'Richtige Antwort'), el('span', {}, 'Lösungsform'), el('span', {}, 'Falsche Antwort'), el('span', {}, 'Lösungsform')),
               ...l.paare.map(zeile),
               el('div', { className: 'leiste', style: 'margin:14px 0 20px' },

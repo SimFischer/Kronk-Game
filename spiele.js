@@ -4,7 +4,7 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=6';
+import { FARBEN } from './welt.js?v=7';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -115,103 +115,204 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     };
   }
 
-  // ---- 3. Schrumpfende Inseln: abspringen, bevor die eigene Insel verschwindet ----
-  function inseln(n, plaetze) {
-    const g = welt.buehne(), Y = WY + 1.2, WEIT = 5.8, xs = plaetze === 3 ? [-4, 0, 4] : [-2.6, 2.6], zielZ = -(n + 1) * WEIT - 1.4; g.position.y = Y;
-    const formen = [0x5fce62, 0x35c9a4, 0x8ad84f].map((gruenton, k) => {
-      const s = sammler(), blumen = ['flower_redA', 'flower_yellowC', 'flower_purpleA'];
-      s.form(new THREE.CylinderGeometry(1.75, 1.82, 0.35, 26), gruenton, lage(0, -0.175, 0)); s.form(new THREE.CylinderGeometry(1.98, 1.85, 0.4, 26), 0xffdf9a, lage(0, -0.5, 0)); s.form(new THREE.CylinderGeometry(1.7, 0.9, 2.6, 12), 0xb9785a, lage(0, -1.95, 0));
-      for (let i = 0; i < 5; i++) { const w = 0.4 + i * 1.3 + k; s.modell(blumen[(i + k) % 3], Math.cos(w) * 1.45, 0, Math.sin(w) * 1.45, w, 1.9); }
-      return s.netz();
-    });
-    const pfosten = new THREE.CylinderGeometry(0.09, 0.09, 1.5, 8), rest = [];
-    function neueInsel(x, z, k, gross = 1) {
-      const i = new THREE.Group(); i.position.set(x, 0, z); g.add(i);
-      const land = formen[k % 3].clone(); land.receiveShadow = true; land.scale.set(gross, 1, gross); i.add(land); return { g: i, x, z };
+  // ---- 3. Dünnes Eis: frei herumlaufen, nur Schollen mit richtigen Antworten halten ----
+  function inseln(n) {
+    const g = welt.buehne(), Y = WY + 1.6, R = 1.85, B = Math.sqrt(3) * R, quer = welt.seite() > 1, RAND = quer ? 3 : 2, TAFEL = quer ? 4.5 : 5.2, TH = quer ? 1.5 : 2.2, zielZ = -RAND * R * 1.5 - 8; g.position.y = Y;
+    welt.wasserfarbe(0xe8568f, 0xff86b0, 0xffe1ec, 0xffc4d8);
+    // Schollen
+    const s0 = sammler(); s0.form(new THREE.CylinderGeometry(R * 0.9, R * 0.97, 0.16, 6), 0x8fe0fb, lage(0, -0.08, 0)); s0.form(new THREE.CylinderGeometry(R * 0.97, R * 0.95, 0.42, 6), 0x38aeea, lage(0, -0.37, 0)); s0.form(new THREE.CylinderGeometry(R * 0.93, R * 0.8, 0.5, 6), 0x1f74c9, lage(0, -0.83, 0));
+    const scholle = s0.netz(), rissBild = document.createElement('canvas'); rissBild.width = rissBild.height = 256;
+    { const k = rissBild.getContext('2d'); k.strokeStyle = '#1767b3'; k.lineCap = 'round';
+      for (let a = 0; a < 7; a++) { let x = 128, y = 128, w = a * 0.9 + 0.3; k.lineWidth = 7; k.beginPath(); k.moveTo(x, y); for (let j = 0; j < 5; j++) { w += Math.sin(a * 5 + j * 3) * 0.6; x += Math.cos(w) * 24; y += Math.sin(w) * 24; k.lineTo(x, y); } k.stroke(); } }
+    const rissStoff = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(rissBild), transparent: true, depthWrite: false }), rissForm = new THREE.CircleGeometry(R * 0.85, 24).rotateX(-Math.PI / 2), pfosten = new THREE.CylinderGeometry(0.1, 0.1, 1.3, 8);
+    const zellen = [];
+    for (let r = -RAND; r <= RAND; r++) for (let q = -RAND; q <= RAND; q++) if (Math.abs(q + r) <= RAND) {
+      const z = { q, r, x: (q + r / 2) * B, z: r * R * 1.5, da: true, weg: false, innen: Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) <= 2, k: -1, risse: 0, grenze: 0 };
+      z.g = new THREE.Group(); z.g.position.set(z.x, 0, z.z); g.add(z.g); const m = scholle.clone(); m.castShadow = m.receiveShadow = true; z.g.add(m);
+      z.riss = new THREE.Mesh(rissForm, rissStoff); z.riss.position.y = 0.02; z.riss.rotation.y = q * 2 + r; z.riss.visible = false; z.g.add(z.riss);
+      Object.assign(z, flaeche(B * 0.96, 0.7, R * 1.5, 0, 0, 0, z.g)); zellen.push(z);
     }
-    let hier = neueInsel(0, 0, 0, 1.35), wahl = [];
-    const versenke = (x, dauer = 0.7) => { rest.push(x); bewege(dauer, p => { x.g.position.y = -3.6 * p * p; if (p === 1) { g.remove(x.g); x.schild?.material.map?.dispose(); } }); };
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.07, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff })); ring.position.y = -0.75; g.add(ring);
-    welt.plattform(zielZ, 'ziel'); stelle(0, Y, 0);
-    welt.setzeKamera(() => { const d = welt.weite(plaetze === 3 ? 6 : 4.6, 13); return [f.position.x * 0.4, Y + 2.4 + d * 0.3, hier.z + d - 5.2, hier.x * 0.3, Y + 0.7, hier.z - 4.6]; });
+    const nachbarn = z => zellen.filter(a => a !== z && Math.max(Math.abs(a.q - z.q), Math.abs(a.r - z.r), Math.abs(a.q + a.r - z.q - z.r)) === 1);
+    // Sechs Tafeln wandern von Aufgabe zu Aufgabe auf andere Schollen
+    const tafeln = Array.from({ length: 6 }, () => { const t = new THREE.Group(); t.visible = false; [-1.3, 1.3].forEach(x => netz(pfosten, welt.M.koralle, x, 0.35, 0, t)); const neig = new THREE.Group(); neig.position.y = quer ? 1.15 : 1.35; neig.rotation.x = -0.55; t.add(neig); const sch = welt.schild(TAFEL, TH); neig.add(sch); t.position.z = -0.75; return { t, sch, ...flaeche(TAFEL, TH, 0.2, 0, 0, 0, neig) }; });
+    // Banden mit Schnee, Eiszapfen und Tannen
+    const deko = sammler(), ecke = (RAND + 1) * B + 2.2, punkte = [200, 250, 290, 340].map(w => [Math.cos(w * Math.PI / 180) * ecke * 1.1, Math.sin(w * Math.PI / 180) * ecke * 0.92 - 0.5]); punkte.unshift([-ecke * 1.12, ecke * 0.45]); punkte.push([ecke * 1.12, ecke * 0.45]);
+    punkte.forEach(([x, z], i) => {
+      for (let j = 0; j < 4; j++) deko.form(new THREE.CylinderGeometry(0.75, 0.75, 1, 18), j % 2 ? 0xffffff : 0x7a4ad8, lage(x, -1.3 + j, z));
+      deko.form(new THREE.CylinderGeometry(1.15, 0.95, 0.6, 18), 0x35c9d8, lage(x, 2.5, z)); deko.form(new THREE.SphereGeometry(1.1, 18, 8, 0, 6.3, 0, 1.57), 0xffffff, lage(x, 2.75, z, 0, 1, 0.45, 1)); deko.modell('tree_pineRoundC', x, 3, z, i, 2.6);
+      const nach = punkte[i + 1]; if (!nach) return; const dx = nach[0] - x, dz = nach[1] - z, l = Math.hypot(dx, dz), w = Math.atan2(-dz, dx), cx = x + dx / 2, cz = z + dz / 2;
+      deko.form(new THREE.BoxGeometry(l, 0.55, 0.7), 0x35c9d8, lage(cx, 2.1, cz, w)); deko.form(new THREE.CapsuleGeometry(0.42, l - 0.6, 4, 10).rotateZ(Math.PI / 2), 0xffffff, lage(cx, 2.45, cz, w, 1, 0.6, 1));
+      for (let j = 1; j < l / 1.1; j++) { const p = j * 1.1 / l, h = 0.5 + (j * 7 % 5) * 0.16; deko.form(new THREE.ConeGeometry(0.16, h, 6).rotateX(Math.PI), 0xc9f3ff, lage(x + dx * p, 1.85 - h / 2, z + dz * p)); }
+    });
+    const d0 = deko.netz(); d0.castShadow = true; g.add(d0);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.13, 8, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc531 })); ring.visible = false; g.add(ring);
+    // Mitspieler hüpfen zufällig herum. Ihnen zu folgen hilft also nicht
+    const gegner = [0x7a4ad8, 0x35c987, 0x2f9df0].map((farbe, i) => { const m = welt.baueFigur(farbe); m.scale.setScalar(0.82); g.add(m); return { m, zelle: null, von: null, p: 1, zeit: 1 + i * 0.5, raus: false }; });
+    welt.plattform(zielZ, 'ziel');
+    let hier = zellen.find(z => !z.q && !z.r), weg = [], halt = 0, antwort = [], aktiv = false;
+    stelle(hier.x, Y, hier.z + 0.35);
+    welt.setzeKamera(() => { const d = welt.weite(quer ? 11 : 8.9, 17.5); return [f.position.x * 0.15, Y + d * 0.76, 0.6 + d * 0.72, f.position.x * 0.06, Y, quer ? 0.3 : -0.4]; });
+    const brich = (z, warteZeit = 0) => {
+      if (!z.da) return; z.da = false; z.riss.visible = true; const dreh = Math.sin(z.q * 3 + z.r);
+      bewege(0.75 + warteZeit, p => { const t = Math.max(0, p * (0.75 + warteZeit) - warteZeit) / 0.75; z.g.position.y = t ? -5 * t * t : Math.sin(p * 60) * 0.04; z.g.rotation.set(dreh * t * 0.7, 0, t * 0.5 * dreh); if (p === 1) z.g.visible = false; });
+      gegner.filter(b => b.zelle === z && !b.raus).forEach(b => { b.raus = true; bewege(0.7 + warteZeit, p => { const t = Math.max(0, p * (0.7 + warteZeit) - warteZeit) / 0.7; b.m.position.y = -4 * t * t; b.m.userData.arme(2.4); if (p === 1) { b.m.visible = false; welt.platsch(z.x, z.z); } }); });
+    };
+    function gehe(z) {
+      if (!aktiv || !z || (z === hier && !weg.length)) return;
+      const von = weg[0] || hier, vor = new Map([[von, null]]), liste = [von]; // Weg über Schollen, die noch da sind
+      while (liste.length && !vor.has(z)) { const a = liste.shift(); nachbarn(a).filter(b => b.da && !vor.has(b)).forEach(b => { vor.set(b, a); liste.push(b); }); }
+      const pfad = []; if (vor.has(z)) for (let a = z; a && a !== von; a = vor.get(a)) pfad.unshift(a); else if (z.da) pfad.push(z);
+      weg = weg.length ? [weg[0], ...pfad] : pfad; halt = 0; ring.visible = false;
+    }
     return {
-      treffer: [], ziel: { y: Y, z: zielZ },
+      treffer: [], ziel: { y: Y, z: zielZ }, felder: 6,
       zeige(i, o) {
-        wahl.filter(w => w && w !== hier).forEach(w => versenke(w));
-        wahl = xs.map((x, k) => {
-          if (!o[k]) return null;
-          const w = neueInsel(x, -(i + 1) * WEIT, i + k), tafel = new THREE.Group(); tafel.position.set(0, 0, -1.25); tafel.rotation.x = -0.28; w.g.add(tafel);
-          [-1.1, 1.1].forEach(px => netz(pfosten, welt.M.orange, px, 0.6, -0.06, tafel));
-          w.schild = welt.schild(3.5, 1.7); w.schild.position.y = 1.75; w.schild.setze(o[k].text); tafel.add(w.schild); w.tafel = tafel;
-          Object.assign(w, flaeche(3.8, 3.4, 3.6, 0, 1, 0, w.g)); bewege(0.4, p => { w.g.position.y = -3 * (1 - p) ** 2; }); return w;
+        antwort = o; weg = []; halt = 0; ring.visible = false; aktiv = true;
+        // Die Karte wird kleiner: nach jeder Aufgabe frieren weniger Randschollen wieder an
+        const rand = zellen.filter(z => !z.innen && !z.weg); if (i) for (let j = 0; j < Math.ceil(18 / Math.max(3, n - 1)) && rand.length; j++) rand.splice(Math.floor(Math.random() * rand.length), 1)[0].weg = true;
+        const mal = a => a[Math.floor(Math.random() * a.length)], paare = { 2: [[-1, 1]], 1: [[-1.5, 0.5], [-0.5, 1.5], [-1.5, 1.5]], 0: [[-2, 0], [0, 2], [-1, 1], [-2, 1], [-1, 2]] }; let orte;
+        do { orte = [-mal([1, 2]), 0, mal([1, 2])].flatMap(r => mal(paare[Math.abs(r)]).map(x => zellen.find(z => z.r === r && Math.abs(z.x - x * B) < 0.1))); } while (orte.includes(hier));
+        tafeln.forEach((t, k) => { t.sch.setze(''); orte[k].g.add(t.t); t.t.visible = true; t.sch.setze(o[k].text); });
+        const aussen = zellen.filter(z => !orte.includes(z) && z !== hier).sort((a, b) => Math.hypot(b.x, b.z) - Math.hypot(a.x, a.z));
+        zellen.forEach(z => { const neu = !z.da; z.k = orte.indexOf(z); z.risse = 0; z.riss.visible = false; z.da = !z.weg; z.grenze = 0; z.g.rotation.set(0, 0, 0); z.g.visible = z.da;
+          if (neu && z.da) { const v = 0.1 + Math.random() * 0.25; bewege(0.45 + v, p => { if (!z.da) return; const t = Math.max(0, p * (0.45 + v) - v) / 0.45; z.g.position.y = -2.5 * (1 - t) ** 2; }); } else z.g.position.y = 0; });
+        aussen.forEach((z, j) => { z.grenze = 0.72 - 0.66 * j / aussen.length; }); // außen bricht das Eis zuerst
+        const frei = zellen.filter(z => z.da && z.k < 0 && z !== hier);
+        gegner.forEach(b => { if (b.raus || !b.zelle?.da) { b.zelle = mal(frei); b.raus = false; b.p = 1; } else if (b.zelle.k >= 0) { b.von = b.zelle; b.zelle = mal(frei); b.p = 0; } b.m.visible = true; b.zeit = 0.5 + Math.random(); });
+        this.treffer = [...zellen, ...tafeln.map((t, k) => ({ treffer: t.treffer, zelle: orte[k] }))];
+      },
+      tippe(k) { const t = this.treffer[k]; gehe(t?.zelle || t); },
+      pfeil(dx, dz) { const von = weg.at(-1) || hier, z = nachbarn(von).filter(a => a.da).map(a => [a, ((a.x - von.x) * dx + (a.z - von.z) * dz)]).sort((a, b) => b[1] - a[1])[0]; if (z?.[1] > 1) gehe(z[0]); },
+      laufe(k) { gehe(zellen.find(z => z.k === k)); },
+      stand() { return hier.da && !weg.length ? hier.k : -1; },
+      takt(dt, q, entscheide) {
+        zellen.forEach(z => { if (!z.da || !z.grenze) return; if (q < z.grenze + 0.1) { z.riss.visible = true; z.g.position.y = Math.sin(q * 400 + z.x) * 0.03; } if (q < z.grenze) brich(z); });
+        // Mitspieler
+        gegner.forEach(b => {
+          if (b.raus) return; b.zeit -= dt;
+          if (b.p < 1) { b.p = Math.min(1, b.p + dt * 2.6); b.m.userData.beine(Math.sin(b.p * 9) * 0.8); } else if (b.zeit < 0) { const ziele = nachbarn(b.zelle).filter(z => z.da && z.k < 0 && z !== hier && !gegner.some(a => a.zelle === z)); b.zeit = 0.5 + Math.random() * 1.4; if (ziele.length) { b.von = b.zelle; b.zelle = ziele[Math.floor(Math.random() * ziele.length)]; b.p = 0; } }
+          const a = b.von || b.zelle, z = b.zelle; b.m.position.set(mitte(a.x, z.x, b.p), Math.sin(Math.PI * b.p) * 0.9, mitte(a.z, z.z, b.p) + 0.3); if (b.p < 1) b.m.rotation.y = Math.atan2(a.x - z.x, a.z - z.z);
         });
-        this.treffer = wahl.map(w => w || { treffer: null });
+        // Eigene Figur: von Scholle zu Scholle laufen
+        if (weg.length) {
+          const z = weg[0], dx = z.x - f.position.x, dz = z.z + 0.35 - f.position.z, l = Math.hypot(dx, dz), v = 9.5 * dt; f.rotation.y = Math.atan2(-dx, -dz); trabe(dt, 22); f.position.y = Y + Math.sin(Math.min(1, l / B) * Math.PI) * 0.5;
+          if (l > v) { f.position.x += dx / l * v; f.position.z += dz / l * v; return; }
+          const alt = hier; hier = z; weg.shift(); f.position.set(z.x, Y, z.z + 0.35); welt.staub(z.x, z.z + 0.35, Y);
+          if (alt !== hier && alt.k < 0) { alt.risse++; alt.riss.visible = true; if (alt.risse > 1) brich(alt); } // betretenes Eis bekommt Risse
+          if (!weg.length) { f.rotation.y = 0; u.beine(0); u.arme(0.4); }
+        }
+        if (!hier.da && !weg.length) return entscheide(-1);
+        // Wer auf einer Tafel-Scholle stehen bleibt, legt sich fest
+        if (!weg.length && hier.k >= 0) { halt += dt; ring.visible = true; ring.position.set(hier.x, 0.1, hier.z + 0.35); ring.scale.setScalar(1.25 - 0.45 * Math.min(1, halt / 0.7)); if (halt > 0.7) entscheide(hier.k); }
       },
-      takt(dt, q) { const s = 0.3 + 0.7 * q; schritt += dt * (q < 0.35 ? 22 : 4); hier.g.scale.set(s, 1, s); hier.g.position.y = q < 0.35 ? Math.sin(schritt) * 0.05 : 0; ring.position.set(hier.x, -0.75, hier.z); ring.scale.set(s, 1, s); ring.material.color.set(q < 0.35 ? 0xff5d73 : 0xffffff); u.arme(q < 0.35 ? 1.6 + Math.sin(schritt) * 0.6 : 0.4 + Math.sin(schritt) * 0.15); },
       async gut(i, k, text, sage) {
-        const w = wahl[k], alt = hier; await springe(w.x, Y, w.z + 0.3, 2.3, 0.52);
-        welt.federn(w); welt.belohne({ x: w.x, y: Y, z: w.z }); sage(); versenke(alt); hier = w; wahl.forEach(x => x && x !== w && versenke(x)); wahl = [];
-        bewege(0.25, p => { w.tafel.scale.setScalar(Math.max(0.01, 1 - p)); if (p === 1) w.tafel.visible = false; });
-        if (i === n - 1) { await warte(0.35); await springe(0, Y, zielZ + 0.4, 2.6, 0.6); } else await warte(0.25);
+        aktiv = false; ring.visible = false; tafeln.forEach((t, j) => antwort[j].gut && t.sch.setze(antwort[j].loesung || antwort[j].text, true));
+        welt.belohne({ x: hier.x, y: Y, z: hier.z }); sage(); welt.erschuettere(0.25);
+        zellen.filter(z => z.da && !(z.k >= 0 && antwort[z.k].gut)).forEach(z => brich(z, Math.random() * 0.35));
+        await bewege(1.25, p => { f.position.y = Y + Math.abs(Math.sin(p * Math.PI * 2)) * 0.7; u.arme(2.5); }); f.position.y = Y; u.arme(0.3);
+        if (i === n - 1) { tafeln.forEach(t => { t.t.visible = false; }); await springe(0, Y, zielZ + 0.4, 5, 1); }
       },
-      async schlecht(i, k, g2, text) {
-        wahl[g2].schild.setze(text, true);
-        if (k >= 0) { const w = wahl[k]; await springe(w.x, Y, w.z + 0.3, 2.3, 0.52); await bewege(0.25, p => { w.g.rotation.z = Math.sin(p * 25) * 0.08; u.arme(0.3 + 2.4 * p); }); versenke(w, 0.6); wahl[k] = null; }
-        await falle(f.position.x, f.position.z, Y, WY - 1.5, 0.55);
+      async schlecht(i, k) {
+        aktiv = false; ring.visible = false; weg = []; tafeln.forEach((t, j) => antwort[j].gut && t.sch.setze(antwort[j].loesung || antwort[j].text, true));
+        if (hier.da) await bewege(0.45, p => { hier.riss.visible = true; hier.g.position.y = Math.sin(p * 40) * 0.06; u.arme(0.3 + 2.4 * p); });
+        zellen.filter(z => z.da && !(z.k >= 0 && antwort[z.k].gut)).forEach(z => brich(z, z === hier ? 0 : 0.15 + Math.random() * 0.4));
+        await falle(f.position.x, f.position.z, Y, WY - 1.5, 0.6);
       },
-      zurueck(i) { hier.g.scale.set(1, 1, 1); hier.g.position.y = 0; stelle(hier.x, Y, hier.z + 0.2); return i; }
+      zurueck(i) { const gut = zellen.filter(z => z.da && z.k >= 0 && antwort[z.k].gut); hier = gut[0] || zellen.find(z => !z.q && !z.r); stelle(hier.x, Y, hier.z + 0.35); return i; }
     };
   }
 
-  // ---- 4. Sprungturm: das richtige Trampolin schleudert nach oben ----
+  // ---- 4. Sprungturm: das richtige Trampolin katapultiert ein ganzes Stockwerk nach oben ----
   function turm(n) {
-    const g = welt.buehne(), H = 4.5, X = 2.8, s = sammler(), oben = n * H;
-    s.form(new THREE.CylinderGeometry(6, 6.2, 0.7, 30), 0x5fce62, lage(0, -0.35, -2)); s.form(new THREE.CylinderGeometry(6.1, 5.4, 0.9, 30), 0xffdf9a, lage(0, -1.1, -2)); s.form(new THREE.CylinderGeometry(5.2, 3.6, 9, 14), 0xb9785a, lage(0, -6, -2));
-    ['tree_oak', 'tree_palmDetailedShort', 'tree_fat'].forEach((m, i) => { s.modell(m, -4.6 + i * 0.5, 0, -2.5 - i * 1.3, i, 2.8); s.modell(m, 4.6 - i * 0.5, 0, -2.5 - i * 1.3, i + 2, 2.8); });
-    for (let y = 0, j = 0; y < oben - 1; y += H / 3, j++) s.form(new THREE.CylinderGeometry(2.6, 2.6, H / 3, 24), j % 3 === 0 ? FARBEN.koralle : 0xfff1d6, lage(0, y + H / 6, -3.6));
-    s.form(new THREE.CylinderGeometry(3, 2.6, 1, 24), FARBEN.gelb, lage(0, oben - 1.4, -3.6));
+    const g = welt.buehne(), H = 11, X = 3.35, TUCH = 1.45, s = sammler(), oben = n * H, bunte = [FARBEN.koralle, FARBEN.gelb, 0x35c9d8, FARBEN.lila];
+    s.form(new THREE.CylinderGeometry(6.6, 6.8, 0.7, 34), 0x5fce62, lage(0, -0.35, -1.6)); s.form(new THREE.CylinderGeometry(6.7, 6, 0.9, 34), 0xffdf9a, lage(0, -1.1, -1.6)); s.form(new THREE.CylinderGeometry(5.8, 4, 9, 14), 0xb9785a, lage(0, -6, -1.6));
+    ['tree_oak', 'tree_palmDetailedShort', 'tree_fat'].forEach((m, i) => [-1, 1].forEach(r => s.modell(m, r * (5.4 - i * 0.7), 0, -2.6 - i * 1.3, i, 2.8)));
+    // Turm: breite Ringe, Fenster mit Rahmen, Wimpel, Wolken und goldene Flugringe
     for (let i = 0; i < n; i++) {
-      if (i) { s.form(new THREE.BoxGeometry(2.5, 0.35, 2.3), FARBEN.lila, lage(0, i * H - 0.175, 0.05)); s.form(new THREE.BoxGeometry(2.1, 0.3, 1.8), FARBEN.koralle, lage(0, i * H - 0.5, -0.05)); }
-      [-1, 1].forEach(r => { s.form(new THREE.CylinderGeometry(0.1, 0.1, 2.6, 8).rotateZ(Math.PI / 2).rotateY(r * 0.55), FARBEN.weiss, lage(r * 2, i * H + 1.55, -0.9)); s.form(new THREE.BoxGeometry(0.7, 1.1, 0.2), 0x3a4a8a, lage(r * 0.0 + r * 1.1, i * H + 3.2, -1.25, r * 0.42)); });
+      const y = i * H, farbe = bunte[i % 4];
+      s.form(new THREE.CylinderGeometry(2.5, 2.5, H, 28), 0xfff4dc, lage(0, y + H / 2, -4)); s.form(new THREE.CylinderGeometry(2.62, 2.62, 1.5, 28), farbe, lage(0, y + 0.75, -4)); s.form(new THREE.TorusGeometry(2.62, 0.2, 10, 32).rotateX(Math.PI / 2), FARBEN.weiss, lage(0, y + 1.55, -4)); s.form(new THREE.TorusGeometry(2.56, 0.14, 10, 32).rotateX(Math.PI / 2), farbe, lage(0, y + H - 1.2, -4));
+      [[4.3, 0], [7.4, 0]].forEach(([h, x]) => { s.form(new THREE.CapsuleGeometry(0.72, 0.7, 6, 16), FARBEN.weiss, lage(x, y + h, -1.5, 0, 1, 1, 0.25)); s.form(new THREE.CapsuleGeometry(0.54, 0.66, 6, 16), 0x34489c, lage(x, y + h, -1.42, 0, 1, 1, 0.25)); });
+      if (i) { s.form(new THREE.CylinderGeometry(1.75, 1.45, 0.5, 26), farbe, lage(0, y - 0.25, 0)); s.form(new THREE.TorusGeometry(1.75, 0.16, 8, 30).rotateX(Math.PI / 2), FARBEN.weiss, lage(0, y - 0.12, 0)); s.form(new THREE.BoxGeometry(1.5, 0.45, 2.2), farbe, lage(0, y - 0.45, -1.4)); }
+      [-1, 1].forEach(r => {
+        s.form(new THREE.TorusGeometry(1.75, 0.17, 10, 34).rotateX(Math.PI / 2), FARBEN.gelb, lage(r * X, y + 6.3, 0.5)); s.form(new THREE.CylinderGeometry(0.1, 0.1, 2.9, 8).rotateZ(Math.PI / 2), FARBEN.weiss, lage(r * 1.5, y + 6.3, -1.1, r * 0.75));
+        const wx = r * (8.2 + (i * 3 % 4)), wy = y + 3 + (i * 5 % 6) + (r > 0 ? 3 : 0); [[0, 0, 1.5], [1.5, -0.3, 1.1], [-1.5, -0.3, 1]].forEach(([a, b, q]) => s.form(new THREE.IcosahedronGeometry(q, 2), 0xffffff, lage(wx + a, wy + b, -7 - i % 3, 0, 1.2, 0.8, 1)));
+        s.modell(['flag_C_red', 'flag_C_yellow'][i % 2], r * 2.3, y + 1.6, -2.8, r > 0 ? 0 : Math.PI, 0.6);
+      });
     }
-    const t = s.netz(); t.receiveShadow = true; g.add(t);
-    const ps = sammler(); ps.form(new THREE.CylinderGeometry(1.25, 1.1, 0.3, 24), FARBEN.lila, lage(0, -0.15, 0)); ps.form(new THREE.TorusGeometry(1.05, 0.14, 8, 28).rotateX(Math.PI / 2), FARBEN.gelb, lage(0, 0.02, 0)); ps.form(new THREE.CylinderGeometry(0.98, 0.98, 0.06, 24), 0x2b3566, lage(0, 0.01, 0));
-    const form = ps.netz();
-    const etagen = Array.from({ length: n }, (_, i) => [-X, X].map(x => {
-      const p = new THREE.Group(); p.position.set(x, i * H + 1.9, 0.1); g.add(p); const m = form.clone(); m.castShadow = true; p.add(m);
-      const schild = welt.schild(3.1, 1.3); schild.position.set(0, -0.95, 1.15); p.add(schild);
-      return { g: p, schild, x, y: i * H + 1.9, z: 0.1, ...flaeche(3.3, 3.2, 1.6, 0, -0.3, 0.6, p) };
-    }));
-    welt.plattform(-3, 'ziel', oben, false); stelle(0, 0, 0.3);
-    welt.setzeKamera(() => { const d = welt.weite(4.9, 10.5), y = Math.max(0, f.position.y); return [f.position.x * 0.15, y + 2.9, d + 1, 0, y + 2.3, 0]; });
+    s.form(new THREE.CylinderGeometry(3.4, 2.5, 1.4, 28), FARBEN.gelb, lage(0, oben - 1.8, -3.6));
+    const t0 = s.netz(); t0.receiveShadow = true; g.add(t0);
+    // Trampolin: gepolsterter Rahmen, Federn, Beine und ein Sprungtuch, das sich wirklich durchbiegt
+    const rs = sammler(); for (let i = 0; i < 12; i++) rs.form(new THREE.TorusGeometry(1.4, 0.2, 10, 5, Math.PI / 6).rotateX(Math.PI / 2).rotateY(i * Math.PI / 6), i % 2 ? FARBEN.weiss : FARBEN.koralle, lage(0, TUCH, 0));
+    for (let i = 0; i < 20; i++) rs.form(new THREE.CylinderGeometry(0.035, 0.035, 0.3, 5).rotateZ(Math.PI / 2), 0xaab6d8, lage(Math.cos(i * Math.PI / 10) * 1.16, TUCH, Math.sin(i * Math.PI / 10) * 1.16, -i * Math.PI / 10));
+    for (let i = 0; i < 4; i++) { const w = i * Math.PI / 2 + Math.PI / 4; rs.form(new THREE.CylinderGeometry(0.1, 0.13, TUCH + 0.1, 8), 0x34489c, lage(Math.cos(w) * 1.35, TUCH / 2 - 0.1, Math.sin(w) * 1.35)); }
+    rs.form(new THREE.CylinderGeometry(1.85, 1.6, 0.4, 26), FARBEN.lila, lage(0, -0.22, 0)); rs.form(new THREE.TorusGeometry(1.85, 0.12, 8, 30).rotateX(Math.PI / 2), FARBEN.weiss, lage(0, -0.1, 0));
+    const rahmen = rs.netz(), ts = sammler(), schale = (r0, r1, hex) => ts.form(new THREE.LatheGeometry(Array.from({ length: 7 }, (_, i) => { const r = r0 + (r1 - r0) * i / 6; return new THREE.Vector2(r * 1.06, r * r - 1); }), 28), hex, lage(0, 0, 0));
+    schale(0, 0.3, FARBEN.gelb); schale(0.3, 0.62, 0x2b3a8c); schale(0.62, 0.74, FARBEN.weiss); schale(0.74, 1, 0x2b3a8c);
+    const tuch = ts.netz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }));
+    const trampoline = [-X, X].map(x => {
+      const p = new THREE.Group(); p.position.x = x; g.add(p); const r = rahmen.clone(); r.castShadow = true; p.add(r); const m = tuch.clone(); m.position.y = TUCH; m.scale.y = 0.05; p.add(m);
+      const schild = welt.schild(3.7, 1.35); schild.position.set(0, 0.72, 1.8); schild.rotation.x = -0.12; p.add(schild); return { g: p, tuch: m, schild, x, ...flaeche(3.9, 3.6, 3, 0, 1, 0.3, p) };
+    });
+    const tiefe = (p, d) => { p.tuch.scale.y = Math.max(0.05, d); f.position.y = p.g.position.y + TUCH - Math.max(0, d); };
+    const stauche = q => u.koerper.scale.set(1 + q * 0.5, 1 - q, 1 + q * 0.5);
+    const schwinge = p => bewege(0.9, q => { p.tuch.scale.y = 0.05 + 0.45 * Math.abs(Math.cos(q * 22)) * (1 - q) ** 2; });
+    let flug = 0; welt.plattform(-2.6, 'ziel', oben, false); stelle(0, 0, 0.3);
+    welt.setzeKamera(() => { const d = welt.weite(5.6, 11.5) + flug * 3.5, y = Math.max(0, f.position.y); return [f.position.x * 0.2, y + 4.2 - flug * 3, d + 0.6, f.position.x * 0.1, y + 1.7 + flug * 1.2, 0]; });
+    const huepfeAuf = async p => { await springe(p.x, p.g.position.y + TUCH, 0.1, 1.5, 0.42); };
     return {
-      treffer: [], ziel: { y: oben, z: -3 },
-      zeige(i, o) { this.treffer = etagen[i]; etagen[i].forEach((p, k) => p.schild.setze(o[k].text)); },
+      treffer: trampoline, ziel: { y: oben, z: -2.6 },
+      zeige(i, o) {
+        trampoline.forEach((p, k) => { p.g.position.y = i * H; p.g.rotation.z = 0; p.tuch.visible = true; p.tuch.scale.y = 0.05; p.schild.setze(o[k].text);
+          bewege(0.5, q => { p.g.scale.setScalar(Math.max(0.01, 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2)); }); }); // ploppen federnd auf
+      },
       async gut(i, k, text, sage) {
-        const p = etagen[i][k]; await springe(p.x, p.y, p.z, 1.3, 0.42);
-        p.schild.setze(text, true); sage(); welt.belohne(p);
-        await bewege(0.16, q => { p.g.position.y = p.y - 0.35 * Math.sin(Math.PI * q); f.position.y = p.g.position.y; u.koerper.scale.set(1 + 0.2 * Math.sin(Math.PI * q), 1 - 0.25 * Math.sin(Math.PI * q), 1); });
-        await springe(0, (i + 1) * H, i === n - 1 ? -2.2 : 0.25, 2, 0.68, Math.PI * 2 * Math.sign(p.x));
+        const p = trampoline[k], y0 = i * H + TUCH; await huepfeAuf(p); p.schild.setze(text, true); sage();
+        await bewege(0.2, q => { tiefe(p, 0.45 * Math.sin(Math.PI * q)); stauche(0.18 * Math.sin(Math.PI * q)); });
+        await bewege(0.42, q => { f.position.y = y0 + 1.5 * 4 * q * (1 - q); u.arme(1.2 + q); }); // Anlauf-Hüpfer
+        await bewege(0.26, q => { const w = 1 - (1 - q) ** 2; tiefe(p, 0.95 * w); stauche(0.38 * w); u.arme(0.2); });
+        await bewege(0.09, () => {}); welt.erschuettere(0.18); welt.belohne({ x: p.x, y: y0, z: 0.1 }); schwinge(p);
+        const A = H + 2.6, E = H - TUCH, v = 2 * A * (1 + Math.sqrt(1 - E / A)), spur = [0.12, 0.24, 0.36, 0.5, 0.64];
+        await bewege(1.45, q => { // Wurfparabel mit doppeltem Salto durch den goldenen Ring
+          const r = Math.min(1, Math.max(0, (q - 0.5) / 0.42)), w = r * r * (3 - 2 * r), dreh = -4 * Math.PI * Math.min(1, Math.max(0, (q - 0.18) / 0.66));
+          f.position.set(p.x * (1 - w), y0 + v * q - (v - E) * q * q, 0.1 + 0.4 * Math.sin(Math.PI * q) + (i === n - 1 ? -2 * w : 0.2 * w)); flug = Math.sin(Math.PI * q);
+          u.koerper.rotation.x = dreh; u.koerper.position.set(0, 1.1 - 1.1 * Math.cos(dreh), -1.1 * Math.sin(dreh)); const st = Math.max(0, 1 - q * 5) * 0.35; u.koerper.scale.set(1 - st * 0.5, 1 + st, 1 - st * 0.5); u.arme(2.9 - 1.6 * Math.sin(Math.PI * q)); u.beine(Math.sin(q * 14) * 0.5);
+          if (q > spur[0]) { spur.shift(); welt.staub(f.position.x, f.position.z, f.position.y - 0.3); }
+        });
+        flug = 0; u.koerper.rotation.x = 0; u.koerper.position.set(0, 0, 0); f.position.y = (i + 1) * H; welt.staub(0, f.position.z, f.position.y); welt.erschuettere(0.12);
+        await bewege(0.28, q => stauche(0.32 * Math.sin(Math.PI * q))); u.arme(0.3); u.beine(0);
       },
       async schlecht(i, k, g2, text) {
-        const p = etagen[i][k]; await springe(p.x, p.y, p.z, 1.3, 0.42); etagen[i][g2].schild.setze(text, true); welt.erschuettere(0.25);
-        const a = f.position.clone(), y = Math.max(0, i - 1) * H;
-        bewege(0.9, q => { p.g.position.y = p.y - 9 * q * q; p.g.rotation.z = -Math.sign(p.x) * q * 1.6; if (q === 1) p.g.visible = false; });
-        await bewege(0.8, q => { f.position.set(a.x * (1 - q * q), a.y + (y - a.y) * q * q, a.z + Math.sin(Math.PI * q) * 2.4 + 0.15 * q); u.koerper.rotation.z = Math.sin(q * 9) * 0.5; u.arme(2.4 + Math.sin(q * 40) * 0.5); u.beine(Math.sin(q * 30)); });
-        u.koerper.rotation.z = 0; welt.staub(0, 0.3, y); welt.sterne(0, y + 2.3, 0.3); await warte(0.8);
+        const p = trampoline[k], y0 = i * H + TUCH; await huepfeAuf(p); trampoline[g2].schild.setze(text, true);
+        await bewege(0.5, q => { tiefe(p, 0.9 * q); stauche(0.2 * q); u.arme(0.3 + 2.4 * q); }); // das Tuch gibt nach und reißt
+        p.tuch.visible = false; welt.erschuettere(0.3); welt.streue(p.x, y0, 0, 10, 'konfetti'); const a = f.position.clone(), y = Math.max(0, i - 1) * H, tief = a.y - y; u.koerper.scale.set(1, 1, 1);
+        await bewege(tief > 3 ? 1 : 0.35, q => { const w = q * q; f.position.set(a.x * (tief > 3 ? 1 - w : 1 - 0.0 * w), a.y - tief * w, a.z + Math.sin(Math.PI * q) * 2.6 * (tief > 3) + 0.2 * q); u.koerper.rotation.z = Math.sin(q * 11) * 0.7; u.arme(2.4 + Math.sin(q * 45) * 0.5); u.beine(Math.sin(q * 34)); });
+        u.koerper.rotation.z = 0; welt.staub(f.position.x, f.position.z, y); welt.erschuettere(0.25); welt.sterne(f.position.x, y + 1.7, f.position.z);
+        await bewege(0.3, q => stauche(0.55 * Math.min(1, q * 3))); await warte(0.5); await bewege(0.25, q => stauche(0.55 * (1 - q)));
       },
-      zurueck(i) {
-        const neu = Math.max(0, i - 1); for (let j = neu; j < n; j++) etagen[j].forEach(p => { p.g.visible = true; p.g.position.y = p.y; p.g.rotation.z = 0; p.schild.setze(''); });
-        stelle(0, neu * H, 0.25); return neu;
-      }
+      zurueck(i) { const neu = Math.max(0, i - 1); flug = 0; stelle(0, neu * H, 0.3); return neu; }
     };
+  }
+  // ---- Lobby: die Figur und zwei Mitspieler begrüßen die Klasse ----
+  let freunde = [];
+  function lobby() {
+    const g = welt.buehne(), c = document.createElement('canvas'); c.width = c.height = 1024; const k = c.getContext('2d');
+    k.fillStyle = '#ffc400'; k.fillRect(0, 0, 1024, 1024); // gelbe Wand mit Wasserringen
+    [[40, 26, 0.34], [90, 34, 0.2], [142, 9, 0.42], [196, 50, 0.18], [262, 12, 0.36], [322, 60, 0.16], [392, 10, 0.34], [462, 70, 0.16], [545, 14, 0.3], [640, 80, 0.16]].forEach(([r, b, a]) => { k.strokeStyle = `rgba(255,255,255,${a})`; k.lineWidth = b; k.beginPath(); k.arc(512, 512, r, 0, 7); k.stroke(); });
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const wand = new THREE.Mesh(new THREE.PlaneGeometry(38, 38), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); wand.position.set(0, 1.2, -4); g.add(wand);
+    const s = sammler(), podest = (x, y, z, r, farbe) => { s.form(new THREE.CylinderGeometry(r * 0.92, r * 0.92, 9, 36), farbe, lage(x, y - 5, z)); for (let i = 0; i < 4; i++) s.form(new THREE.TorusGeometry(r * 0.92, 0.07, 8, 40).rotateX(Math.PI / 2), FARBEN.weiss, lage(x, y - 1.5 - i * 1.3, z)); s.form(new THREE.CylinderGeometry(r, r, 0.5, 40), farbe, lage(x, y - 0.42, z)); s.form(new THREE.TorusGeometry(r - 0.1, 0.17, 12, 44).rotateX(Math.PI / 2), farbe, lage(x, y - 0.17, z)); };
+    podest(0, 0, 0.6, 1.45, 0xff3d9a); podest(-2.45, -0.75, -0.3, 1.05, 0x27b4f0); podest(2.45, -0.75, -0.3, 1.05, 0x7a4ad8); const p = s.netz(); p.receiveShadow = p.castShadow = true; g.add(p);
+    stelle(0, 0, 0.6); f.rotation.y = Math.PI;
+    freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; g.add(m); return m; });
+  }
+  function lobbyTakt(t) {
+    [f, ...freunde].forEach((m, i) => { const p = t * 2.1 + i * 1.7, sprung = Math.max(0, Math.sin(p)), v = m.userData; m.position.y = (v.boden || 0) + sprung * (i ? 0.45 : 0.6); v.arme(0.5 + sprung * 2.1 + Math.sin(t * 9 + i) * 0.12); v.beine(sprung * 0.5); const st = Math.max(0, -Math.sin(p)) ** 6 * 0.12; v.koerper.scale.set(1 + st, 1 - st, 1 + st); });
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle,
-    bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', regel: 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.', sturz: 'Platsch!' },
-    tueren: { baue: tueren, plaetze: 3, tipp: 'Tippe auf die richtige Tür', regel: 'Nur die richtige Tür geht auf. An den anderen prallst du ab.', sturz: 'Rumms!' },
-    inseln: { baue: inseln, plaetze: 3, frist: 12, tipp: 'Spring, bevor deine Insel verschwindet', regel: 'Deine Insel schrumpft. Falsche Inseln gehen unter.', sturz: 'Platsch!' },
-    turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', regel: 'Das richtige Trampolin schleudert dich nach oben. Beim falschen fällst du ein Stockwerk zurück.', sturz: 'Abgestürzt!' }
+    stelle, lobby, lobbyTakt,
+    bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.'], sturz: 'Platsch!' },
+    tueren: { baue: tueren, plaetze: 3, tipp: 'Tippe auf die richtige Tür', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Tür mit der richtigen Antwort.', 'Nur die richtige Tür geht auf. An den anderen prallst du ab.'], sturz: 'Rumms!' },
+    inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen.'], sturz: 'Platsch!' },
+    turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies oben die Aufgabe.', 'Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.'], sturz: 'Abgestürzt!' }
   };
 }

@@ -3,43 +3,56 @@
 <head>
 <meta charset="utf-8">
 <title>Platsch! Die Lernshow</title>
-<meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Vier Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Schrumpfende Inseln und Sprungturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Grammatik für Klasse 5; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
+<meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Vier Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Dünnes Eis und Sprungturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Grammatik für Klasse 5; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=6">
-<link rel="stylesheet" href="editor.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="editor.css?v=7">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
 
 <header id="anzeige" hidden>
   <button id="zurueck" type="button">Menü</button>
-  <div id="aufgabe"><p id="runde"></p><p id="auftrag"></p><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
-  <div id="uhr"><strong id="zeit">0,0</strong><span id="uhrtext">Sekunden</span></div>
+  <div id="aufgabe" class="tafel"><p id="runde"></p><p id="auftrag"></p><p id="frage"></p><div id="fortschritt" aria-hidden="true"></div></div>
+  <div id="uhr" class="reiter-s"><strong id="zeit">0,0</strong><span id="uhrtext">Sekunden</span></div>
 </header>
 
 <p id="meldung" role="status"></p>
 <div id="antworten"></div>
 <p id="vorlesen" aria-live="polite"></p>
 
+<div id="ruf" aria-hidden="true"></div>
+
+<header id="leiste" hidden>
+  <strong id="ort" class="gross">Lobby</strong>
+  <nav aria-label="Bereiche"><button id="showknopf" type="button">Show</button><button id="uebenknopf" type="button">Üben</button><a id="editorlink" class="reiter-s" href="#editor">Lehrkräfte</a></nav>
+  <p id="rekord"></p>
+</header>
+
 <main id="start" class="schirm">
-  <h1>Platsch!</h1>
-  <p id="untertitel">Das Spiel wird geladen …</p>
-  <div id="auswahl" hidden></div>
-  <div id="level"></div>
-  <p class="klein">Tippe auf die richtige Antwort. Mit Tastatur: Pfeiltasten oder 1, 2, 3.</p>
-  <div id="unten"><a id="editorlink" href="#editor">Für Lehrkräfte</a></div>
+  <div id="logo"><h1 class="gross">Platsch!</h1><p id="untertitel">Das Spiel wird geladen …</p></div>
+  <section id="pult" class="tafel" aria-label="Show" hidden></section>
+  <button id="spielen" type="button" hidden>Spielen</button>
+  <button id="klassenwahl" type="button" hidden></button>
 </main>
+
+<section id="ueben" class="schirm" aria-label="Einzeln üben" hidden>
+  <div id="spielwahl"></div>
+  <div id="themenliste"></div>
+</section>
+
+<section id="ansage" class="schirm" role="dialog" aria-modal="true" aria-labelledby="atitel" hidden></section>
 
 <section id="editor" aria-label="Aufgaben-Editor" hidden></section>
 
 <section id="dialog" class="schirm" role="dialog" aria-modal="true" aria-labelledby="dtitel" hidden>
-  <div class="karte">
-    <h2 id="dtitel"></h2>
+  <div class="karte tafel">
+    <h2 id="dtitel" class="gross"></h2>
     <div id="dinhalt"></div>
     <div id="dknoepfe"></div>
   </div>
 </section>
 
-<script type="module" src="spiel.js?v=6"></script>
+<script type="module" src="spiel.js?v=7"></script>
 </body>
 </html>

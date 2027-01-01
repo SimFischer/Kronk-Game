@@ -3,7 +3,7 @@ const text = v => typeof v === 'string' || typeof v === 'number' ? String(v).rep
 const zahl = (v, standard, min, max) => { const z = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(z) ? Math.min(max, Math.max(min, z)) : standard; };
 const liste = v => Array.isArray(v) ? v : [];
 
-export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Schrumpfende Inseln', turm: 'Sprungturm' };
+export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Dünnes Eis', turm: 'Sprungturm' };
 
 export const neuesPaar = (p = {}) => ({ richtig: text(p?.richtig), richtigLoesung: text(p?.richtigLoesung), falsch: text(p?.falsch), falschLoesung: text(p?.falschLoesung), falsch2: text(p?.falsch2), frage: text(p?.frage), hinweis: text(p?.hinweis) });
 export const neuesLevel = (l = {}, nr = 1) => ({

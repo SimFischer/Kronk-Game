@@ -4,8 +4,8 @@
 
 - **Glasbrücke:** Nur die richtige Platte trägt.
 - **Türenlauf:** Nur die richtige Tür geht auf.
-- **Schrumpfende Inseln:** Abspringen, bevor die eigene Insel verschwindet.
-- **Sprungturm:** Das richtige Trampolin schleudert nach oben.
+- **Dünnes Eis:** Frei über das Eis laufen. Nur Schollen mit richtigen Antworten halten.
+- **Sprungturm:** Das richtige Trampolin katapultiert ein Stockwerk höher.
 
 Jedes Thema lässt sich auch einzeln mit jedem Spiel üben.
 

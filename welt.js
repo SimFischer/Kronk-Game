@@ -1,6 +1,6 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { verschmelze } from './modelle.js?v=6';
+import { verschmelze } from './modelle.js?v=7';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -67,21 +67,22 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   // Wasser mit wandernden Lichtlinien
   const wasser = new THREE.Mesh(new THREE.PlaneGeometry(420, 420).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-    uniforms: { t: { value: 0 } },
+    uniforms: { t: { value: 0 }, tief: { value: new THREE.Color() }, hell: { value: new THREE.Color() }, linie: { value: new THREE.Color() }, fern: { value: new THREE.Color() } },
     vertexShader: 'varying vec3 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `varying vec3 w; uniform float t;
+    fragmentShader: `varying vec3 w; uniform float t; uniform vec3 tief, hell, linie, fern;
       void main(){
         vec2 p=w.xz*.38; p+=vec2(sin(p.y*1.3+t*.6),cos(p.x*1.1+t*.5))*.7;
         float l=abs(sin(p.x*1.2+t*.25)*cos(p.y*1.5-t*.2));
         float d=distance(w,cameraPosition);
-        vec3 f=mix(vec3(.01,.30,.42),vec3(.03,.48,.55),smoothstep(.1,.9,l));
-        f=mix(f,vec3(.55,.92,.90),smoothstep(.07,.0,l)*.5*smoothstep(90.,15.,d));
-        f=mix(f,vec3(.61,.83,.79),smoothstep(40.,165.,d));
+        vec3 f=mix(tief,hell,smoothstep(.1,.9,l));
+        f=mix(f,linie,smoothstep(.07,.0,l)*.5*smoothstep(90.,15.,d));
+        f=mix(f,fern,smoothstep(40.,165.,d));
         gl_FragColor=vec4(f,1.);
         #include <colorspace_fragment>
       }`
   }));
-  wasser.position.y = WASSER_Y; szene.add(wasser);
+  const wasserfarbe = (...f) => ['tief', 'hell', 'linie', 'fern'].forEach((n, i) => { const c = wasser.material.uniforms[n].value; if (f[i] === undefined) c.setRGB(...[[0.01, 0.30, 0.42], [0.03, 0.48, 0.55], [0.55, 0.92, 0.90], [0.61, 0.83, 0.79]][i]); else c.set(f[i]); });
+  wasserfarbe(); wasser.position.y = WASSER_Y; szene.add(wasser);
 
   // Themeninseln am Rand. Fester Startwert: die Landschaft sieht jedes Mal gleich aus
   let saat = 11; const z01 = () => { saat = (saat * 16807) % 2147483647; return saat / 2147483647; }, zw = (a, b) => a + z01() * (b - a), eines = l => l[Math.floor(z01() * l.length)];
@@ -176,15 +177,16 @@ export function erstelleWelt(canvas, modelle = {}) {
     m.setze = (text, gut) => {
       if (m.material !== leer) { m.material.map.dispose(); m.material.dispose(); m.material = leer; } m.visible = !!text; if (!text) return;
       const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / b); const k = c.getContext('2d');
-      k.fillStyle = gut ? '#c9f5e1' : '#ffffff'; k.fillRect(0, 0, 512, c.height); k.lineWidth = 20; k.strokeStyle = gut ? '#35c987' : '#ffc531'; k.strokeRect(10, 10, 492, c.height - 20);
+      k.fillStyle = '#17182e'; k.beginPath(); k.roundRect(14, 14, 496, c.height - 16, 30); k.fill(); // harter Schatten, weißer Rand, Farbfläche
+      k.fillStyle = '#ffffff'; k.beginPath(); k.roundRect(2, 2, 496, c.height - 16, 30); k.fill(); k.fillStyle = gut ? '#0c7f4c' : '#1b5fd9'; k.beginPath(); k.roundRect(13, 13, 474, c.height - 38, 20); k.fill();
       const w = text.split(' '), schrift = px => { k.font = `900 ${px}px ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif`; }; let best = { px: 0 };
       for (let n = 1; n <= Math.min(3, w.length); n++) {
         const ziel = text.length / n, zeilen = [w[0]]; w.slice(1).forEach(x => { const a = zeilen.at(-1); if (zeilen.length < n && (a + ' ' + x).length > ziel + 1) zeilen.push(x); else zeilen[zeilen.length - 1] = a + ' ' + x; });
-        schrift(100); const px = Math.min(150, 440 / Math.max(...zeilen.map(z => k.measureText(z).width)) * 100, (c.height - 56) / zeilen.length / 1.08); if (px > best.px) best = { px, zeilen };
+        schrift(100); const px = Math.min(150, 436 / Math.max(...zeilen.map(z => k.measureText(z).width)) * 100, (c.height - 62) / zeilen.length / 1.08); if (px > best.px) best = { px, zeilen };
       }
-      schrift(best.px); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#1c2350'; best.zeilen.forEach((z, i) => k.fillText(z, 256, c.height / 2 + 4 + (i - (best.zeilen.length - 1) / 2) * best.px * 1.08));
+      schrift(best.px); k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#ffffff'; best.zeilen.forEach((z, i) => k.fillText(z, 250, c.height / 2 - 3 + (i - (best.zeilen.length - 1) / 2) * best.px * 1.08));
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-      m.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25 });
+      m.material = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.4, alphaTest: 0.5 });
     };
     return m;
   }
@@ -250,7 +252,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   function buehne() {
     if (bruecke) { szene.remove(bruecke); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
     effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = [];
-    bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; kameraFn = null; feier = null; schnitt = true; return bruecke;
+    bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; wasserfarbe(); kameraFn = null; feier = null; schnitt = true; return bruecke;
   }
 
   // abschnitte: [4, 4] = zwei Abschnitte mit je vier Reihen
@@ -321,7 +323,7 @@ export function erstelleWelt(canvas, modelle = {}) {
     const f = figur.position, weich = 1 - Math.exp(-dt * 5);
     let zielOrt, zielBlick;
     if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }
-    else if (menue) { zielOrt = new THREE.Vector3(6.2, 3.6, 9); zielBlick = new THREE.Vector3(0.3, 1.6, -3); }
+    else if (menue) { const d = weite(kamera.aspect > 1 ? 3.9 : 2.9, kamera.aspect > 1 ? 8.2 : 9.8), y = kamera.aspect > 1 ? 1 : -0.4; const x = kamera.aspect > 1 ? 0.75 : 0; zielOrt = new THREE.Vector3(x + Math.sin(t * 0.25) * 0.4, y + 0.7, 0.6 + d); zielBlick = new THREE.Vector3(x, y, 0); }
     else if (kameraFn) { const k = kameraFn(); zielOrt = new THREE.Vector3(k[0], k[1], k[2]); zielBlick = new THREE.Vector3(k[3], k[4], k[5]); }
     else { zielOrt = new THREE.Vector3(f.x * 0.35, 6.9 * rueck, f.z + 7.6 * rueck); zielBlick = new THREE.Vector3(f.x * 0.2, Math.max(-2.5, Math.min(0, f.y) * 0.4), f.z - 4.2); }
     if (schnitt) { schnitt = false; blick.copy(zielBlick); ort.copy(zielOrt); if (!menue) ort.add(new THREE.Vector3(3, 4, 5)); } // kurzer Anflug statt Flug durch die ganze Lagune
@@ -353,7 +355,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   }
   // Abstand, aus dem eine halbe Breite ins Bild passt, mindestens aber min
   const weite = (halb, min) => Math.max(min, halb / (Math.tan(kamera.fov * Math.PI / 360) * kamera.aspect));
-  return { lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  return { wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, zeichne, getroffen, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
