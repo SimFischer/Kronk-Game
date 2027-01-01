@@ -4,25 +4,33 @@
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 
-Direktlinks zu einzelnen Aufgabensätzen:
+Alle nutzen denselben Link und wählen Fach, Klasse und Thema. Direktlinks zeigen nur ein Thema:
 
 - https://simfischer.github.io/Kronk-Game/#praeteritum
 - https://simfischer.github.io/Kronk-Game/#das-oder-dass
 
 ## Eigene Aufgaben veröffentlichen
 
-1. Den [Editor](https://simfischer.github.io/Kronk-Game/#editor) öffnen, Aufgaben eintragen und probespielen.
+1. Den [Editor](https://simfischer.github.io/Kronk-Game/#editor) öffnen (im Startmenü „Für Lehrkräfte“), Aufgaben eintragen und probespielen.
 2. Auf „Datei speichern“ tippen. Es entsteht die Datei `aufgaben.json`.
 3. Die [Upload-Seite für den Ordner `inhalte`](https://github.com/SimFischer/Kronk-Game/upload/main/inhalte) öffnen, die Datei hineinziehen und mit „Commit changes“ bestätigen. Der Dateiname muss genau `aufgaben.json` lauten.
 4. Nach wenigen Minuten ist der neue Stand online.
 
 Die Datei ist öffentlich. Sie darf keine Namen oder andere Daten von Schülerinnen und Schülern enthalten.
 
+## Lehrkräftecode
+
+Der Code wird im Editor unter „Lehrkräftecode“ festgelegt und gilt, sobald die gespeicherte Datei hochgeladen ist. In der Datei steht nur ein Prüfwert, nicht der Code.
+
+Der Code hält Schülerinnen und Schüler vom Editor fern, ist aber kein echter Zugriffsschutz: Die Aufgaben und Lösungen sind in diesem Repository öffentlich lesbar. Ändern kann sie nur, wer Schreibrechte für das Repository hat.
+
+Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und danach einen neuen festlegen.
+
 ## Aufbau
 
 | Datei | Inhalt |
 |---|---|
-| `inhalte/aufgaben.json` | alle Aufgabensätze |
+| `inhalte/aufgaben.json` | alle Themen und Aufgaben |
 | `spiel.js` | Spielregeln, Zeitmessung, Menü |
 | `welt.js` | 3D-Welt und Spielfigur |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |

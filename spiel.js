@@ -1,6 +1,6 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
 import { erstelleWelt } from './welt.js';
-import { normalisiere, fuelle } from './aufgaben.js';
+import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js';
 
 const INHALT = 'inhalte/aufgaben.json';
 const PRO_ABSCHNITT = 4;
@@ -54,6 +54,31 @@ function dialog(titel, teile, knoepfe) {
 function wortkasten(wort, loesung, erklaerung, gut) {
   const d = el('div', '', gut ? 'wort gut' : 'wort'); d.append(el('strong', loesung ? `${wort} → ${loesung}` : wort)); if (erklaerung) d.append(el('span', erklaerung)); return d;
 }
+// ---- Auswahl: Fach, Klasse, Thema. Die letzte Wahl merkt sich das Gerät ----
+const WAHL = 'glasbruecke:wahl';
+const fachVon = s => s.fach || 'Weitere';
+const inKlasse = (s, k) => !k || !klassen(s).length || klassen(s).includes(k);
+let klasse = 0;
+function ladeWahl() {
+  let w = {}; try { w = JSON.parse(localStorage.getItem(WAHL)) || {}; } catch { /* ohne gemerkte Wahl */ }
+  inhalt = sammlung.saetze.find(s => s.id === w.id) || sammlung.saetze[0]; waehleKlasse(w.klasse);
+}
+const klassenIn = fach => [...new Set(sammlung.saetze.filter(s => fachVon(s) === fach).flatMap(klassen))].sort((a, b) => a - b);
+function waehleKlasse(k) { const da = klassenIn(fachVon(inhalt)); klasse = da.includes(k) && inKlasse(inhalt, k) ? k : klassen(inhalt)[0] || da[0] || 0; }
+function zeigeAuswahl() {
+  const fach = fachVon(inhalt), imFach = sammlung.saetze.filter(s => fachVon(s) === fach);
+  const nimm = (satz, k) => { inhalt = satz; waehleKlasse(k); try { localStorage.setItem(WAHL, JSON.stringify({ id: satz.id, klasse })); } catch { /* privater Modus */ } zeigeMenue(); };
+  const reihe = (name, werte) => {
+    const d = el('div', '', 'reihe'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); d.append(el('span', name));
+    const k = el('div'); k.append(...werte.map(([text, an, fn]) => { const b = el('button', text, 'schlicht'); b.type = 'button'; b.setAttribute('aria-pressed', an); b.onclick = fn; return b; })); d.append(k); return d;
+  };
+  const stufen = klassenIn(fach);
+  $('auswahl').replaceChildren(
+    reihe('Fach', [...new Set(sammlung.saetze.map(fachVon))].map(f => [f, f === fach, () => nimm(sammlung.saetze.find(s => fachVon(s) === f && inKlasse(s, klasse)) || sammlung.saetze.find(s => fachVon(s) === f), klasse)])),
+    ...(stufen.length ? [reihe('Klasse', stufen.map(k => [String(k), k === klasse, () => nimm(inKlasse(inhalt, k) ? inhalt : imFach.find(s => inKlasse(s, k)), k)]))] : []),
+    reihe('Thema', imFach.filter(s => inKlasse(s, klasse)).map(s => [s.titel, s === inhalt, () => nimm(s, klasse)])));
+}
+
 const menueText = () => probe ? 'Zum Editor' : 'Menü';
 function zeigeMenue() {
   lauf = null; bewegungen = [];
@@ -61,10 +86,10 @@ function zeigeMenue() {
   $('dialog').hidden = $('anzeige').hidden = true; $('start').hidden = false; $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
   welt.baueBruecke([4, 4]); stelle(-0.9, 0, 0.9); welt.figur.rotation.y = Math.PI * 0.8; welt.zeigeMenue(true);
   $('untertitel').textContent = inhalt.titel; $('zurueck').textContent = menueText();
-  // Mit Direktlink (#kennung) sieht die Klasse nur diesen einen Aufgabensatz
+  // Mit Direktlink (#kennung) sieht die Klasse nur dieses eine Thema
   const direkt = sammlung.saetze.some(x => '#' + x.id === location.hash);
-  $('saetze').hidden = direkt || sammlung.saetze.length < 2; $('editorlink').hidden = direkt;
-  $('saetze').replaceChildren(...sammlung.saetze.map(x => { const b = el('button', x.titel, 'schlicht'); b.type = 'button'; b.setAttribute('aria-pressed', x === inhalt); b.onclick = () => { inhalt = x; zeigeMenue(); }; return b; }));
+  $('auswahl').hidden = $('editorlink').hidden = direkt; $('untertitel').hidden = !direkt;
+  if (!direkt) zeigeAuswahl();
   $('level').replaceChildren(...inhalt.level.map((l, i) => {
     const b = el('button'); b.type = 'button'; b.append(el('b', l.name), el('span', l.beschreibung));
     const z = bestzeit(i); if (z !== null) b.append(el('em', `Bestzeit ${zahl(z)} s`));
@@ -191,6 +216,23 @@ async function ziel() {
 }
 
 // ---- Editor: wird erst geladen, wenn ihn jemand öffnet ----
+let freigeschaltet = false;
+// Ohne veröffentlichten Code ist der Editor offen, damit der erste Code festgelegt werden kann
+function betreteEditor(meldung) {
+  const c = sammlung.lehrercode; if (!c || freigeschaltet) return oeffneEditor();
+  const zurueck = () => { if (location.hash === '#editor') history.replaceState(null, '', '#'); };
+  const f = el('input'); Object.assign(f, { id: 'code', type: 'password', autocomplete: 'off', maxLength: 64 }); f.setAttribute('aria-label', 'Lehrkräftecode');
+  const t = el('p', meldung || 'Gib den Lehrkräftecode ein, um Aufgaben zu bearbeiten.'); if (meldung) t.setAttribute('role', 'alert');
+  dialog('Für Lehrkräfte', [t, f], [
+    ['Öffnen', async () => {
+      let gut = false; try { gut = await codeStimmt(f.value, c); } catch { return betreteEditor('Dieser Browser kann den Code nicht prüfen.'); }
+      if (location.hash !== '#editor') return;
+      if (gut) { freigeschaltet = true; oeffneEditor(); } else betreteEditor('Der Code stimmt nicht. Versuche es noch einmal.');
+    }],
+    ['Abbrechen', zurueck, true]]);
+  f.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('dknoepfe').firstChild.click(); } };
+  f.focus();
+}
 async function oeffneEditor() {
   lauf = null; bewegungen = []; probe = false; editorOffen = true;
   $('start').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
@@ -199,16 +241,18 @@ async function oeffneEditor() {
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog,
       spiele: (satz, nr) => { weckeTon(); inhalt = satz; probe = true; schliesseEditor(); starte(nr); },
-      zumSpiel: () => { schliesseEditor(); inhalt = sammlung.saetze[0]; if (location.hash) history.replaceState(null, '', '#'); zeigeMenue(); }
+      zumSpiel: () => { schliesseEditor(); ladeWahl(); if (location.hash) history.replaceState(null, '', '#'); zeigeMenue(); }
     });
   }
   editor.zeige();
 }
 function schliesseEditor() { editorOffen = false; $('editor').hidden = true; }
 function folgeAdresse() {
-  if (location.hash === '#editor') { if (!editorOffen && !probe) oeffneEditor(); return; }
+  if (location.hash === '#editor') { if (!editorOffen && !probe) betreteEditor(); return; }
   if (editorOffen) schliesseEditor();
-  probe = false; inhalt = sammlung.saetze.find(x => '#' + x.id === location.hash) || sammlung.saetze[0]; zeigeMenue();
+  probe = false; const direkt = sammlung.saetze.find(x => '#' + x.id === location.hash);
+  if (direkt) inhalt = direkt; else ladeWahl();
+  zeigeMenue();
 }
 
 // ---- Eingabe ----
@@ -247,8 +291,9 @@ function bild(ms) {
 
 try {
   const antwort = await fetch(INHALT); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
-  sammlung = normalisiere(await antwort.json()); inhalt = sammlung.saetze[0];
-  if (!inhalt) throw new Error('Keine Aufgabensätze gefunden');
+  sammlung = normalisiere(await antwort.json());
+  if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
+  ladeWahl();
   welt = erstelleWelt($('welt'));
   zeigeMenue(); folgeAdresse(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
 } catch (f) {

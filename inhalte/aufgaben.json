@@ -2,6 +2,8 @@
   "saetze": [
     {
       "id": "praeteritum",
+      "fach": "Deutsch",
+      "jahrgang": "5, 6",
       "titel": "Starke Verben im Präteritum",
       "aufgabe": "Welches Verb ändert im Präteritum seinen Stammvokal?",
       "erklaerungFalsch": "Der Stammvokal bleibt gleich.",
@@ -92,6 +94,8 @@
     },
     {
       "id": "das-oder-dass",
+      "fach": "Deutsch",
+      "jahrgang": "5, 6",
       "titel": "das oder dass?",
       "aufgabe": "Welches Wort passt in die Lücke?",
       "erklaerungFalsch": "",

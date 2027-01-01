@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer } from './aufgaben.js';
+import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode } from './aufgaben.js';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -15,7 +15,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
   const original = JSON.stringify(sammlung);
   let daten = kopie(sammlung), satzNr = 0, levelNr = 0, verlauf = [], gesichert = true, kasten, stand, zurueckKnopf, linkFeld;
   const offen = new WeakSet(); // Zeilen mit aufgeklappter Frage
-  try { const e = localStorage.getItem(ENTWURF); if (e) { const d = normalisiere(JSON.parse(e)); if (d.saetze.length) daten = d; } } catch { /* kein Entwurf lesbar */ }
+  try { const e = localStorage.getItem(ENTWURF); if (e) { const d = normalisiere(JSON.parse(e)); if (d.saetze.length) {
+    d.saetze.forEach(s => { const o = sammlung.saetze.find(x => x.id === s.id); s.fach ||= o?.fach || ''; s.jahrgang ||= o?.jahrgang || ''; }); // ältere Entwürfe ergänzen
+    daten = { ...(sammlung.lehrercode ? { lehrercode: sammlung.lehrercode } : {}), ...d };
+  } } } catch { /* kein Entwurf lesbar */ }
 
   const satz = () => daten.saetze[satzNr], level = () => satz().level[levelNr];
   const sauber = () => normalisiere(daten);
@@ -61,7 +64,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
   }
 
   // ---- Aktionen ----
-  function neu() { aendere(() => { daten.saetze.push(neuerSatz({ titel: 'Neuer Aufgabensatz', level: [{ paare: [{}, {}, {}, {}] }] })); satzNr = daten.saetze.length - 1; levelNr = 0; satz().id = ''; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-titel').select(); }
+  function neu() { aendere(() => { daten.saetze.push(neuerSatz({ fach: satz().fach, jahrgang: satz().jahrgang, titel: 'Neues Thema', level: [{ paare: [{}, {}, {}, {}] }] })); satzNr = daten.saetze.length - 1; levelNr = 0; satz().id = ''; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-titel').select(); }
   function spieleLevel() {
     const { fehler } = pruefe(satz());
     if (fehler.length) return zeigeFehler([[satz().titel, fehler]]);
@@ -94,7 +97,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
     if (!d.saetze.length) return dialog('Datei nicht lesbar', [el('p', {}, 'In dieser Datei stehen keine Aufgabensätze. Wähle eine Datei, die hier im Editor gespeichert wurde.')], [['Verstanden', () => {}]]);
     dialog('Datei öffnen', [el('p', {}, `Gefunden: ${d.saetze.map(s => s.titel || 'Ohne Titel').join(', ')}`)], [
       ['Hinzufügen', () => aendere(() => { satzNr = daten.saetze.length; daten.saetze.push(...d.saetze); vergibKennungen(daten.saetze); levelNr = 0; })],
-      ['Alles ersetzen', () => aendere(() => { daten = d; satzNr = levelNr = 0; }), true], ['Abbrechen', () => {}, true]]);
+      ['Alles ersetzen', () => aendere(() => { daten = { ...(daten.lehrercode ? { lehrercode: daten.lehrercode } : {}), ...d }; satzNr = levelNr = 0; }), true], ['Abbrechen', () => {}, true]]);
   } });
   function fuegeEin(paare, abZeile) {
     if (!paare.length) return;
@@ -105,6 +108,19 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
     dialog('Liste einfügen', [el('p', {}, 'Eine Aufgabe pro Zeile, kopiert aus Excel oder Word oder mit Semikolon getrennt. Reihenfolge: richtig; Lösungsform; falsch; Lösungsform; eigene Frage; Hinweis. Bei nur zwei Spalten: richtig; falsch.'), t],
       [['Einfügen', () => fuegeEin(ausTabelle(t.value))], ['Abbrechen', () => {}, true]]);
     t.focus();
+  }
+
+  function codeBereich() {
+    const f = el('input', { id: 'e-code', type: 'text', autocomplete: 'off', maxLength: 64, 'aria-describedby': 'e-codeinfo' }), info = el('p', { className: 'hilfe', id: 'e-codeinfo', role: 'status' });
+    const neu = JSON.stringify(daten.lehrercode) !== JSON.stringify(sammlung.lehrercode);
+    info.textContent = neu ? 'Der neue Code gilt, sobald du die Datei gespeichert und hochgeladen hast.' : daten.lehrercode ? 'Der Editor ist mit einem Code geschützt. Hier kannst du ihn ändern.' : 'Der Editor ist noch für alle offen. Lege einen Code fest, speichere die Datei und lade sie hoch.';
+    return el('section', {}, el('h2', {}, 'Lehrkräftecode'), info,
+      el('div', { className: 'felder' }, feld('Neuer Code', 'Mindestens 6 Zeichen. Nimm kein Passwort, das du woanders benutzt.', f)),
+      el('div', { className: 'leiste', style: 'margin:14px 0 0' }, knopf('Code festlegen', async () => {
+        const c = f.value.trim(); if (c.length < 6) { info.textContent = 'Der Code braucht mindestens 6 Zeichen.'; f.focus(); return; }
+        let wert; try { wert = await neuerCode(c); } catch { info.textContent = 'Dieser Browser kann keinen Code festlegen.'; return; }
+        aendere(() => { daten.lehrercode = wert; });
+      })));
   }
 
   // ---- Darstellung ----
@@ -131,20 +147,22 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
     wurzel.replaceChildren(
       el('header', {}, el('h1', {}, 'Aufgaben-Editor'), zurueckKnopf, knopf('Datei öffnen', () => dateiwahl.click()), knopf('Datei speichern', speichere, ''), knopf('Zum Spiel', zumSpiel), dateiwahl),
       el('div', { className: 'flaeche' },
-        el('nav', { 'aria-label': 'Aufgabensätze' }, el('h2', {}, 'Aufgabensätze'),
-          ...daten.saetze.map((x, i) => knopf(x.titel || 'Ohne Titel', () => { satzNr = i; levelNr = 0; zeichne(); wurzel.scrollTop = 0; }, 'satz', { 'aria-current': i === satzNr })), knopf('Neuer Satz', neu, '')),
+        el('nav', { 'aria-label': 'Themen' }, el('h2', {}, 'Themen'),
+          ...daten.saetze.map((x, i) => knopf(x.titel || 'Ohne Titel', () => { satzNr = i; levelNr = 0; zeichne(); wurzel.scrollTop = 0; }, 'satz', { 'aria-current': i === satzNr })), knopf('Neues Thema', neu, '')),
         el('main', {}, stand,
           el('section', {}, el('h2', {}, 'Worum geht es?'),
             el('div', { className: 'felder' },
-              feld('Titel', 'Steht im Startmenü.', eingabe(s, 'titel', { id: 'e-titel', nachher: () => { wurzel.querySelectorAll('.satz')[satzNr].textContent = s.titel || 'Ohne Titel'; } })),
+              feld('Fach', '', eingabe(s, 'fach', { id: 'e-fach' }), 'kurz'),
+              feld('Klasse', 'Zum Beispiel 5 oder 5, 6', eingabe(s, 'jahrgang', { id: 'e-klasse' }), 'kurz'),
+              feld('Thema', 'Danach wählen die Schüler im Startmenü.', eingabe(s, 'titel', { id: 'e-titel', nachher: () => { wurzel.querySelectorAll('.satz')[satzNr].textContent = s.titel || 'Ohne Titel'; } })),
               feld('Frage für alle Aufgaben', 'Steht beim Spielen oben im Bild.', eingabe(s, 'aufgabe', { id: 'e-aufgabe' })),
               feld('Erklärung zur richtigen Antwort', 'Freiwillig, erscheint nach einem Sturz.', eingabe(s, 'erklaerungRichtig', { id: 'e-er' })),
               feld('Erklärung zur falschen Antwort', 'Freiwillig, erscheint nach einem Sturz.', eingabe(s, 'erklaerungFalsch', { id: 'e-ef' })),
               feld('Freie Lesezeit', 'Sekunden pro Reihe', eingabe(s, 'lesezeit', { id: 'e-lese', type: 'number', min: 0, max: 30, step: 0.5, inputMode: 'decimal' }), 'kurz'),
               feld('Strafzeit', 'Sekunden pro Sturz', eingabe(s, 'zeitstrafe', { id: 'e-strafe', type: 'number', min: 0, max: 60, step: 1, inputMode: 'numeric' }), 'kurz')),
             el('div', { className: 'leiste', style: 'margin:16px 0 0' },
-              knopf('Satz duplizieren', () => aendere(() => { const k = kopie(s); k.titel += ' (Kopie)'; k.id = ''; daten.saetze.splice(++satzNr, 0, k); levelNr = 0; })),
-              knopf('Satz löschen', () => aendere(() => { daten.saetze.splice(satzNr, 1); satzNr = Math.max(0, satzNr - 1); levelNr = 0; }), 'schlicht', { disabled: daten.saetze.length < 2 }))),
+              knopf('Thema duplizieren', () => aendere(() => { const k = kopie(s); k.titel += ' (Kopie)'; k.id = ''; daten.saetze.splice(++satzNr, 0, k); levelNr = 0; })),
+              knopf('Thema löschen', () => aendere(() => { daten.saetze.splice(satzNr, 1); satzNr = Math.max(0, satzNr - 1); levelNr = 0; }), 'schlicht', { disabled: daten.saetze.length < 2 }))),
           el('section', {}, el('h2', {}, 'Level und Aufgaben'),
             el('div', { className: 'reiter' }, ...s.level.map((x, i) => knopf(x.name || `Level ${i + 1}`, () => { levelNr = i; zeichne(); }, 'schlicht', { 'aria-pressed': i === levelNr })),
               knopf('Neues Level', () => aendere(() => { s.level.push(neuesLevel({ paare: [{}, {}, {}, {}] }, s.level.length + 1)); levelNr = s.level.length - 1; }), '')),
@@ -164,9 +182,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, zumSpiel }) {
             kasten,
             el('div', { className: 'leiste', style: 'margin:18px 0 0' }, knopf('Dieses Level probespielen', spieleLevel, ''))),
           el('section', {}, el('h2', {}, 'Für die Klasse freigeben'),
-            el('ol', {}, el('li', {}, 'Oben auf „Datei speichern“ tippen. Die Datei ', el('code', {}, DATEI), ' enthält alle Aufgabensätze.'),
+            el('ol', {}, el('li', {}, 'Oben auf „Datei speichern“ tippen. Die Datei ', el('code', {}, DATEI), ' enthält alle Themen.'),
               el('li', {}, 'Auf GitHub im Ordner ', el('code', {}, 'inhalte'), ' die vorhandene Datei durch die neue ersetzen.'),
-              el('li', {}, 'Direktlink nur zu diesem Satz: ', linkFeld))))));
+              el('li', {}, 'Die Klasse nutzt immer denselben Link und wählt Fach, Klasse und Thema. Wer nur dieses Thema zeigen will, nimmt den Direktlink: ', linkFeld))),
+          codeBereich())));
     wurzel.scrollTop = oben; pruefen(); zeigeStand(JSON.stringify(sauber()) !== original);
   }
   return { zeige: () => { zeichne(); } };

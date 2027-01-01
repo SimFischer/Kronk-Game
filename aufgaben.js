@@ -9,7 +9,7 @@ export const neuesLevel = (l = {}, nr = 1) => ({
   reihen: Math.round(zahl(l?.reihen, 8, 1, 20)), zeitlimit: zahl(l?.zeitlimit, 0, 0, 900), paare: liste(l?.paare).map(neuesPaar)
 });
 export const neuerSatz = (s = {}) => ({
-  id: kennung(text(s?.id)), titel: text(s?.titel), aufgabe: text(s?.aufgabe),
+  id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), aufgabe: text(s?.aufgabe),
   erklaerungFalsch: text(s?.erklaerungFalsch), erklaerungRichtig: text(s?.erklaerungRichtig),
   lesezeit: zahl(s?.lesezeit, 1.5, 0, 30), zeitstrafe: zahl(s?.zeitstrafe, 5, 0, 60), level: liste(s?.level).map((l, i) => neuesLevel(l, i + 1))
 });
@@ -33,14 +33,23 @@ export function normalisiere(roh) {
   const r = Array.isArray(roh) ? roh : Array.isArray(roh?.saetze) ? roh.saetze : Array.isArray(roh?.level) ? [roh] : [];
   const saetze = r.map(neuerSatz); saetze.forEach(s => s.level.forEach(l => { l.paare = l.paare.filter(p => !istLeer(p)); }));
   vergibKennungen(saetze);
-  return { saetze };
+  const c = roh?.lehrercode, hex = v => typeof v === 'string' && /^[0-9a-f]{32,64}$/.test(v);
+  return { ...(hex(c?.salz) && hex(c?.hash) ? { lehrercode: { salz: c.salz, hash: c.hash } } : {}), saetze };
+}
+// "5", "5, 6" oder "5-7" -> [5, 6, 7]. Ohne Zahl erscheint der Satz in jeder Klasse.
+export function klassen(s) {
+  const k = new Set();
+  for (const [, a, b] of s.jahrgang.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) for (let n = +a; n <= Math.min(13, +(b || a)); n++) k.add(n);
+  return [...k].sort((a, b) => a - b);
 }
 export const fuelle = p => p.frage ? (/_{2,}/.test(p.frage) ? p.frage.replace(/_{2,}/, () => p.richtig) : `${p.frage} ${p.richtig}`) : p.richtigLoesung ? `${p.richtig} → ${p.richtigLoesung}` : p.richtig;
 
 // fehler verhindern Spielen und Speichern, hinweise nicht
 export function pruefe(satz) {
   const fehler = [], hinweise = [];
-  if (!satz.titel.trim()) fehler.push('Der Titel fehlt.');
+  if (!satz.fach.trim()) fehler.push('Das Fach fehlt.');
+  if (!satz.titel.trim()) fehler.push('Das Thema fehlt.');
+  if (!klassen(satz).length) hinweise.push('Ohne Klassenstufe erscheint das Thema in allen Klassen.');
   if (!satz.level.length) fehler.push('Es gibt noch kein Level.');
   satz.level.forEach((l, i) => {
     const wo = l.name.trim() || `Level ${i + 1}`, paare = l.paare.map((p, z) => [p, z + 1]).filter(([p]) => !istLeer(p));
@@ -65,3 +74,12 @@ export function ausTabelle(t) {
     return neuesPaar(s.length <= 2 ? { richtig: s[0], falsch: s[1] } : { richtig: s[0], richtigLoesung: s[1], falsch: s[2], falschLoesung: s[3], frage: s[4], hinweis: s[5] });
   }).filter(p => !istLeer(p));
 }
+
+// Lehrkräftecode: gespeichert wird nur ein Prüfwert, nie der Code selbst
+const alsHex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function pruefwert(code, salz) {
+  const t = new TextEncoder(), k = await crypto.subtle.importKey('raw', t.encode(code.trim()), 'PBKDF2', false, ['deriveBits']);
+  return alsHex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: t.encode(salz), iterations: 300000 }, k, 256));
+}
+export async function neuerCode(code) { const salz = alsHex(crypto.getRandomValues(new Uint8Array(16))); return { salz, hash: await pruefwert(code, salz) }; }
+export const codeStimmt = async (code, c) => await pruefwert(code, c.salz) === c.hash;
