@@ -37,6 +37,8 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `aufgaben.js` | Einlesen und Prüfen der Aufgabendatei |
 | `vendor/` | Three.js ([MIT-Lizenz](vendor/three-LICENSE.txt)) |
 
+Das Spiel hat bewusst weder Musik noch Töne, damit es im Klassenraum mit vielen Geräten leise bleibt.
+
 Bestzeiten und Entwürfe bleiben im Browser des jeweiligen Geräts. Das Spiel lädt keine Dateien von anderen Anbietern.
 
 Nach Änderungen an `.js`- oder `.css`-Dateien muss die Versionsnummer `?v=…` in `index.html`, `spiel.js` und `editor.js` überall gleich erhöht werden. Sonst mischen Browser bis zu 10 Minuten lang alte und neue Dateien. Für `aufgaben.json` ist das nicht nötig.

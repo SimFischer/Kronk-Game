@@ -1,6 +1,6 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=3';
-import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js?v=3';
+import { erstelleWelt } from './welt.js?v=4';
+import { normalisiere, fuelle, klassen, codeStimmt } from './aufgaben.js?v=4';
 
 const INHALT = 'inhalte/aufgaben.json';
 const PRO_ABSCHNITT = 4;
@@ -16,26 +16,6 @@ let editor = null, editorOffen = false, probe = false; // probe: Testspiel aus d
 let bewegungen = [];
 const bewege = (dauer, fn) => new Promise(fertig => bewegungen.push({ t: 0, dauer, fn, fertig }));
 const warte = s => bewege(s, () => {});
-
-// ---- Ton ----
-let audio, tonAn = true;
-function weckeTon() {
-  try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state !== 'running') audio.resume().catch(() => {}); } catch { /* Spiel läuft auch ohne Ton */ }
-}
-function klang(von, bis, dauer, form = 'sine', laut = 0.16, start = 0) {
-  if (!audio || !tonAn) return;
-  const t = audio.currentTime + start, o = audio.createOscillator(), g = audio.createGain();
-  o.type = form; o.frequency.setValueAtTime(von, t); o.frequency.exponentialRampToValueAtTime(bis, t + dauer);
-  g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.001, t + dauer);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dauer);
-}
-const toene = {
-  sprung: () => klang(280, 620, 0.16),
-  gut: () => { klang(660, 660, 0.12, 'triangle'); klang(990, 990, 0.2, 'triangle', 0.16, 0.09); },
-  bruch: () => { for (let i = 0; i < 9; i++) klang(1400 + Math.random() * 2600, 700, 0.14, 'triangle', 0.07, i * 0.035); },
-  platsch: () => klang(240, 50, 0.4, 'sine', 0.3),
-  ziel: () => [523, 659, 784, 1047].forEach((f, i) => klang(f, f, 0.3, 'triangle', 0.16, i * 0.13))
-};
 
 // ---- Bestzeiten bleiben nur auf diesem Gerät ----
 const schluessel = i => `glasbruecke:inhalte/${inhalt.id}.json:${i}`;
@@ -93,7 +73,7 @@ function zeigeMenue() {
   $('level').replaceChildren(...inhalt.level.map((l, i) => {
     const b = el('button'); b.type = 'button'; b.append(el('b', l.name), el('span', l.beschreibung));
     const z = bestzeit(i); if (z !== null) b.append(el('em', `Bestzeit ${zahl(z)} s`));
-    b.onclick = () => { weckeTon(); starte(i); }; return b;
+    b.onclick = () => { starte(i); }; return b;
   }));
 }
 
@@ -103,7 +83,7 @@ function stelle(x, y, z) {
   const u = f.userData; u.koerper.rotation.set(0, 0, 0); u.koerper.scale.set(1, 1, 1); u.arme(0.3); u.beine(0);
 }
 async function springe(x, z, hoehe = 1.9, dauer = 0.46) {
-  const f = welt.figur, u = f.userData, a = f.position.clone(); toene.sprung();
+  const f = welt.figur, u = f.userData, a = f.position.clone();
   await bewege(dauer, p => {
     f.position.set(a.x + (x - a.x) * p, a.y * (1 - p) + hoehe * 4 * p * (1 - p), a.z + (z - a.z) * p);
     f.rotation.y = Math.atan2(a.x - x, a.z - z) * Math.sin(Math.PI * p) * 0.8;
@@ -154,12 +134,11 @@ function zeigeReihe() {
 }
 async function waehle(seite) {
   if (lauf?.phase !== 'waehlen') return;
-  weckeTon();
   const l = lauf; l.phase = 'springen';
   const r = l.reihen[l.index], p = r.platten[seite], gut = r.platten[r.richtig];
   await springe(p.x, p.z + 1);
   if (seite !== r.richtig) return stuerze(r, p, gut);
-  welt.beschrifte(p, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(p, true); toene.gut();
+  welt.beschrifte(p, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(p, true);
   melde(fuelle(r.paar));
   l.index++;
   const naechste = l.reihen[l.index];
@@ -173,11 +152,11 @@ async function waehle(seite) {
 async function stuerze(r, p, gut) {
   const l = lauf, f = welt.figur, u = f.userData;
   l.stuerze++; l.strafen += inhalt.zeitstrafe; l.fehler.set(r.paar, (l.fehler.get(r.paar) || 0) + 1);
-  toene.bruch(); welt.scherben(p); welt.beschrifte(gut, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(gut, true);
+  welt.scherben(p); welt.beschrifte(gut, r.paar.richtigLoesung || r.paar.richtig); welt.faerbe(gut, true);
   await bewege(0.22, x => u.arme(0.3 + 2.4 * x));
   const tief = welt.WASSER_Y - 1;
   await bewege(0.85, x => { f.position.y = tief * x * x; u.koerper.rotation.z = x * 1.6; u.arme(2.4 + Math.sin(x * 40) * 0.5); u.beine(Math.sin(x * 30)); });
-  f.visible = false; welt.platsch(f.position.x, f.position.z); toene.platsch();
+  f.visible = false; welt.platsch(f.position.x, f.position.z);
   await warte(0.6);
   if (zeitUm()) return zeitAbgelaufen();
   dialog('Platsch!', [
@@ -205,7 +184,7 @@ function zeitAbgelaufen() {
 async function ziel() {
   const l = lauf; l.phase = 'ende'; [...$('fortschritt').children].forEach(i => i.classList.add('ok'));
   const s = Math.round(gesamt() * 10) / 10, alt = bestzeit(l.nr), rekord = alt === null || s < alt; if (rekord && !probe) merke(l.nr, s);
-  welt.konfetti(l.inseln.at(-1)); toene.ziel();
+  welt.konfetti(l.inseln.at(-1));
   const f = welt.figur, u = f.userData;
   await bewege(1.5, p => { f.position.y = Math.abs(Math.sin(p * Math.PI * 3)) * 0.9; f.rotation.y = p * Math.PI * 2; u.arme(2.6); });
   const w = el('div', '', 'werte');
@@ -237,10 +216,10 @@ async function oeffneEditor() {
   lauf = null; bewegungen = []; probe = false; editorOffen = true;
   $('start').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=3');
+    const { erstelleEditor } = await import('./editor.js?v=4');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog,
-      spiele: (satz, nr) => { weckeTon(); inhalt = satz; probe = true; schliesseEditor(); starte(nr); },
+      spiele: (satz, nr) => { inhalt = satz; probe = true; schliesseEditor(); starte(nr); },
       zumSpiel: () => { schliesseEditor(); ladeWahl(); if (location.hash) history.replaceState(null, '', '#'); zeigeMenue(); }
     });
   }
@@ -262,7 +241,6 @@ $('welt').addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => { if (e.repeat) return; if (e.key === 'ArrowLeft') waehle(0); if (e.key === 'ArrowRight') waehle(1); });
 $('zurueck').onclick = zeigeMenue;
-$('ton').onclick = () => { tonAn = !tonAn; $('ton').textContent = tonAn ? 'Ton ist an' : 'Ton ist aus'; $('ton').setAttribute('aria-pressed', tonAn); };
 
 // ---- Bildschleife ----
 let letzte = 0;
