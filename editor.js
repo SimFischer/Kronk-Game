@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, SPIELE } from './aufgaben.js?v=7';
+import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, SPIELE } from './aufgaben.js?v=8';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -75,7 +75,8 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   function spieleLevel() {
     const { fehler } = pruefe(satz());
     if (fehler.length) return zeigeFehler([[satz().titel, fehler]]);
-    const s = sauber().saetze[satzNr]; spiele(s, levelNr, probeSpiel);
+    const s = sauber().saetze[satzNr]; if (!rundenPaare(s, levelNr + 1, probeSpiel).length) return zeigeFehler([[SPIELE[probeSpiel], ['Dieses Level hat keine Aufgaben für dieses Spiel.']]]);
+    spiele(s, levelNr, probeSpiel);
   }
   const zeigeFehler = listen => dialog('Das fehlt noch', listen.map(([t, f]) => el('div', { className: 'wort' }, el('strong', {}, t || 'Ohne Titel'), ...f.slice(0, 4).map(x => el('p', {}, x)))), [['Verstanden', () => {}]]);
   async function speichere() {
@@ -124,7 +125,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
 
   function neueShowAnlegen() {
     vergib(); const s = satz(), da = daten.saetze.filter(x => x.fach === s.fach && x.jahrgang === s.jahrgang);
-    aendere(() => { daten.shows.push(neueShow({ fach: s.fach, jahrgang: s.jahrgang, titel: 'Neue Show', runden: Object.keys(SPIELE).map((spiel, i) => ({ spiel, thema: da[i % da.length].id })) })); showNr = daten.shows.length - 1; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
+    aendere(() => { daten.shows.push(neueShow({ fach: s.fach, jahrgang: s.jahrgang, titel: 'Neue Show', runden: Object.keys(SPIELE).slice(0, 4).map((spiel, i) => ({ spiel, thema: da[i % da.length].id })) })); showNr = daten.shows.length - 1; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
   }
   // ---- Mit KI: Auftrag kopieren, Antwort einfügen ----
   const ki = { fach: '', klasse: '', thema: '', wunsch: '', teile: 4 };
@@ -148,12 +149,12 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
     const d = ausKi(t, { fach: ki.fach.trim(), klasse: ki.klasse.trim(), thema: ki.thema.trim() || 'Neues Thema' });
     if (!d.saetze.length) return dialog('Keine Aufgaben gefunden', [el('p', {}, 'In dem Text stehen keine Aufgabenzeilen. Kopiere die ganze Antwort der KI. Jede Aufgabe braucht senkrechte Striche (|) zwischen den Antworten.')], [['Zurück', () => { kiFenster(); document.getElementById('ki-antwort').value = t; }]]);
     aendere(() => {
-      const anfang = daten.saetze.length, spiele = Object.keys(SPIELE); vergib(); vergibKennungen(d.saetze);
-      const s = d.saetze.length > 1 ? [neueShow({ fach: ki.fach, jahrgang: ki.klasse, titel: d.titel, runden: d.saetze.map((x, i) => ({ spiel: spiele[i % 4], thema: x.id, aufgaben: Math.min(6, x.level[0].paare.length) })) })] : [];
+      const anfang = daten.saetze.length; vergib(); vergibKennungen(d.saetze);
+      const s = d.saetze.length > 1 ? [neueShow({ fach: ki.fach, jahrgang: ki.klasse, titel: d.titel, runden: rundenFuer(d.saetze) })] : [];
       fuegeHinzu({ saetze: d.saetze, shows: s }); satzNr = anfang; levelNr = 0; showNr = s.length ? daten.shows.length - 1 : -1;
     });
     wurzel.scrollTop = 0; ki.thema = ki.wunsch = '';
-    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length, 0);
+    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length + x.level[0].folgen.length + x.level[0].belege.length, 0);
     dialog('Übernommen', [el('p', {}, `${n} Aufgaben in ${d.saetze.length === 1 ? 'einem Thema' : d.saetze.length + ' Themen'}${d.verworfen ? `. ${d.verworfen} unvollständige Zeilen wurden ausgelassen` : ''}.`), el('ul', { className: 'ueben' }, ...d.saetze.map(x => el('li', {}, x.titel))), el('p', {}, 'Lies die Aufgaben einmal durch, bevor du sie freigibst.')], [['Verstanden', () => {}]]);
   }
 
@@ -165,14 +166,14 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
         feld('Titel', '', eingabe(s, 'titel', { id: 'e-stitel', nachher: () => { wurzel.querySelectorAll('.show')[showNr].textContent = s.titel || 'Ohne Titel'; benenne(s); } })),
         feld('Fach', '', eingabe(s, 'fach', { id: 'e-sfach' }), 'kurz'), feld('Klasse', '', eingabe(s, 'jahrgang', { id: 'e-sklasse' }), 'kurz')),
       el('div', { className: 'leiste', style: 'margin:16px 0 0' }, knopf('Show löschen', () => aendere(() => { daten.shows.splice(showNr, 1); showNr = -1; })))),
-    el('section', {}, el('h2', {}, 'Runden'), el('p', { className: 'hilfe' }, 'Die Runden laufen nacheinander, die Zeiten werden zusammengezählt.'),
+    el('section', {}, el('h2', {}, 'Runden'), el('p', { className: 'hilfe' }, 'Die Runden laufen nacheinander, die Zeiten werden zusammengezählt. Der Kronenturm passt gut als Finale: Er mischt die Aufgaben aller Runden.'),
       ...s.runden.map((x, i) => el('div', { className: 'runde' }, el('span', { className: 'nr' }, String(i + 1)),
         wahl(x, 'spiel', `Runde ${i + 1}: Spiel`, Object.entries(SPIELE).map(([k, n]) => [k, n, k === x.spiel])),
         wahl(x, 'thema', `Runde ${i + 1}: Thema`, [...(daten.saetze.some(t => t.id === x.thema) ? [] : [['|0', 'Thema wählen', true]]), ...daten.saetze.flatMap(t => [[`${t.id}|0`, `${t.titel}${t.jahrgang ? ` (Kl. ${t.jahrgang})` : ''}`, t.id === x.thema && !x.level], ...(t.level.length > 1 ? t.level.map((l, j) => [`${t.id}|${j + 1}`, `${t.titel}: ${l.name}`, t.id === x.thema && x.level === j + 1]) : [])])]),
         el('label', { className: 'anzahl' }, 'Aufgaben', eingabe(x, 'aufgaben', { type: 'number', min: 1, max: 20, step: 1, inputMode: 'numeric' })),
         knopf('↑', () => tausche(i, i - 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach oben`, disabled: !i }), knopf('↓', () => tausche(i, i + 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach unten`, disabled: i === s.runden.length - 1 }),
         knopf('×', () => aendere(() => s.runden.splice(i, 1)), 'schlicht', { 'aria-label': `Runde ${i + 1} löschen` }))),
-      el('div', { className: 'leiste', style: 'margin:14px 0 20px' }, knopf('Neue Runde', () => aendere(() => s.runden.push(neueRunde({ spiel: Object.keys(SPIELE)[s.runden.length % 4], thema: s.runden.at(-1)?.thema || satz().id }))), '')),
+      el('div', { className: 'leiste', style: 'margin:14px 0 20px' }, knopf('Neue Runde', () => aendere(() => s.runden.push(neueRunde({ spiel: Object.keys(SPIELE)[s.runden.length % 10], thema: s.runden.at(-1)?.thema || satz().id }))), '')),
       kasten,
       el('div', { className: 'leiste', style: 'margin:18px 0 0' }, knopf('Show probespielen', () => { const { fehler } = pruefeShow(s, daten.saetze); if (fehler.length) return zeigeFehler([[s.titel, fehler]]); const d = sauber(); spieleShow(d.shows[showNr], d.saetze); }, '')))];
   }
@@ -204,6 +205,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       knopf('Mehr', () => { offen.has(p) ? offen.delete(p) : offen.add(p); zeichne(); }, 'schlicht', { 'aria-expanded': !!auf, disabled: !!(p.frage || p.hinweis || p.falsch2) }),
       knopf('×', () => aendere(() => level().paare.splice(i, 1)), 'schlicht', { 'aria-label': n + 'löschen' }),
       auf ? el('div', { className: 'extra' }, eingabe(p, 'frage', { placeholder: 'Eigene Frage oder Satz mit ___', 'aria-label': n + 'eigene Frage' }), eingabe(p, 'falsch2', { placeholder: 'Zweite falsche Antwort', className: 'f', 'aria-label': n + 'zweite falsche Antwort' }), eingabe(p, 'hinweis', { placeholder: 'Hinweis nach einem Fehler', 'aria-label': n + 'Hinweis' })) : null);
+  }
+  // Aufgaben für Brückenbauer und Eierjagd: eine pro Zeile
+  function zeilenfeld(l, k, name, hilfe, platz, lesen, schreiben) {
+    let vorher; return el('label', { className: 'zeilenfeld' }, name, el('small', {}, hilfe), el('textarea', { id: 'e-' + k, value: schreiben(l[k]), placeholder: platz, rows: 4, spellcheck: false, onfocus: () => { vorher = JSON.stringify(daten); }, oninput: e => { l[k] = lesen(e.target.value); sichere(); pruefen(); }, onchange: () => { if (vorher) merke(vorher); vorher = JSON.stringify(daten); } }));
   }
   const adresse = s => `${location.href.split('#')[0]}#${s.id}`;
   function zeichne() {
@@ -246,7 +251,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
               el('div', { className: 'leiste', style: 'margin:14px 0 20px' },
                 knopf('Neue Zeile', () => { aendere(() => l.paare.push(neuesPaar())); [...wurzel.querySelectorAll('.paar:not(.kopf)')].at(-1).querySelector('input').focus(); }, ''),
                 knopf('Liste einfügen', einfuegen),
-                knopf('Level löschen', () => aendere(() => { s.level.splice(levelNr, 1); levelNr = Math.max(0, levelNr - 1); }), 'schlicht', { disabled: s.level.length < 2 }))] : []),
+                knopf('Level löschen', () => aendere(() => { s.level.splice(levelNr, 1); levelNr = Math.max(0, levelNr - 1); }), 'schlicht', { disabled: s.level.length < 2 })),
+              el('label', { className: 'haken' }, el('input', { type: 'checkbox', id: 'e-kette', checked: l.kette, onchange: e => aendere(() => { l.kette = e.target.checked; }) }), 'Im Irrgarten bauen die Aufgaben aufeinander auf und kommen genau in dieser Reihenfolge'),
+              zeilenfeld(l, 'folgen', 'Reihenfolgen für den Brückenbauer', 'Eine pro Zeile: Frage | erster Teil > zweiter Teil > dritter Teil. 3 bis 6 Teile.', 'Ordne das klassische Drama: | Exposition > Höhepunkt > Katastrophe', ausFolgen, folgenText),
+              zeilenfeld(l, 'belege', 'Nester für die Eierjagd', 'Ein Nest pro Zeile: Name | Ei; Ei; Ei. Gut sind 2 bis 4 Nester mit je 4 bis 8 Eiern. Bleibt das Feld leer, entstehen die Nester aus den Aufgaben oben.', 'Präpositionen | unter; neben; zwischen; hinter\nKonjunktionen | und; weil; obwohl; sondern', ausBelegen, belegeText)] : []),
             kasten,
             el('div', { className: 'leiste', style: 'margin:18px 0 0' }, el('select', { 'aria-label': 'Spiel zum Probespielen', onchange: e => { probeSpiel = e.target.value; } }, ...Object.entries(SPIELE).map(([k, n]) => el('option', { value: k, selected: k === probeSpiel }, n))), knopf('Dieses Level probespielen', spieleLevel, '')))]),
           el('section', {}, el('h2', {}, 'Für die Klasse freigeben'),

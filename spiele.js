@@ -1,10 +1,12 @@
-// Die vier Minispiele. Jedes liefert dieselben Bausteine, den Ablauf steuert spiel.js:
+// Die ersten vier Minispiele, die übrigen stehen in spiele-mehr.js und eierjagd.js. Jedes liefert dieselben Bausteine, den Ablauf steuert spiel.js:
 //   treffer      antippbare Flächen der aktuellen Aufgabe
 //   zeige(i, o)  Aufgabe i mit den Antworten o anzeigen (null = gesperrter Platz)
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=7';
+import { FARBEN } from './welt.js?v=8';
+import { mehrSpiele } from './spiele-mehr.js?v=8';
+import { eierjagd } from './eierjagd.js?v=8';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -12,6 +14,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
 
   // ---- Figur ----
   function stelle(x, y, z) {
+    u.krone?.removeFromParent(); u.krone = null; // Gewinn aus dem Kronenturm
     f.position.set(x, y, z); f.rotation.set(0, 0, 0); f.visible = true;
     u.koerper.rotation.set(0, 0, 0); u.koerper.scale.set(1, 1, 1); u.koerper.position.set(0, 0, 0); u.arme(0.3); u.beine(0);
   }
@@ -298,7 +301,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const g = welt.buehne(), c = document.createElement('canvas'); c.width = c.height = 1024; const k = c.getContext('2d');
     k.fillStyle = '#ffc400'; k.fillRect(0, 0, 1024, 1024); // gelbe Wand mit Wasserringen
     [[40, 26, 0.34], [90, 34, 0.2], [142, 9, 0.42], [196, 50, 0.18], [262, 12, 0.36], [322, 60, 0.16], [392, 10, 0.34], [462, 70, 0.16], [545, 14, 0.3], [640, 80, 0.16]].forEach(([r, b, a]) => { k.strokeStyle = `rgba(255,255,255,${a})`; k.lineWidth = b; k.beginPath(); k.arc(512, 512, r, 0, 7); k.stroke(); });
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const wand = new THREE.Mesh(new THREE.PlaneGeometry(38, 38), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); wand.position.set(0, 1.2, -4); g.add(wand);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const wand = new THREE.Mesh(new THREE.PlaneGeometry(38, 38), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); wand.position.set(0, 1.2, -4); g.add(wand); const boden = new THREE.Mesh(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc400, fog: false, toneMapped: false })); boden.position.set(0, -8.6, 10); g.add(boden); // verdeckt das Wasser vor der Wand
     const s = sammler(), podest = (x, y, z, r, farbe) => { s.form(new THREE.CylinderGeometry(r * 0.92, r * 0.92, 9, 36), farbe, lage(x, y - 5, z)); for (let i = 0; i < 4; i++) s.form(new THREE.TorusGeometry(r * 0.92, 0.07, 8, 40).rotateX(Math.PI / 2), FARBEN.weiss, lage(x, y - 1.5 - i * 1.3, z)); s.form(new THREE.CylinderGeometry(r, r, 0.5, 40), farbe, lage(x, y - 0.42, z)); s.form(new THREE.TorusGeometry(r - 0.1, 0.17, 12, 44).rotateX(Math.PI / 2), farbe, lage(x, y - 0.17, z)); };
     podest(0, 0, 0.6, 1.45, 0xff3d9a); podest(-2.45, -0.75, -0.3, 1.05, 0x27b4f0); podest(2.45, -0.75, -0.3, 1.05, 0x7a4ad8); const p = s.netz(); p.receiveShadow = p.castShadow = true; g.add(p);
     stelle(0, 0, 0.6); f.rotation.y = Math.PI;
@@ -309,7 +312,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle, lobby, lobbyTakt,
+    stelle, lobby, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, stelle, springe, renne, falle, trabe, flaeche, mitte }), jagd: eierjagd({ welt, bewege, stelle }),
     bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.'], sturz: 'Platsch!' },
     tueren: { baue: tueren, plaetze: 3, tipp: 'Tippe auf die richtige Tür', schritte: ['Lies oben die Aufgabe.', 'Tippe auf die Tür mit der richtigen Antwort.', 'Nur die richtige Tür geht auf. An den anderen prallst du ab.'], sturz: 'Rumms!' },
     inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen.'], sturz: 'Platsch!' },

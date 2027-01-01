@@ -1,13 +1,19 @@
 # Platsch! Die Lernshow
 
-3D-Lernspiel für den Unterricht. Vier Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit:
+3D-Lernspiel für den Unterricht. Zehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit:
 
 - **Glasbrücke:** Nur die richtige Platte trägt.
 - **Türenlauf:** Nur die richtige Tür geht auf.
 - **Dünnes Eis:** Frei über das Eis laufen. Nur Schollen mit richtigen Antworten halten.
 - **Sprungturm:** Das richtige Trampolin katapultiert ein Stockwerk höher.
+- **Rotes Licht:** Stimmt die Aussage, wird gerannt. Stimmt sie nicht, heißt es stehen bleiben.
+- **Rollende Steine:** Rechtzeitig auf die richtige Spur wechseln.
+- **Irrgarten:** An jeder Kreuzung den richtigen Weg wählen. Aufgaben können hier aufeinander aufbauen.
+- **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.
+- **Eierjagd:** Frei durch eine Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen. Drei Computerfiguren spielen mit.
+- **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show.
 
-Jedes Thema lässt sich auch einzeln mit jedem Spiel üben.
+Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, die Eierjagd Nester. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 

@@ -3,12 +3,23 @@ const text = v => typeof v === 'string' || typeof v === 'number' ? String(v).rep
 const zahl = (v, standard, min, max) => { const z = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(z) ? Math.min(max, Math.max(min, z)) : standard; };
 const liste = v => Array.isArray(v) ? v : [];
 
-export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Dünnes Eis', turm: 'Sprungturm' };
+export const SPIELE = { bruecke: 'Glasbrücke', tueren: 'Türenlauf', inseln: 'Dünnes Eis', turm: 'Sprungturm', licht: 'Rotes Licht', steine: 'Rollende Steine', irrgarten: 'Irrgarten', bauen: 'Brückenbauer', jagd: 'Eierjagd', krone: 'Kronenturm' };
+// Die meisten Spiele nutzen Paare aus richtiger und falscher Antwort. Zwei Spiele brauchen eigene Aufgaben:
+// folgen (Brückenbauer): Teile in der richtigen Reihenfolge. belege (Eierjagd): Name eines Nests mit seinen Eiern. Stehen auch unpassende Eier dabei, ist es eine Aussage mit den Nestern „Passt“ und „Passt nicht“
+const teile = (t, zeichen) => Array.isArray(t) ? t.map(text).filter(Boolean) : text(t).split(zeichen).map(x => x.trim()).filter(Boolean);
+export const neueFolge = (f = {}) => ({ frage: text(f?.frage), teile: teile(f?.teile, '>').slice(0, 6) });
+export const neuerBeleg = (b = {}) => ({ frage: text(b?.frage), passend: teile(b?.passend, ';').slice(0, 8), unpassend: teile(b?.unpassend, ';').slice(0, 8) });
+const folgeGut = f => f.frage && f.teile.length >= 3, belegGut = b => b.frage && b.passend.length >= 2 && b.unpassend.length !== 1;
+// Im Editor steht eine Aufgabe pro Zeile, die Felder trennt ein senkrechter Strich
+const zeilen = (t, fn) => t.split(/\r?\n/).filter(z => z.trim()).map(z => fn(z.split('|').map(x => x.trim())));
+export const ausFolgen = t => zeilen(t, ([frage, teile]) => neueFolge({ frage, teile })), ausBelegen = t => zeilen(t, ([frage, passend, unpassend]) => neuerBeleg({ frage, passend, unpassend }));
+export const folgenText = l => l.map(f => `${f.frage} | ${f.teile.join(' > ')}`).join('\n'), belegeText = l => l.map(b => [b.frage, b.passend.join('; '), b.unpassend.join('; ')].filter((x, i) => i < 2 || x).join(' | ')).join('\n');
 
 export const neuesPaar = (p = {}) => ({ richtig: text(p?.richtig), richtigLoesung: text(p?.richtigLoesung), falsch: text(p?.falsch), falschLoesung: text(p?.falschLoesung), falsch2: text(p?.falsch2), frage: text(p?.frage), hinweis: text(p?.hinweis) });
 export const neuesLevel = (l = {}, nr = 1) => ({
   name: text(l?.name) || `Level ${nr}`, beschreibung: text(l?.beschreibung),
-  reihen: Math.round(zahl(l?.reihen, 8, 1, 20)), zeitlimit: zahl(l?.zeitlimit, 0, 0, 900), paare: liste(l?.paare).map(neuesPaar)
+  reihen: Math.round(zahl(l?.reihen, 8, 1, 20)), zeitlimit: zahl(l?.zeitlimit, 0, 0, 900), paare: liste(l?.paare).map(neuesPaar),
+  folgen: liste(l?.folgen).map(neueFolge), belege: liste(l?.belege).map(neuerBeleg), kette: l?.kette === true // kette: feste Reihenfolge im Irrgarten
 });
 export const neuerSatz = (s = {}) => ({
   id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), aufgabe: text(s?.aufgabe),
@@ -20,7 +31,29 @@ export const istLeer = p => !p.richtig && !p.falsch && !p.richtigLoesung && !p.f
 // Eine Show reiht Runden aneinander. thema ist die Kennung eines Themas, level 0 mischt alle seine Level
 export const neueRunde = (x = {}) => ({ spiel: SPIELE[x?.spiel] ? x.spiel : 'bruecke', thema: text(x?.thema), level: Math.round(zahl(x?.level, 0, 0, 50)), aufgaben: Math.round(zahl(x?.aufgaben, 6, 1, 20)) });
 export const neueShow = (s = {}) => ({ id: kennung(text(s?.id)), fach: text(s?.fach), jahrgang: text(s?.jahrgang), titel: text(s?.titel), beschreibung: text(s?.beschreibung), runden: liste(s?.runden).map(neueRunde) });
-export const rundenPaare = (satz, level) => (level ? [satz.level[level - 1]].filter(Boolean) : satz.level).flatMap(l => l.paare).filter(p => p.richtig && p.falsch);
+// Alle Aufgaben, die ein Spiel aus einem Thema ziehen kann. Ohne Ergebnis passt das Thema nicht zum Spiel
+export function rundenPaare(satz, level, spiel = '') {
+  const l = level ? [satz.level[level - 1]].filter(Boolean) : satz.level, paare = l.flatMap(x => x.paare).filter(p => p.richtig && p.falsch);
+  if (spiel === 'bauen') return l.flatMap(x => x.folgen).filter(folgeGut).map(f => ({ ...f, richtig: f.teile.join(' → '), falsch: '', hinweis: '' }));
+  if (spiel === 'jagd') return jagden(satz, l.flatMap(x => x.belege).filter(belegGut), paare);
+  return paare;
+}
+// Eierjagd: Jede Jagd hat eine Frage und 2 bis 4 Nester. Eier, die in mehrere Nester gehören, fallen weg
+const jagd = (frage, nester) => ({ frage, nester, richtig: nester.map(n => n.name).join(', '), falsch: '', hinweis: '' });
+function jagden(satz, belege, paare) {
+  const aus = [], eigene = belege.filter(b => !b.unpassend.length), mehrfach = t => eigene.filter(b => b.passend.includes(t)).length > 1;
+  const ei = (text, name, paar) => ({ text, paar: paar || { richtig: name, falsch: '', frage: text, hinweis: '' } });
+  const namen = eigene.map(b => ({ name: b.frage, eier: b.passend.filter(t => !mehrfach(t)).map(t => ei(t, b.frage)) })).filter(n => n.eier.length);
+  if (namen.length > 1) aus.push(jagd('Wohin gehört das?', namen));
+  for (const b of belege) if (b.unpassend.length) aus.push(jagd(b.frage, [{ name: 'Passt', eier: b.passend.map(t => ei(t, 'Passt')) }, { name: 'Passt nicht', eier: b.unpassend.map(t => ei(t, 'Passt nicht')) }]));
+  if (aus.length) return aus;
+  // Ohne eigene Nester entstehen sie aus den Aufgabenpaaren: jede häufige Antwort wird ein Nest
+  const mit = paare.filter(p => p.frage), ohne = paare.filter(p => !p.frage), antworten = [...new Set(mit.map(p => p.richtig))];
+  const nester = antworten.map(name => ({ name, eier: mit.filter(p => p.richtig === name && !mit.some(q => q.frage === p.frage && q.richtig !== name)).map(p => ei(p.frage, name, p)) })).filter(n => n.eier.length > 1);
+  if (nester.length > 1) aus.push(jagd(satz.aufgabe, nester));
+  if (ohne.length > 1) aus.push(jagd(satz.aufgabe, [{ name: 'Passt', eier: ohne.map(p => ei(p.richtig, 'Passt', p)) }, { name: 'Passt nicht', eier: ohne.flatMap(p => [p.falsch, p.falsch2].filter(Boolean).map(t => ei(t, 'Passt nicht', p))) }]));
+  return aus;
+}
 
 // Kennung für den Direktlink, z. B. "das oder dass?" -> das-oder-dass
 export function kennung(t) {
@@ -61,7 +94,10 @@ export function pruefe(satz) {
   if (!satz.level.length) fehler.push('Es gibt noch kein Level.');
   satz.level.forEach((l, i) => {
     const wo = l.name.trim() || `Level ${i + 1}`, paare = l.paare.map((p, z) => [p, z + 1]).filter(([p]) => !istLeer(p));
-    if (!paare.length) { fehler.push(`${wo}: Es gibt noch keine Aufgaben.`); return; }
+    l.folgen.forEach((f, z) => { if (!folgeGut(f)) fehler.push(`${wo}, Brückenbauer, Zeile ${z + 1}: Es braucht eine Frage und mindestens 3 Teile.`); });
+    l.belege.forEach((b, z) => { if (!belegGut(b)) fehler.push(`${wo}, Eierjagd, Zeile ${z + 1}: Es braucht einen Namen und mindestens 2 Eier. Unpassende Eier sind freiwillig, dann aber auch mindestens 2.`); });
+    if (l.belege.length === 1 && !l.belege[0].unpassend.length) fehler.push(`${wo}, Eierjagd: Es braucht mindestens 2 Nester.`);
+    if (!paare.length) { if (!l.folgen.length && !l.belege.length) fehler.push(`${wo}: Es gibt noch keine Aufgaben.`); return; }
     paare.forEach(([p, z]) => {
       const a = p.richtig.trim(), b = p.falsch.trim();
       if (!a || !b) fehler.push(`${wo}, Zeile ${z}: Die ${a ? 'falsche' : 'richtige'} Antwort fehlt.`);
@@ -81,10 +117,10 @@ export function pruefeShow(show, saetze) {
   if (!show.fach.trim()) fehler.push('Das Fach fehlt.');
   if (!show.runden.length) fehler.push('Es gibt noch keine Runde.');
   show.runden.forEach((x, i) => {
-    const satz = saetze.find(s => s.id === x.thema), n = satz ? rundenPaare(satz, x.level).length : 0;
+    const satz = saetze.find(s => s.id === x.thema), eigen = ['bauen', 'jagd'].includes(x.spiel), n = satz ? rundenPaare(satz, x.level, x.spiel).length : 0;
     if (!satz) fehler.push(`Runde ${i + 1}: Wähle ein Thema.`);
-    else if (!n) fehler.push(`Runde ${i + 1}: Dieses Thema hat noch keine Aufgaben.`);
-    else if (n < x.aufgaben) hinweise.push(`Runde ${i + 1}: Nur ${n} Aufgaben vorhanden. Einige kommen mehrfach vor.`);
+    else if (!n) fehler.push(`Runde ${i + 1}: Dieses Thema hat keine Aufgaben für ${SPIELE[x.spiel]}.`);
+    else if (n < x.aufgaben && !eigen) hinweise.push(`Runde ${i + 1}: Nur ${n} Aufgaben vorhanden. Einige kommen mehrfach vor.`);
   });
   return { fehler, hinweise };
 }
@@ -116,25 +152,37 @@ ${Array.from({ length: Math.min(2, teile) }, (_, i) => `
 FRAGE: Arbeitsauftrag, der für alle Aufgaben dieser Übung gilt, höchstens 60 Zeichen
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung`).join('\n')}${teile > 2 ? '\n\nund so weiter für alle Übungen.' : ''}
-
+${teile > 1 ? `
+Danach folgen Aufgaben zu größeren Zusammenhängen des Themas, je 4 Zeilen:
+REIHENFOLGE: Frage | erster Teil > zweiter Teil > dritter Teil > vierter Teil
+NEST: Name der Gruppe | Beispiel; Beispiel; Beispiel; Beispiel; Beispiel; Beispiel
+` : ''}
 Beispiel für eine Aufgabenzeile:
 dass | das | weil | Ich glaube, ___ es morgen regnet. | „Dieses“ passt nicht, also „dass“.
 
 Regeln:
 - Jede Antwort hat höchstens 20 Zeichen, am besten nur ein bis zwei Wörter.
 - Satz oder Frage hat höchstens 80 Zeichen. Eine Lücke schreibst du als ___ (drei Unterstriche).
-- Genau eine Antwort ist richtig. Die falschen Antworten sind typische Fehler und eindeutig falsch.
+${teile > 1 ? '- REIHENFOLGE: 3 bis 6 Teile mit höchstens 30 Zeichen. Nur eine einzige Reihenfolge ist richtig, zum Beispiel ein Ablauf, ein Aufbau oder eine Zeitfolge.\n- NEST: Die 4 Gruppen gehören zusammen und haben Namen mit höchstens 20 Zeichen. Jedes Beispiel hat höchstens 30 Zeichen und passt eindeutig in nur eine der 4 Gruppen.\n' : ''}- Genau eine Antwort ist richtig. Die falschen Antworten sind typische Fehler und eindeutig falsch.
 - Die richtige Antwort darf nicht an ihrer Länge erkennbar sein.
 - Die Erklärung hat höchstens 90 Zeichen und ist für Klasse ${klasse} verständlich.
 - Benutze den senkrechten Strich | nur als Trennzeichen.
 - Prüfe am Ende jede Aufgabe noch einmal auf Richtigkeit.`;
 }
+// Passende Runden zu den Themen einer KI-Antwort: erst schnelle Spiele, dann Zusammenhänge, am Ende das Finale
+export function rundenFuer(saetze) {
+  const schnell = ['bruecke', 'tueren', 'inseln', 'turm'], r = saetze.filter(s => s.level[0].paare.length).map((s, i) => ({ spiel: schnell[i % 4], thema: s.id, aufgaben: Math.min(6, s.level[0].paare.length) }));
+  saetze.forEach(s => { if (s.level[0].folgen.length) r.push({ spiel: 'bauen', thema: s.id, aufgaben: 3 }); if (s.level[0].belege.length) r.push({ spiel: 'jagd', thema: s.id, aufgaben: 6 }); });
+  if (r.length > 1 && r[0].spiel === 'bruecke') r.push({ spiel: 'krone', thema: r[0].thema, aufgaben: 6 }); return r;
+}
 // Liest die Antwort der KI. Verträgt auch Aufzählungszeichen, Fettschrift und Tabellenrahmen
 export function ausKi(t, { fach, klasse, thema }) {
-  const saetze = []; let titel = '', satz = null, verworfen = 0;
+  const saetze = [], folgen = [], belege = []; let titel = '', satz = null, verworfen = 0;
   const beginne = name => { satz = neuerSatz({ fach, jahrgang: klasse, titel: name, level: [{ beschreibung: 'Ohne Zeitlimit' }] }); saetze.push(satz); };
   for (const roh of t.split(/\r?\n/)) {
     const z = roh.replace(/\*\*|`/g, '').replace(/^\s*(?:[-*•#>]+|\d+[.)])\s+/, '').trim(); if (!z || /^[|\s:-]+$/.test(z)) continue;
+    const gross = z.match(/^(REIHENFOLGE|BELEGE|NEST)(?:\s*\d+)?\s*:\s*(.+)$/i);
+    if (gross) { const b = !/^r/i.test(gross[1]), [x] = b ? ausBelegen(gross[2]) : ausFolgen(gross[2]); if (b ? belegGut(x) : folgeGut(x)) (b ? belege : folgen).push(x); else verworfen++; continue; }
     const kopf = z.match(/^(SHOW|ÜBUNG|UEBUNG|FRAGE)(?:\s*\d+)?\s*:\s*(.*)$/i);
     if (kopf) { const art = kopf[1].toUpperCase(); if (art === 'SHOW') titel = text(kopf[2]); else if (art === 'FRAGE') { if (!satz) beginne(thema); satz.aufgabe = text(kopf[2]); } else beginne(text(kopf[2]) || thema); continue; }
     if (!z.includes('|')) continue;
@@ -145,6 +193,7 @@ export function ausKi(t, { fach, klasse, thema }) {
     if (!satz) beginne(thema); satz.level[0].paare.push(p);
   }
   const gut = saetze.filter(s => s.level[0].paare.length); gut.forEach(s => { s.level[0].reihen = Math.min(8, s.level[0].paare.length); if (!s.aufgabe) s.aufgabe = 'Welche Antwort ist richtig?'; });
+  if (folgen.length || belege.length) gut.push(neuerSatz({ fach, jahrgang: klasse, titel: `${thema}: Zusammenhänge`, level: [{ beschreibung: 'Brückenbauer und Eierjagd', reihen: 4, folgen, belege }] }));
   return { titel: titel || thema, saetze: gut, verworfen };
 }
 

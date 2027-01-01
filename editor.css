@@ -74,3 +74,5 @@
   #editor .paar > :nth-child(7) { grid-column: 4; grid-row: 1; }
   #editor .extra { grid-column: 2 / 5; grid-template-columns: minmax(0, 1fr); }
 }
+#editor .zeilenfeld { display: block; margin: 18px 0; } #editor .zeilenfeld small { display: block; } #editor .zeilenfeld textarea { min-height: 110px; line-height: 1.5; resize: vertical; }
+#editor .haken { display: flex; gap: 12px; align-items: center; margin: 6px 0; min-height: 44px; } #editor .haken input { width: 24px; height: 24px; min-height: 0; margin: 0; flex: none; }
