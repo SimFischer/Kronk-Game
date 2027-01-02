@@ -1,4 +1,4 @@
-// Kronk, das Schulmaskottchen: die Körperform aller Figuren im Spiel. Nachgebaut nach den Zeichnungen in bilder/. Farben und Kleidung stehen in figur.js.
+// Kronk, das Schulmaskottchen: die Körperform aller Figuren im Spiel. Nachgebaut nach den Zeichnungen eines Kollegen, mit seiner Erlaubnis. Farben und Kleidung stehen in figur.js.
 import * as THREE from './vendor/three.module.js';
 
 const PI = Math.PI;

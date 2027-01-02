@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=25';
-import { erstelleSpiele } from './spiele.js?v=25';
-import { NESTFARBEN } from './eierjagd.js?v=25';
-import { erstelleRaum } from './raum.js?v=25';
-import { juble } from './figur.js?v=25';
-import { ladeModelle } from './modelle.js?v=25';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=25';
+import { erstelleWelt } from './welt.js?v=26';
+import { erstelleSpiele } from './spiele.js?v=26';
+import { NESTFARBEN } from './eierjagd.js?v=26';
+import { erstelleRaum } from './raum.js?v=26';
+import { juble } from './figur.js?v=26';
+import { ladeModelle } from './modelle.js?v=26';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=26';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -49,7 +49,6 @@ function rufe(text, s = 0.9) { clearTimeout(rufEnde); $('ruf').replaceChildren(e
 let meldungEnde;
 function melde(text, s = 1.8) { $('meldung').textContent = text; $('meldung').classList.add('an'); clearTimeout(meldungEnde); meldungEnde = setTimeout(() => $('meldung').classList.remove('an'), s * 1000); }
 // Die Originalzeichnungen von Kronk auf einem weißen Aufkleber
-function kronkbild(datei, text) { const d = el('div', '', 'kronkbild'), i = new Image(); i.src = `bilder/${datei}.png`; i.alt = text; d.append(i); return d; }
 function dialog(titel, teile, knoepfe, art = '') {
   $('dialog').className = 'schirm ' + art; // 'unten': Rückmeldung am Rand, das Spielfeld bleibt sichtbar
   $('meldung').classList.remove('an');
@@ -90,7 +89,7 @@ function chips(werte, fn) { const d = el('div', '', 'chips'); d.append(...werte.
 function waehleKlasse() {
   const reihe = (name, kinder) => { const d = el('div', '', 'reihe'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); d.append(el('span', name), kinder); return d; };
   const neu = w => { setzeWahl(w); zeigeMenue(); waehleKlasse(); }, stufen = klassenIn(wahl.fach);
-  dialog('Wer spielt?', [kronkbild('kronk-moin', 'Kronk sagt Moin'), reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [k < 11 ? String(k) : stufenName(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
+  dialog('Wer spielt?', [reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [k < 11 ? String(k) : stufenName(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
 }
 let showNr = 0;
 function zeigePult(shows) {
@@ -372,7 +371,7 @@ async function ziel() {
   const alt = bestzeit(programm.schluessel), rekord = alt === null || summe < alt; if (rekord && !probe && !l.verpasst) merke(programm.schluessel, summe);
   const stuerze = programm.ergebnisse.reduce((a, e) => a + e.stuerze, 0), teile = [werte([[`${zahl(summe)} s`, l.verpasst ? 'Gesamtzeit' : rekord ? 'Neue Bestzeit' : `Bestzeit ${zahl(alt)} s`], [String(stuerze), 'Fehler'], ...(!programm.show && l.platz ? [[`${l.platz}.`, 'Platz']] : [])])];
   if (programm.show) { const t = el('ol', '', 'runden'); programm.ergebnisse.forEach(e => { const z = el('li'); z.append(marke(e.spiel), SPIELE[e.spiel], el('strong', `${e.platz ? e.platz + '. Platz\n' : ''}${zahl(e.zeit)} s`)); t.append(z); }); teile.push(t); }
-  dialog(l.verpasst ? 'Krone verpasst!' : programm.show ? 'Show geschafft!' : 'Geschafft!', [...(programm.show && !l.verpasst && !kl ? [kronkbild('kronk-tschuess', 'Kronk sagt Tschüß')] : []), ...teile, ...zusatz, ...lohn, ...tabelle, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
+  dialog(l.verpasst ? 'Krone verpasst!' : programm.show ? 'Show geschafft!' : 'Geschafft!', [...teile, ...zusatz, ...lohn, ...tabelle, ...uebungsliste(programm.ergebnisse.map(e => e.fehler))],
     kl ? [['Zur Bestenliste', kl.weiter]] : [...(nochmal && programm.show ? [nochmal] : []), ...(programm.weiter ? [programm.weiter] : []), [programm.show ? 'Neue Show' : 'Noch einmal', programm.nochmal, !!programm.weiter || !!(nochmal && programm.show)], [menueText(), zeigeMenue, true]]);
 }
 
@@ -398,7 +397,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=25');
+    const { erstelleEditor } = await import('./editor.js?v=26');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -476,7 +475,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=25').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=26').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

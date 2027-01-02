@@ -1,8 +1,8 @@
 // Kronenturm, das Finale: Der Weg windet sich außen um den Turm nach oben. Springen, ausweichen und an jedem Tor eine andere Aufgabe lösen.
 // Gerechnet wird auf einer geraden Bahn: s = Weg nach vorn, v = quer, h = Höhe über dem Boden. ort() wickelt sie um den Turm.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=25';
-import { zufall, klemme, renngruppe } from './rennen.js?v=25';
+import { FARBEN } from './welt.js?v=26';
+import { zufall, klemme, renngruppe } from './rennen.js?v=26';
 
 const RM = 17, BREIT = 7.4, STEIG = 0.11, MZ = 42, ETAGE = 40, V = BREIT / 2 - 0.55, FELDER = [0x1b6fe0, 0xe0304f, 0x1f9d57];
 // Lange Fachwörter bekommen eine Trennstelle, damit sie groß aufs Schild passen
