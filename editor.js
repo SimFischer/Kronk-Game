@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, SPIELE } from './aufgaben.js?v=12';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, SPIELE } from './aufgaben.js?v=13';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -160,7 +160,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       fuegeHinzu({ saetze: d.saetze, shows: s }); satzNr = anfang; levelNr = 0; showNr = -1; zuThema(d.saetze[0]);
     });
     wurzel.scrollTop = 0; ki.thema = ki.wunsch = '';
-    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length + x.level[0].folgen.length + x.level[0].belege.length, 0);
+    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length + x.level[0].folgen.length + x.level[0].kommas.length + x.level[0].belege.length, 0);
     dialog('Übernommen', [el('p', {}, `${n} Aufgaben in ${d.saetze.length === 1 ? 'einem Thema' : d.saetze.length + ' Themen'}${d.verworfen ? `. ${d.verworfen} unvollständige Zeilen wurden ausgelassen` : ''}.`), el('ul', { className: 'ueben' }, ...d.saetze.map(x => el('li', {}, x.titel))), el('p', {}, 'Noch ist alles versteckt. Lies die Aufgaben durch und schalte sie dann frei.')], [['Verstanden', () => {}]]);
   }
 
@@ -199,7 +199,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   // ---- Seiten ----
   const knopfMitBild = (spiel, text, onclick, rest = {}) => el('button', { onclick, className: 'spielkarte', ...rest }, marke(spiel), el('b', {}, text));
   const anzahl = (n, eins, viele) => `${n || 'Keine'} ${n === 1 ? eins : viele}`;
-  const aufgabenVon = s => s.level.reduce((a, l) => a + l.paare.filter(p => !istLeer(p)).length + l.folgen.length + l.belege.length, 0);
+  const aufgabenVon = s => s.level.reduce((a, l) => a + l.paare.filter(p => !istLeer(p)).length + l.folgen.length + l.belege.length + l.kommas.length, 0);
   const kopfzeile = (titel, hilfe) => el('div', { className: 'titel' }, el('h2', {}, titel), hilfe ? el('p', { className: 'hilfe' }, hilfe) : null);
 
   function klassenSeite() {
@@ -277,6 +277,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
         el('div', { className: 'leiste' }, knopf('Neue Zeile', () => { aendere(() => l.paare.push(neuesPaar())); [...wurzel.querySelectorAll('.paar:not(.kopf)')].at(-1).querySelector('input').focus(); }, ''), knopf('Liste einfügen', einfuegen)),
         el('p', { className: 'hilfe' }, 'Die Lösungsform ist freiwillig und erscheint nach der Antwort, zum Beispiel „lief“ zu „laufen“.')),
       klappe('folgen', `Reihenfolgen für den Brückenbauer (${l.folgen.length})`, zeilenfeld(l, 'folgen', 'Eine pro Zeile', 'Frage | erster Teil > zweiter Teil > dritter Teil. 3 bis 6 Teile.', 'Ordne das klassische Drama: | Exposition > Höhepunkt > Katastrophe', ausFolgen, folgenText)),
+      klappe('kommas', `Sätze für den Kommasprung (${l.kommas.length})`, zeilenfeld(l, 'kommas', 'Ein Satz pro Zeile', 'Satz mit allen Kommas | kurze Erklärung. 4 bis 16 Wörter. Für die Auswahl einer Schreibung steht die richtige vorn: {dass/das}', 'Ich hoffe, {dass/das} du kommst. | Der Nebensatz wird mit Komma abgetrennt.', ausKommas, kommasText)),
       klappe('belege', `Nester für die Eierjagd (${l.belege.length})`, zeilenfeld(l, 'belege', 'Ein Nest pro Zeile', 'Name | Ei; Ei; Ei. Gut sind 2 bis 4 Nester mit je 4 bis 8 Eiern. Bleibt das Feld leer, entstehen die Nester aus den Aufgaben oben.', 'Präpositionen | unter; neben; zwischen; hinter\nKonjunktionen | und; weil; obwohl; sondern', ausBelegen, belegeText)),
       klappe('level', 'Dieses Level einstellen', el('div', { className: 'felder' },
         feld('Name', '', eingabe(l, 'name', { id: 'e-lname', nachher: () => { wurzel.querySelectorAll('.reiter button')[levelNr].textContent = l.name || `Level ${levelNr + 1}`; } })), feld('Kurzbeschreibung', '', eingabe(l, 'beschreibung', { id: 'e-lbes' })),

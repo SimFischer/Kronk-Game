@@ -1,6 +1,7 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=12';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=13';
+import { baueKronk } from './kronk.js?v=13';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
@@ -47,12 +48,12 @@ const gurtform = new THREE.TorusGeometry(0.535, 0.075, 12, 40).rotateX(Math.PI /
 export function baueFigur(farbe) {
   const aussen = new THREE.Group(), g = new THREE.Group(), haut = new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.38 }); aussen.add(g);
   const netz = (geo, mat, x, y, z, e = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; e.add(m); return m; };
-  const leib = netz(leibform, haut, 0, 0, 0); netz(gesichtform, weiss, 0, 0, 0).castShadow = false; netz(gurtform, weiss, 0, 0.82, 0);
-  [-0.27, 0.27].forEach(w => { const a = netz(augenform, tinte, ...aufHaut(w, AUGE, 0.035)); a.scale.set(1, 1.6, 0.5); a.rotation.y = -w; a.castShadow = false; });
+  const leib = netz(leibform, haut, 0, 0, 0), gesicht = [netz(gesichtform, weiss, 0, 0, 0), netz(gurtform, weiss, 0, 0.82, 0)]; gesicht[0].castShadow = false;
+  [-0.27, 0.27].forEach(w => { const a = netz(augenform, tinte, ...aufHaut(w, AUGE, 0.035)); a.scale.set(1, 1.6, 0.5); a.rotation.y = -w; a.castShadow = false; gesicht.push(a); });
   const glieder = [], arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.5, 1.14, 0); glieder.push(netz(armform, haut, s * 0.08, -0.24, 0, a)); g.add(a); a.userData.s = s; return a; });
   const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * 0.24, 0.46, 0); glieder.push(netz(beinform, haut, 0, -0.18, 0, b)); g.add(b); return b; });
   const kamm = baueKamm(GOLD); g.add(kamm);
-  aussen.userData = { koerper: g, haut, leib, glieder, kamm, arme: w => arme.forEach(a => { a.rotation.z = a.userData.s * w; }), beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
+  aussen.userData = { koerper: g, haut, leib, glieder, gesicht, kamm, arme: w => { arme.forEach(a => { a.rotation.z = a.userData.s * w; }); aussen.userData.kronk?.schnabel(w); }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
   aussen.userData.arme(0.3); return aussen;
 }
 // Der Kamm läuft in einem Bogen über den Kopf
@@ -214,14 +215,16 @@ const RUECKEN = {
 
 // Kleidet eine Figur ein. Mehrfacher Aufruf tauscht die alten Teile aus
 export function zieheAn(figur, stil) {
-  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], gold = ton === 'gold';
+  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], gold = ton === 'gold', kronk = ton === 'kronk';
   if (v.kleidung) { v.koerper.remove(v.kleidung); v.kleidung.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); if (o.material !== v.haut) o.material?.dispose(); }); }
   v.eigen?.forEach(m => { m.map?.dispose(); m.dispose(); });
-  const male = MALE[muster], bild = male && leinwand(B, H, k => { k.fillStyle = gold ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, gold ? '#c98a10' : css(akzent)); });
-  const haut = gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold') }) : new THREE.MeshStandardMaterial({ color: muster === 9 ? 0x4a2aa8 : ton, roughness: 0.38 });
+  const male = !kronk && MALE[muster], bild = male && leinwand(B, H, k => { k.fillStyle = gold ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, gold ? '#c98a10' : css(akzent)); });
+  const haut = gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold') }) : new THREE.MeshStandardMaterial({ color: kronk ? 0x1b1a1d : muster === 9 ? 0x4a2aa8 : ton, roughness: 0.38 });
   const leib = !bild ? haut : gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold'), map: bild }) : new THREE.MeshStandardMaterial({ map: bild, roughness: 0.38 });
   v.haut = haut; v.eigen = [...new Set([haut, leib])]; v.leib.material = leib; v.glieder.forEach(m => { m.material = haut; });
-  const g = v.kleidung = new THREE.Group(); v.koerper.add(g); v.kamm.visible = hut === 0; v.kamm.children.forEach(k => k.material.color.setHex(akzent));
+  const g = v.kleidung = new THREE.Group(); v.koerper.add(g); v.kamm.visible = hut === 0 && !kronk; if (kronk && !v.kronk) { v.kronk = baueKronk(v); v.kronk.schnabel(0.3); }
+  [v.leib, ...v.glieder, ...v.gesicht].forEach(m => { m.visible = !kronk; }); if (v.kronk) { v.kronk.zeige(kronk); v.kronk.an = kronk; v.kronk.schopf.visible = kronk && hut === 0; v.kronk.schwanz.visible = kronk && ruecken === 0; }
+  v.kamm.children.forEach(k => k.material.color.setHex(akzent));
   const h = new THREE.Group(); h.haut = haut; h.position.set(0, 1.585, 0.02); h.rotation.x = 0.08; g.add(h); HUETE[hut]?.(h, { akzent }); BRILLEN[brille]?.(g, { akzent }); RUECKEN[ruecken]?.(g, { akzent });
   v.mehr = [0, 0, 0.55, 0.15, 0.4, 0, 0, 0.15, 0, 0, 0.15, 0, 0, 0.1, 0][hut] || 0; // so viel höher sitzt das Namensschild
 }

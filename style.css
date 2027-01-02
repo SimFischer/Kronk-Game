@@ -69,6 +69,10 @@ button.schlicht { --f: var(--blau); }
 #meldung.an { opacity: 1; transform: translate(-50%, 0); }
 #vorlesen { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 #antworten { display: none; }
+#antworten.immer:not(:empty) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 16px; width: min(560px, calc(100% - 28px)); pointer-events: auto; touch-action: manipulation; }
+#antworten.immer button { min-height: 66px; font-size: 24px; text-transform: none; }
+@media (orientation: landscape) and (max-height: 520px) { #antworten.immer button { min-height: 46px; font-size: 19px; } }
+#frage .hier { color: var(--tinte); background: var(--gelb); border-radius: 7px; padding: 0 .18em; } #frage .spaeter { opacity: .78; } #frage .komma { color: var(--gelb); font-size: 1.25em; line-height: .5; }
 
 /* Zuruf: Countdown als Zahl, Ergebnis als Band über das ganze Bild */
 #ruf { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; overflow: hidden; pointer-events: none; font-size: clamp(90px, 20vw, 230px); font-weight: 900; line-height: 1; text-align: center; color: var(--weiss); -webkit-text-stroke: .13em var(--pink); paint-order: stroke fill; }
@@ -120,7 +124,7 @@ button.schlicht { --f: var(--blau); }
 /* ---- Einzeln üben ---- */
 #ueben { background: var(--ringe), linear-gradient(#ffc400, #ffd75e); gap: 20px; padding-top: calc(88px + env(safe-area-inset-top, 0px)); }
 #ueben.direkt { padding-top: 24px; }
-#spielwahl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; width: min(960px, 100%); }
+#spielwahl { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; width: min(1060px, 100%); }
 #spielwahl button { padding: 8px 8px 12px; font-size: clamp(15px, 1.9vw, 19px); line-height: 1.1; text-shadow: none; }
 #spielwahl button::before { transform: none; background: var(--cyan); border-radius: 14px; }
 #spielwahl b { display: block; padding: 2px 0 8px; margin-bottom: 7px; color: var(--tinte); border-bottom: 3px solid var(--weiss); }
@@ -162,6 +166,8 @@ button.schlicht { --f: var(--blau); }
 .karte h2::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--zacken), var(--pink); border: 5px solid var(--weiss); border-radius: 10px; box-shadow: var(--schlag); transform: skewX(-9deg); }
 .karte p { margin: 9px 0; }
 #dialog.unten { background: none; }
+.kronkbild { width: 168px; height: 168px; margin: 4px auto 12px; display: grid; place-items: center; background: #fff; border-radius: 50%; border: 4px solid var(--tinte); } .kronkbild img { width: 80%; height: 80%; object-fit: contain; }
+@media (max-height: 520px) { .kronkbild { display: none; } }
 #dialog.unten .karte { margin-bottom: 8px; padding-top: 18px; padding-bottom: 20px; width: min(780px, 100%); animation: hoch .35s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes hoch { from { transform: translateY(70%); opacity: 0; } }
 #dialog.unten h2 { display: none; }
@@ -260,3 +266,15 @@ body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
 @media (max-width: 600px) { #platz .quote { display: block; margin: 0; } }
 @media (orientation: landscape) and (max-height: 520px) { #meldung, body:has(#springen:not([hidden])) #meldung { position: fixed; top: var(--oben, 90px); bottom: auto; font-size: 17px; padding: 5px 18px; } }
 #meldung, #frage { text-wrap: balance; }
+/* Bei vielen Shows nennt schon der markierte Knopf den Titel */
+#pult.mehrere h2 { display: none; }
+@media (max-width: 600px) {
+  #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 0; }
+  #pult.mehrere > .chips button { font-size: 14px; padding: 9px 4px; white-space: nowrap; }
+  #start:has(#pult.mehrere) { grid-template-rows: auto minmax(200px, 1fr) auto auto auto; }
+}
+@media (max-width: 600px) and (orientation: portrait) { #pult.mehrere .strecke { display: none; } #pult.mehrere > .chips { padding-bottom: 14px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 10px 0; }
+  #pult.mehrere > .chips button { font-size: 13px; min-height: 40px; padding: 2px 4px; white-space: nowrap; }
+}

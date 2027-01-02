@@ -84,6 +84,129 @@
       ]
     },
     {
+      "id": "komma-show",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Komma-Show",
+      "beschreibung": "",
+      "runden": [
+        {
+          "spiel": "komma",
+          "thema": "kommas-oberstufe",
+          "level": 1,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "tueren",
+          "thema": "kommas-oberstufe",
+          "level": 2,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "inseln",
+          "thema": "das-dass-oberstufe",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "komma",
+          "thema": "kommas-oberstufe",
+          "level": 3,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "jagd",
+          "thema": "das-dass-oberstufe",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "krone",
+          "thema": "das-dass-oberstufe",
+          "level": 0,
+          "aufgaben": 4
+        }
+      ]
+    },
+    {
+      "id": "rechtschreib-show",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Rechtschreib-Show",
+      "beschreibung": "",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 2,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "turm",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 3,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "licht",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "krone",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 0,
+          "aufgaben": 4
+        }
+      ]
+    },
+    {
+      "id": "satz-und-stil-show",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Satz-und-Stil-Show",
+      "beschreibung": "",
+      "runden": [
+        {
+          "spiel": "irrgarten",
+          "thema": "satzlogik-oberstufe",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "bauen",
+          "thema": "satzlogik-oberstufe",
+          "level": 0,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "turm",
+          "thema": "stilmittel-oberstufe",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "jagd",
+          "thema": "stilmittel-oberstufe",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "krone",
+          "thema": "stilmittel-oberstufe",
+          "level": 0,
+          "aufgaben": 4
+        }
+      ]
+    },
+    {
       "id": "epochen-show",
       "fach": "Deutsch",
       "jahrgang": "11-13",
@@ -932,6 +1055,1364 @@
                 "mutig",
                 "kalt",
                 "leise"
+              ],
+              "unpassend": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kommas-oberstufe",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Kommas sicher setzen",
+      "aufgabe": "Steht an der Stelle □ ein Komma?",
+      "kurz": "Komma bei □?",
+      "jaNein": "[Aufgabe] Bei □: [Antwort]?",
+      "lesezeit": 2,
+      "zeitstrafe": 5,
+      "sammeln": "Sammle Wörter, die vor sich ein Komma verlangen",
+      "level": [
+        {
+          "name": "Nebensätze",
+          "beschreibung": "Haupt- und Nebensatz trennen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Als der Vorhang fiel □ war es still.",
+              "hinweis": "Der Nebensatz mit „als“ endet hier."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Sie zweifelt □ ob er die Wahrheit sagt.",
+              "hinweis": "„ob“ leitet einen Nebensatz ein."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Der Roman, den wir lesen □ ist von 1929.",
+              "hinweis": "Der eingeschobene Relativsatz endet hier."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Die Frage □ warum er flieht, bleibt offen.",
+              "hinweis": "Der Nebensatz wird vorn und hinten abgetrennt."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Falls es regnet □ proben wir drinnen.",
+              "hinweis": "„falls“ leitet einen Nebensatz ein. Er endet hier."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Das ist die Stelle □ an der alles kippt.",
+              "hinweis": "Relativsatz: Das Komma steht vor der Präposition."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Er schweigt □ bis sie den Raum verlässt.",
+              "hinweis": "„bis“ leitet hier einen Nebensatz ein."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Nach der langen Pause □ ging es weiter.",
+              "hinweis": "Nur ein gebeugtes Verb: kein Nebensatz, kein Komma."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Wegen eines Staus □ kam er zu spät.",
+              "hinweis": "„wegen“ ist eine Präposition, kein Nebensatz."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Trotz aller Zweifel □ vertraut sie ihm.",
+              "hinweis": "„trotz“ ist eine Präposition, kein Nebensatz."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Der Held ist klüger □ als sein Gegner.",
+              "hinweis": "Vergleich ohne Verb: kein Komma vor „als“."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Sie spielt so gut □ wie ein Profi.",
+              "hinweis": "Vergleich ohne Verb: kein Komma vor „wie“."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Der Film war besser □ als ich dachte.",
+              "hinweis": "Nach „als“ folgt ein Satz mit Verb: Komma."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Im zweiten Akt des Dramas □ stirbt der König.",
+              "hinweis": "Ein langes Satzglied ist noch kein Nebensatz."
+            }
+          ],
+          "kommas": [
+            {
+              "satz": "Weil der Bus ausfiel, kamen wir zu spät zur Klausur.",
+              "hinweis": "Der Nebensatz mit „weil“ steht vorn und endet vor „kamen“."
+            },
+            {
+              "satz": "Ich schreibe morgen mit, obwohl ich kaum gelernt habe.",
+              "hinweis": "„obwohl“ leitet einen Nebensatz ein."
+            },
+            {
+              "satz": "Das Buch, das wir gerade lesen, spielt in Berlin.",
+              "hinweis": "Der Relativsatz ist eingeschoben: zwei Kommas."
+            },
+            {
+              "satz": "Sie fragte, ob die Abgabe noch verschoben wird.",
+              "hinweis": "„ob“ leitet einen indirekten Fragesatz ein."
+            },
+            {
+              "satz": "Wenn du Hilfe brauchst, melde dich einfach bei mir.",
+              "hinweis": "Der Nebensatz mit „wenn“ endet vor „melde“."
+            },
+            {
+              "satz": "Er weiß nicht, wie der Roman endet.",
+              "hinweis": "„wie“ leitet hier einen indirekten Fragesatz ein."
+            },
+            {
+              "satz": "Nachdem der Vorhang gefallen war, blieb das Publikum still.",
+              "hinweis": "Der Nebensatz endet nach dem gebeugten Verb „war“."
+            },
+            {
+              "satz": "Der Autor beschreibt eine Stadt, in der niemand schläft.",
+              "hinweis": "Das Komma steht vor der Präposition, nicht vor „der“."
+            },
+            {
+              "satz": "Trotz des starken Regens gingen wir ohne Schirm los.",
+              "hinweis": "Nur ein gebeugtes Verb: Der Satz braucht kein Komma."
+            },
+            {
+              "satz": "Nach dem Ende der Aufführung klatschte das ganze Haus.",
+              "hinweis": "Ein langes Satzglied am Anfang ist kein Nebensatz."
+            },
+            {
+              "satz": "Die Figur lügt, damit niemand die Wahrheit erfährt.",
+              "hinweis": "„damit“ leitet einen Nebensatz ein."
+            },
+            {
+              "satz": "Ich glaube ihr, weil sie Belege nennt, die überzeugen.",
+              "hinweis": "Zwei Nebensätze, jeder wird abgetrennt."
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Nebensatz",
+              "passend": [
+                "weil er müde ist",
+                "obwohl es regnet",
+                "wenn du willst",
+                "damit es klappt",
+                "nachdem sie ging"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Infinitivgruppe",
+              "passend": [
+                "um zu gewinnen",
+                "ohne zu zögern",
+                "statt zu schlafen",
+                "um es zu verstehen",
+                "anstatt zu fragen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Apposition",
+              "passend": [
+                "mein bester Freund",
+                "ein Roman von 1929",
+                "die neue Direktorin",
+                "der Autor des Dramas"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Aufzählung",
+              "passend": [
+                "rot, gelb und blau",
+                "Drama, Lyrik, Epik",
+                "laut, schnell, frech",
+                "Ort, Zeit und Figuren"
+              ],
+              "unpassend": []
+            }
+          ]
+        },
+        {
+          "name": "Infinitiv, Einschub, Aufzählung",
+          "beschreibung": "Gruppen und Zusätze abtrennen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Um Zeit zu sparen □ kürzte sie den Text.",
+              "hinweis": "Infinitivgruppe mit „um“: immer mit Komma."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Er hatte die Idee □ das Ende zu ändern.",
+              "hinweis": "Die Infinitivgruppe hängt von dem Nomen „Idee“ ab."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Sie träumt davon □ einmal Regie zu führen.",
+              "hinweis": "„davon“ kündigt die Infinitivgruppe an."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Frau Kranz □ unsere Trainerin, ist krank.",
+              "hinweis": "Die Apposition steht zwischen zwei Kommas."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Der Text ist kein Bericht □ sondern eine Satire.",
+              "hinweis": "Vor „sondern“ steht immer ein Komma."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Das Bild ist alt □ aber gut erhalten.",
+              "hinweis": "Vor „aber“ steht ein Komma."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Es war ein kalter □ dunkler Morgen.",
+              "hinweis": "Gleichrangige Adjektive: „und“ würde passen."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Je länger ich lese □ desto mehr verstehe ich.",
+              "hinweis": "„je … desto“ trennt Neben- und Hauptsatz."
+            },
+            {
+              "richtig": "Komma",
+              "falsch": "kein Komma",
+              "frage": "Ich lese viel □ besonders gern Krimis.",
+              "hinweis": "Nachgestellte Erläuterung mit „besonders“."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Sie spielt Klavier □ und singt im Chor.",
+              "hinweis": "„und“ verbindet zwei Prädikate: kein Komma."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Weder der Vater □ noch der Sohn gibt nach.",
+              "hinweis": "„weder … noch“ verbindet Satzglieder ohne Komma."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Sie liebt die moderne □ deutsche Lyrik.",
+              "hinweis": "„deutsche Lyrik“ gehört eng zusammen, „und“ passt nicht."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Der Chor sowie □ das Orchester proben.",
+              "hinweis": "„sowie“ wirkt wie „und“: kein Komma."
+            },
+            {
+              "richtig": "kein Komma",
+              "falsch": "Komma",
+              "frage": "Er ist entweder krank □ oder verreist.",
+              "hinweis": "„entweder … oder“ verbindet Satzglieder ohne Komma."
+            }
+          ],
+          "kommas": [
+            {
+              "satz": "Wir brauchen Stifte, Papier, Kleber und eine Schere.",
+              "hinweis": "Aufzählung: Komma statt „und“, aber nicht vor „und“."
+            },
+            {
+              "satz": "Er kam nicht zu Fuß, sondern mit dem Rad.",
+              "hinweis": "Vor „sondern“ steht immer ein Komma."
+            },
+            {
+              "satz": "Sie nutzte die Chance, noch eine Frage zu stellen.",
+              "hinweis": "Die Infinitivgruppe hängt von dem Nomen „Chance“ ab."
+            },
+            {
+              "satz": "Ohne lange zu zögern, sagte er die Wahrheit.",
+              "hinweis": "Infinitivgruppe mit „ohne“: immer mit Komma."
+            },
+            {
+              "satz": "Kafka, ein Jurist aus Prag, schrieb meistens nachts.",
+              "hinweis": "Die Apposition steht zwischen zwei Kommas."
+            },
+            {
+              "satz": "Der Text ist kurz, aber sehr dicht geschrieben.",
+              "hinweis": "Vor „aber“ steht ein Komma."
+            },
+            {
+              "satz": "Sie freut sich darauf, endlich wieder Theater zu spielen.",
+              "hinweis": "„darauf“ kündigt die Infinitivgruppe an."
+            },
+            {
+              "satz": "Um den Text zu verstehen, lesen wir ihn zweimal.",
+              "hinweis": "Infinitivgruppe mit „um“: immer mit Komma."
+            },
+            {
+              "satz": "Ich mag Krimis, vor allem die aus Schweden.",
+              "hinweis": "Nachgestellte Erläuterung mit „vor allem“."
+            },
+            {
+              "satz": "Sowohl der Erzähler als auch der Leser werden getäuscht.",
+              "hinweis": "„sowohl … als auch“ steht ohne Komma."
+            },
+            {
+              "satz": "Das Gedicht wirkt traurig und zugleich sehr tröstlich.",
+              "hinweis": "„und“ verbindet zwei Adjektive: kein Komma."
+            },
+            {
+              "satz": "Einerseits liebt sie ihn, andererseits misstraut sie ihm.",
+              "hinweis": "„einerseits …, andererseits“ steht mit Komma."
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Welche Wörter verlangen vor sich ein Komma?",
+              "passend": [
+                "sondern",
+                "aber",
+                "obwohl",
+                "weil",
+                "dass",
+                "damit"
+              ],
+              "unpassend": [
+                "und",
+                "oder",
+                "sowie",
+                "bzw.",
+                "wie auch"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Kommas mit das und dass",
+          "beschreibung": "Komma und Schreibung entscheiden",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [],
+          "kommas": [
+            {
+              "satz": "Ich hoffe, {dass/das} du {das/dass} verstehst.",
+              "hinweis": "„dass“ leitet den Nebensatz ein, „das“ heißt hier „dieses“."
+            },
+            {
+              "satz": "{Das/Dass} Argument, {das/dass} sie nennt, überzeugt mich.",
+              "hinweis": "„welches“ passt: Relativpronomen mit einem s."
+            },
+            {
+              "satz": "{Dass/Das} {das/dass} nicht stimmt, wusste er längst.",
+              "hinweis": "Erst die Konjunktion „dass“, dann „das“ für „dieses“."
+            },
+            {
+              "satz": "Es ist bekannt, {dass/das} {das/dass} Drama verboten wurde.",
+              "hinweis": "Erst die Konjunktion, dann der Artikel zu „Drama“."
+            },
+            {
+              "satz": "{Das/Dass} ist der Beweis, {dass/das} er gelogen hat.",
+              "hinweis": "„welches“ passt nicht: Konjunktion mit zwei s."
+            },
+            {
+              "satz": "Sie liest ein Buch, {das/dass} sie nicht mehr loslässt.",
+              "hinweis": "„welches“ passt: Relativpronomen mit einem s."
+            },
+            {
+              "satz": "Er sprach so leise, {dass/das} ich {das/dass} Ende überhörte.",
+              "hinweis": "„so …, dass“ nennt eine Folge, „das“ ist Artikel zu „Ende“."
+            },
+            {
+              "satz": "Die Behauptung, {dass/das} Lesen bildet, ist kaum umstritten.",
+              "hinweis": "Der Nebensatz sagt, was behauptet wird: „dass“."
+            },
+            {
+              "satz": "{Das/Dass} Versprechen, {das/dass} er gab, brach er sofort.",
+              "hinweis": "„welches er gab“ passt: Relativpronomen."
+            },
+            {
+              "satz": "Ohne {dass/das} jemand fragte, erzählte sie ihr ganzes Leben.",
+              "hinweis": "„ohne dass“ gehört zusammen, dazwischen steht kein Komma."
+            },
+            {
+              "satz": "Mir gefällt {das/dass} Ende, {das/dass} der Film zeigt, überhaupt nicht.",
+              "hinweis": "Artikel, dann Relativpronomen: zweimal ein s."
+            },
+            {
+              "satz": "Der Text zeigt, {dass/das} Sprache Macht hat, obwohl niemand {das/dass} ausspricht.",
+              "hinweis": "„das“ heißt hier „dieses“."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "das-dass-oberstufe",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "das oder dass? Für Profis",
+      "aufgabe": "Welches Wort passt in die Lücke?",
+      "kurz": "das oder dass?",
+      "jaNein": "",
+      "lesezeit": 2,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Knifflige Sätze",
+          "beschreibung": "Bezugswort genau prüfen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Das Versprechen, ___ er hilft, beruhigt sie.",
+              "hinweis": "Der Nebensatz sagt, was er verspricht: Konjunktion."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Das Versprechen, ___ er gab, war leer.",
+              "hinweis": "„welches er gab“ passt: Relativpronomen."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Das Gefühl, ___ etwas fehlt, bleibt.",
+              "hinweis": "Der Nebensatz erklärt das Gefühl: Konjunktion."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Das Gefühl, ___ ihn quält, ist Reue.",
+              "hinweis": "„welches ihn quält“ passt: Relativpronomen."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Dafür spricht, ___ der Erzähler schweigt.",
+              "hinweis": "„dieses“ und „welches“ passen nicht."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Alles, ___ weiß er, hat seinen Preis.",
+              "hinweis": "„dieses weiß er“ passt: Demonstrativpronomen."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Kein Wunder, ___ er flieht.",
+              "hinweis": "„welches“ passt nicht: Konjunktion."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Ein Motiv, ___ oft vorkommt, ist die Nacht.",
+              "hinweis": "„welches oft vorkommt“ passt."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Er rief so laut, ___ alle erschraken.",
+              "hinweis": "„so …, dass“ nennt eine Folge."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Ob ___ Absicht war, bleibt unklar.",
+              "hinweis": "„dieses“ passt: Demonstrativpronomen."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Statt ___ er antwortet, lacht er.",
+              "hinweis": "„statt dass“ ist eine Konjunktion."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Das Haus, in ___ sie zieht, steht leer.",
+              "hinweis": "„in welches sie zieht“ passt."
+            },
+            {
+              "richtig": "dass",
+              "falsch": "das",
+              "frage": "Die Tatsache, ___ sie lügt, ist belegt.",
+              "hinweis": "Der Nebensatz nennt die Tatsache: Konjunktion."
+            },
+            {
+              "richtig": "das",
+              "falsch": "dass",
+              "frage": "Nur ___ Ende überrascht wirklich.",
+              "hinweis": "Artikel zu „Ende“."
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Artikel",
+              "passend": [
+                "das Argument",
+                "das zweite Kapitel",
+                "das lyrische Ich",
+                "das Ende der Novelle"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Demonstrativpronomen",
+              "passend": [
+                "Das glaube ich nicht.",
+                "Wer hat das gesagt?",
+                "Das stimmt leider.",
+                "Ich habe das gesehen."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Relativpronomen",
+              "passend": [
+                "ein Werk, das bewegt",
+                "das Kind, das weint",
+                "ein Ziel, das lohnt",
+                "das Haus, das brennt"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Konjunktion",
+              "passend": [
+                "Ich hoffe, dass er kommt.",
+                "so laut, dass es hallt",
+                "Schade, dass du gehst.",
+                "Er weiß, dass sie lügt."
+              ],
+              "unpassend": []
+            }
+          ]
+        },
+        {
+          "name": "Doppelte Lücken",
+          "beschreibung": "Zwei Wörter auf einmal",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "dass das",
+              "falsch": "das dass",
+              "falsch2": "dass dass",
+              "frage": "Ich weiß, ___ nicht leicht ist.",
+              "hinweis": "Konjunktion, dann „das“ für „dieses“."
+            },
+            {
+              "richtig": "dass das",
+              "falsch": "das dass",
+              "falsch2": "das das",
+              "frage": "Sie sagt, ___ Stück zu lang ist.",
+              "hinweis": "Konjunktion, dann der Artikel zu „Stück“."
+            },
+            {
+              "richtig": "dass das",
+              "falsch": "dass dass",
+              "falsch2": "das das",
+              "frage": "Er merkt, ___ Spiel verloren ist.",
+              "hinweis": "Konjunktion, dann der Artikel zu „Spiel“."
+            },
+            {
+              "richtig": "Dass das",
+              "falsch": "Das dass",
+              "falsch2": "Das das",
+              "frage": "___ schiefgeht, war allen klar.",
+              "hinweis": "Konjunktion, dann „das“ für „dieses“."
+            },
+            {
+              "richtig": "dass das",
+              "falsch": "das dass",
+              "falsch2": "dass dass",
+              "frage": "Es heißt, ___ Ende offen bleibt.",
+              "hinweis": "Konjunktion, dann der Artikel zu „Ende“."
+            },
+            {
+              "richtig": "dass das",
+              "falsch": "das dass",
+              "falsch2": "das das",
+              "frage": "Er bedauert, ___ Gespräch endet.",
+              "hinweis": "Konjunktion, dann der Artikel zu „Gespräch“."
+            },
+            {
+              "richtig": "das das",
+              "falsch": "dass das",
+              "falsch2": "das dass",
+              "frage": "Ist ___ Ende des Romans?",
+              "hinweis": "„Ist dieses das Ende?“ Pronomen, dann Artikel."
+            },
+            {
+              "richtig": "das das",
+              "falsch": "dass das",
+              "falsch2": "das dass",
+              "frage": "Ob ___ richtige Buch ist?",
+              "hinweis": "„Ob dieses das richtige Buch ist?“ Pronomen, dann Artikel."
+            },
+            {
+              "richtig": "das das",
+              "falsch": "dass das",
+              "falsch2": "dass dass",
+              "frage": "War ___ Ziel der Reise?",
+              "hinweis": "„War dieses das Ziel?“ Pronomen, dann Artikel."
+            },
+            {
+              "richtig": "das das",
+              "falsch": "das dass",
+              "falsch2": "dass das",
+              "frage": "Kann ___ letzte Wort sein?",
+              "hinweis": "„Kann dieses das letzte Wort sein?“"
+            },
+            {
+              "richtig": "das das",
+              "falsch": "dass das",
+              "falsch2": "das dass",
+              "frage": "Sie fragt, ob ___ Haus ist.",
+              "hinweis": "„ob dieses das Haus ist“: Pronomen, dann Artikel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rechtschreibung-oberstufe",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Rechtschreibung für Profis",
+      "aufgabe": "Welche Schreibung passt in die Lücke?",
+      "kurz": "Welche Schreibung?",
+      "jaNein": "",
+      "lesezeit": 2,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Groß oder klein",
+          "beschreibung": "Nominalisierungen erkennen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Allgemeinen",
+              "falsch": "allgemeinen",
+              "frage": "Im ___ stimmt das.",
+              "hinweis": "„im“ enthält den Artikel: Nominalisierung."
+            },
+            {
+              "richtig": "Folgenden",
+              "falsch": "folgenden",
+              "frage": "Im ___ wird der Text analysiert.",
+              "hinweis": "„im“ enthält den Artikel: Nominalisierung."
+            },
+            {
+              "richtig": "Weiteren",
+              "falsch": "weiteren",
+              "frage": "Des ___ fällt der Satzbau auf.",
+              "hinweis": "„des“ ist ein Artikel: Nominalisierung."
+            },
+            {
+              "richtig": "besten",
+              "falsch": "Besten",
+              "frage": "Am ___ gefällt mir der Schluss.",
+              "hinweis": "Superlativ mit „am“ (Frage: wie?): klein."
+            },
+            {
+              "richtig": "Beste",
+              "falsch": "beste",
+              "frage": "Das ist das ___, was er schrieb.",
+              "hinweis": "Artikel davor und kein Nomen danach: groß."
+            },
+            {
+              "richtig": "Neues",
+              "falsch": "neues",
+              "frage": "Der Text bietet wenig ___.",
+              "hinweis": "Nach „wenig“ wird das Adjektiv zum Nomen."
+            },
+            {
+              "richtig": "Lesen",
+              "falsch": "lesen",
+              "frage": "Beim ___ fiel mir das auf.",
+              "hinweis": "„beim“ enthält den Artikel: Nominalisierung."
+            },
+            {
+              "richtig": "leid",
+              "falsch": "Leid",
+              "frage": "Es tut mir ___.",
+              "hinweis": "„leidtun“ ist ein Verb, „leid“ bleibt klein."
+            },
+            {
+              "richtig": "Morgen",
+              "falsch": "morgen",
+              "frage": "Heute ___ kam die Zusage.",
+              "hinweis": "Tageszeit nach „heute“: groß."
+            },
+            {
+              "richtig": "montags",
+              "falsch": "Montags",
+              "frage": "Wir proben immer ___.",
+              "hinweis": "Adverb mit -s: klein."
+            },
+            {
+              "richtig": "paar",
+              "falsch": "Paar",
+              "frage": "Ich habe ein ___ Fragen.",
+              "hinweis": "„ein paar“ heißt „einige“: klein."
+            },
+            {
+              "richtig": "schuld",
+              "falsch": "Schuld",
+              "frage": "Er ist selbst ___ daran.",
+              "hinweis": "Mit „sein“ wird „schuld“ kleingeschrieben."
+            },
+            {
+              "richtig": "Lübecker",
+              "falsch": "lübecker",
+              "frage": "Die ___ Altstadt ist berühmt.",
+              "hinweis": "Ableitungen von Orten auf -er: groß."
+            },
+            {
+              "richtig": "französische",
+              "falsch": "Französische",
+              "frage": "Er liebt die ___ Küche.",
+              "hinweis": "Ableitungen auf -isch: klein."
+            },
+            {
+              "richtig": "Deutsch",
+              "falsch": "deutsch",
+              "frage": "Auf ___ klingt das anders.",
+              "hinweis": "Nach der Präposition steht die Sprache als Nomen."
+            },
+            {
+              "richtig": "trotz",
+              "falsch": "Trotz",
+              "frage": "Er spielt ___ der Verletzung.",
+              "hinweis": "Hier eine Präposition: klein."
+            }
+          ]
+        },
+        {
+          "name": "Getrennt oder zusammen",
+          "beschreibung": "Wortgruppe oder ein Wort",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "stattfinden",
+              "falsch": "statt finden",
+              "falsch2": "Statt finden",
+              "frage": "Die Probe soll morgen ___.",
+              "hinweis": "„statt“ ist hier verblasst: ein Wort."
+            },
+            {
+              "richtig": "teilnehmen",
+              "falsch": "Teil nehmen",
+              "falsch2": "teil nehmen",
+              "frage": "Alle dürfen ___.",
+              "hinweis": "„teil“ ist hier verblasst: ein Wort."
+            },
+            {
+              "richtig": "standhalten",
+              "falsch": "Stand halten",
+              "falsch2": "stand halten",
+              "frage": "Das Argument muss Kritik ___.",
+              "hinweis": "„stand“ ist hier verblasst: ein Wort."
+            },
+            {
+              "richtig": "Rad fahren",
+              "falsch": "radfahren",
+              "falsch2": "Radfahren",
+              "frage": "Sie will lieber ___.",
+              "hinweis": "Nomen und Verb bleiben getrennt."
+            },
+            {
+              "richtig": "Radfahren",
+              "falsch": "Rad fahren",
+              "falsch2": "radfahren",
+              "frage": "Das ___ hält ihn fit.",
+              "hinweis": "Mit Artikel wird es ein Nomen."
+            },
+            {
+              "richtig": "schwerfallen",
+              "falsch": "schwer fallen",
+              "falsch2": "Schwerfallen",
+              "frage": "Der Abschied wird ihr ___.",
+              "hinweis": "Übertragene Bedeutung: ein Wort."
+            },
+            {
+              "richtig": "irgendetwas",
+              "falsch": "irgend etwas",
+              "falsch2": "irgend Etwas",
+              "frage": "Hier fehlt doch ___.",
+              "hinweis": "„irgend-“ wird zusammengeschrieben."
+            },
+            {
+              "richtig": "gar nicht",
+              "falsch": "garnicht",
+              "falsch2": "gar-nicht",
+              "frage": "Das überzeugt mich ___.",
+              "hinweis": "„gar nicht“ bleibt immer getrennt."
+            },
+            {
+              "richtig": "zurzeit",
+              "falsch": "zur Zeit",
+              "falsch2": "zurzeiten",
+              "frage": "Sie lebt ___ in Kiel.",
+              "hinweis": "Im Sinne von „momentan“: ein Wort."
+            },
+            {
+              "richtig": "zur Zeit",
+              "falsch": "zurzeit",
+              "falsch2": "zurzeiten",
+              "frage": "Das war ___ Goethes üblich.",
+              "hinweis": "Gemeint ist eine bestimmte Zeit: getrennt."
+            },
+            {
+              "richtig": "wie viele",
+              "falsch": "wieviele",
+              "falsch2": "wie viehle",
+              "frage": "Ich weiß nicht, ___ kommen.",
+              "hinweis": "„wie viele“ bleibt getrennt."
+            },
+            {
+              "richtig": "Sobald",
+              "falsch": "So bald",
+              "falsch2": "So-bald",
+              "frage": "___ es dunkel wird, kommt er.",
+              "hinweis": "Konjunktion „sobald“: ein Wort."
+            },
+            {
+              "richtig": "so bald",
+              "falsch": "sobald",
+              "falsch2": "so-bald",
+              "frage": "Das vergisst sie nicht ___.",
+              "hinweis": "„so“ betont hier „bald“: getrennt."
+            },
+            {
+              "richtig": "auf jeden Fall",
+              "falsch": "aufjeden Fall",
+              "falsch2": "aufjedenfall",
+              "frage": "Wir kommen ___.",
+              "hinweis": "Drei Wörter bleiben drei Wörter."
+            },
+            {
+              "richtig": "zusammensetzen",
+              "falsch": "zusammen setzen",
+              "falsch2": "zu sammensetzen",
+              "frage": "Er muss das Puzzle neu ___.",
+              "hinweis": "„zu einem Ganzen“: ein Wort."
+            }
+          ]
+        },
+        {
+          "name": "Häufig verwechselt",
+          "beschreibung": "seit, wider, ss und ß",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "seid",
+              "falsch": "seit",
+              "frage": "Ihr ___ heute früh dran.",
+              "hinweis": "Form von „sein“: mit d."
+            },
+            {
+              "richtig": "Seit",
+              "falsch": "Seid",
+              "frage": "___ Mai wohnt sie hier.",
+              "hinweis": "Zeitangabe: mit t."
+            },
+            {
+              "richtig": "wider",
+              "falsch": "wieder",
+              "frage": "Er handelt ___ besseres Wissen.",
+              "hinweis": "„wider“ heißt „gegen“."
+            },
+            {
+              "richtig": "wider",
+              "falsch": "wieder",
+              "frage": "Das spiegelt die Zeit ___.",
+              "hinweis": "„widerspiegeln“: entgegen, nicht noch einmal."
+            },
+            {
+              "richtig": "als",
+              "falsch": "wie",
+              "frage": "Sie ist klüger ___ er.",
+              "hinweis": "Ungleich: nach der Steigerung steht „als“."
+            },
+            {
+              "richtig": "wie",
+              "falsch": "als",
+              "frage": "Er ist so stolz ___ sein Vater.",
+              "hinweis": "Gleich: „so … wie“."
+            },
+            {
+              "richtig": "des Sturms",
+              "falsch": "dem Sturm",
+              "frage": "Wegen ___ fiel der Zug aus.",
+              "hinweis": "Im Geschriebenen steht „wegen“ mit Genitiv."
+            },
+            {
+              "richtig": "tot",
+              "falsch": "tod",
+              "frage": "Am Ende ist der Held ___.",
+              "hinweis": "Adjektiv: mit t."
+            },
+            {
+              "richtig": "Tod",
+              "falsch": "Tot",
+              "frage": "Der ___ ist sein Thema.",
+              "hinweis": "Nomen: mit d."
+            },
+            {
+              "richtig": "endgültig",
+              "falsch": "entgültig",
+              "frage": "Die Trennung ist ___.",
+              "hinweis": "Kommt von „Ende“: mit d."
+            },
+            {
+              "richtig": "entscheiden",
+              "falsch": "endscheiden",
+              "frage": "Sie muss sich ___.",
+              "hinweis": "Vorsilbe „ent-“: mit t."
+            },
+            {
+              "richtig": "einzige",
+              "falsch": "einzigste",
+              "frage": "Das ist der ___ Zeuge.",
+              "hinweis": "„einzig“ lässt sich nicht steigern."
+            },
+            {
+              "richtig": "Standard",
+              "falsch": "Standart",
+              "frage": "Das gehört zum ___.",
+              "hinweis": "„Standard“ endet auf d."
+            },
+            {
+              "richtig": "Rhythmus",
+              "falsch": "Rythmus",
+              "frage": "Das Metrum prägt den ___.",
+              "hinweis": "„Rhythmus“ hat zwei h."
+            },
+            {
+              "richtig": "Schluss",
+              "falsch": "Schluß",
+              "frage": "Der ___ bleibt offen.",
+              "hinweis": "Kurzer Vokal: ss."
+            },
+            {
+              "richtig": "Maß",
+              "falsch": "Mass",
+              "frage": "Er verliert jedes ___.",
+              "hinweis": "Langer Vokal: ß."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satzlogik-oberstufe",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Satzlogik: Wie hängt das zusammen?",
+      "aufgabe": "Was drückt der Nebensatz oder die Angabe aus?",
+      "kurz": "Was wird ausgedrückt?",
+      "jaNein": "[Aufgabe] Ausgedrückt wird: [Antwort]?",
+      "lesezeit": 2.5,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Sinnrichtungen",
+          "beschreibung": "Nebensätze genau benennen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Grund",
+              "falsch": "Folge",
+              "falsch2": "Zweck",
+              "frage": "Da sie fror, schloss sie das Fenster.",
+              "hinweis": "kausal: Warum?"
+            },
+            {
+              "richtig": "Grund",
+              "falsch": "Gegengrund",
+              "falsch2": "Bedingung",
+              "frage": "Er schweigt, weil er sich schämt.",
+              "hinweis": "kausal: Warum?"
+            },
+            {
+              "richtig": "Gegengrund",
+              "falsch": "Grund",
+              "falsch2": "Folge",
+              "frage": "Obwohl er warnt, hört niemand zu.",
+              "hinweis": "konzessiv: trotz welchen Umstands?"
+            },
+            {
+              "richtig": "Gegengrund",
+              "falsch": "Bedingung",
+              "falsch2": "Zeit",
+              "frage": "Sie lacht, obgleich sie leidet.",
+              "hinweis": "konzessiv: trotz welchen Umstands?"
+            },
+            {
+              "richtig": "Bedingung",
+              "falsch": "Grund",
+              "falsch2": "Zweck",
+              "frage": "Falls du kommst, koche ich.",
+              "hinweis": "konditional: unter welcher Bedingung?"
+            },
+            {
+              "richtig": "Bedingung",
+              "falsch": "Gegengrund",
+              "falsch2": "Folge",
+              "frage": "Ich helfe, sofern du fragst.",
+              "hinweis": "konditional: unter welcher Bedingung?"
+            },
+            {
+              "richtig": "Zweck",
+              "falsch": "Folge",
+              "falsch2": "Zeit",
+              "frage": "Er flüstert, damit keiner aufwacht.",
+              "hinweis": "final: mit welcher Absicht?"
+            },
+            {
+              "richtig": "Zweck",
+              "falsch": "Grund",
+              "falsch2": "Bedingung",
+              "frage": "Sie spart, um reisen zu können.",
+              "hinweis": "final: mit welcher Absicht?"
+            },
+            {
+              "richtig": "Folge",
+              "falsch": "Zweck",
+              "falsch2": "Grund",
+              "frage": "Es war so laut, dass ich ging.",
+              "hinweis": "konsekutiv: mit welcher Folge?"
+            },
+            {
+              "richtig": "Folge",
+              "falsch": "Bedingung",
+              "falsch2": "Gegengrund",
+              "frage": "Es regnete, sodass alle blieben.",
+              "hinweis": "konsekutiv: mit welcher Folge?"
+            },
+            {
+              "richtig": "Zeit",
+              "falsch": "Grund",
+              "falsch2": "Bedingung",
+              "frage": "Bevor er geht, dreht er sich um.",
+              "hinweis": "temporal: Wann?"
+            },
+            {
+              "richtig": "Zeit",
+              "falsch": "Folge",
+              "falsch2": "Gegengrund",
+              "frage": "Nachdem sie las, schlief sie ein.",
+              "hinweis": "temporal: Wann?"
+            },
+            {
+              "richtig": "Art und Weise",
+              "falsch": "Zweck",
+              "falsch2": "Folge",
+              "frage": "Er lernt, indem er laut liest.",
+              "hinweis": "modal: Auf welche Weise?"
+            },
+            {
+              "richtig": "Grund",
+              "falsch": "Zeit",
+              "falsch2": "Gegengrund",
+              "frage": "Aus Angst verrät er seinen Freund.",
+              "hinweis": "kausale Angabe: Warum?"
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Bau ein Satzgefüge, der Nebensatz steht vorn:",
+              "teile": [
+                "Obwohl",
+                "es regnete,",
+                "gingen",
+                "wir",
+                "spazieren."
+              ]
+            },
+            {
+              "frage": "Schieb den Relativsatz in den Hauptsatz ein:",
+              "teile": [
+                "Das Drama,",
+                "das",
+                "wir",
+                "gesehen haben,",
+                "war grandios."
+              ]
+            },
+            {
+              "frage": "Ordne: Vorfeld, linke Klammer, Mittelfeld, rechte Klammer",
+              "teile": [
+                "Gestern",
+                "hat",
+                "sie das Buch",
+                "gelesen."
+              ]
+            },
+            {
+              "frage": "Bau die indirekte Rede:",
+              "teile": [
+                "Er behauptet,",
+                "er",
+                "habe",
+                "davon",
+                "nichts gewusst."
+              ]
+            },
+            {
+              "frage": "Bau den Satz mit Infinitivgruppe:",
+              "teile": [
+                "Um",
+                "pünktlich",
+                "zu sein,",
+                "rannte",
+                "sie los."
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Grund",
+              "passend": [
+                "weil",
+                "zumal",
+                "aus Angst",
+                "wegen der Hitze"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Gegengrund",
+              "passend": [
+                "obwohl",
+                "obgleich",
+                "wenngleich",
+                "trotz der Hitze"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Bedingung",
+              "passend": [
+                "falls",
+                "sofern",
+                "im Falle eines Siegs",
+                "unter der Bedingung"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Zeit",
+              "passend": [
+                "nachdem",
+                "bevor",
+                "sobald",
+                "nach der Pause"
+              ],
+              "unpassend": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stilmittel-oberstufe",
+      "fach": "Deutsch",
+      "jahrgang": "11-13",
+      "titel": "Stilmittel erkennen",
+      "aufgabe": "Welches Stilmittel liegt vor?",
+      "kurz": "Welches Stilmittel?",
+      "jaNein": "[Aufgabe] Stilmittel: [Antwort]?",
+      "lesezeit": 2,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Die wichtigsten zwölf",
+          "beschreibung": "Beispiele zuordnen",
+          "reihen": 8,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Metapher",
+              "falsch": "Vergleich",
+              "falsch2": "Alliteration",
+              "frage": "Seine Worte waren Messer.",
+              "hinweis": "Bild ohne „wie“: Metapher."
+            },
+            {
+              "richtig": "Metapher",
+              "falsch": "Vergleich",
+              "falsch2": "Anapher",
+              "frage": "Sie steht vor den Trümmern ihrer Ehe.",
+              "hinweis": "Übertragener Ausdruck ohne „wie“."
+            },
+            {
+              "richtig": "Vergleich",
+              "falsch": "Metapher",
+              "falsch2": "Hyperbel",
+              "frage": "Sie kämpft wie eine Löwin.",
+              "hinweis": "„wie“ verbindet zwei Bereiche."
+            },
+            {
+              "richtig": "Personifikation",
+              "falsch": "Vergleich",
+              "falsch2": "Ironie",
+              "frage": "Der Wind flüstert in den Gassen.",
+              "hinweis": "Die Natur handelt wie ein Mensch."
+            },
+            {
+              "richtig": "Alliteration",
+              "falsch": "Anapher",
+              "falsch2": "Ellipse",
+              "frage": "Wilde Wellen wiegen Wracks.",
+              "hinweis": "Gleicher Anlaut in Folge."
+            },
+            {
+              "richtig": "Hyperbel",
+              "falsch": "Euphemismus",
+              "falsch2": "Vergleich",
+              "frage": "Ich warte hier schon hundert Jahre.",
+              "hinweis": "Starke Übertreibung."
+            },
+            {
+              "richtig": "Rhetorische Frage",
+              "falsch": "Ellipse",
+              "falsch2": "Ironie",
+              "frage": "Wer will denn schon verlieren?",
+              "hinweis": "Die Antwort steht schon fest."
+            },
+            {
+              "richtig": "Oxymoron",
+              "falsch": "Anapher",
+              "falsch2": "Euphemismus",
+              "frage": "Ein lautes Schweigen füllte den Raum.",
+              "hinweis": "Zwei Begriffe widersprechen sich."
+            },
+            {
+              "richtig": "Euphemismus",
+              "falsch": "Hyperbel",
+              "falsch2": "Ironie",
+              "frage": "Der Großvater ist sanft entschlafen.",
+              "hinweis": "Beschönigung für „gestorben“."
+            },
+            {
+              "richtig": "Ironie",
+              "falsch": "Euphemismus",
+              "falsch2": "Metapher",
+              "frage": "Alles verschüttet? Das hast du ja toll gemacht!",
+              "hinweis": "Gemeint ist das Gegenteil."
+            },
+            {
+              "richtig": "Anapher",
+              "falsch": "Alliteration",
+              "falsch2": "Ellipse",
+              "frage": "Wir wollen Ruhe. Wir wollen Zeit.",
+              "hinweis": "Gleicher Anfang mehrerer Sätze."
+            },
+            {
+              "richtig": "Ellipse",
+              "falsch": "Anapher",
+              "falsch2": "Hyperbel",
+              "frage": "Je später der Abend, desto müder die Gäste.",
+              "hinweis": "Die Verben sind ausgelassen."
+            },
+            {
+              "richtig": "Klimax",
+              "falsch": "Ellipse",
+              "falsch2": "Antithese",
+              "frage": "Er bat, er flehte, er schrie.",
+              "hinweis": "Steigerung in drei Stufen."
+            },
+            {
+              "richtig": "Antithese",
+              "falsch": "Klimax",
+              "falsch2": "Personifikation",
+              "frage": "Die Reichen feiern, die Armen frieren.",
+              "hinweis": "Gegensätze stehen sich gegenüber."
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Metapher",
+              "passend": [
+                "Mauer des Schweigens",
+                "Flut von Fragen",
+                "Wüstenschiff",
+                "Rabeneltern"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Vergleich",
+              "passend": [
+                "stark wie ein Bär",
+                "still wie ein Grab",
+                "schnell wie der Blitz",
+                "weiß wie Schnee"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Personifikation",
+              "passend": [
+                "Die Sonne lacht.",
+                "Der Herbst malt Blätter.",
+                "Die Angst klopft an.",
+                "Die Nacht umarmt uns."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Alliteration",
+              "passend": [
+                "Kind und Kegel",
+                "Haus und Hof",
+                "Wind und Wellen",
+                "Nacht und Nebel"
               ],
               "unpassend": []
             }

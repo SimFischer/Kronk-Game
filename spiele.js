@@ -4,11 +4,12 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=12';
-import { zieheAn } from './figur.js?v=12';
-import { mehrSpiele } from './spiele-mehr.js?v=12';
-import { eierjagd, GEGNER } from './eierjagd.js?v=12';
-import { rennSpiele } from './rennen.js?v=12';
+import { FARBEN } from './welt.js?v=13';
+import { zieheAn } from './figur.js?v=13';
+import { kommasprung } from './kommasprung.js?v=13';
+import { mehrSpiele } from './spiele-mehr.js?v=13';
+import { eierjagd, GEGNER } from './eierjagd.js?v=13';
+import { rennSpiele } from './rennen.js?v=13';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -278,8 +279,8 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const wand = new THREE.Mesh(new THREE.PlaneGeometry(38, 38), new THREE.MeshBasicMaterial({ map: t, fog: false, toneMapped: false })); wand.position.set(0, 1.2, -4); g.add(wand); const boden = new THREE.Mesh(new THREE.PlaneGeometry(60, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc400, fog: false, toneMapped: false })); boden.position.set(0, -8.6, 10); g.add(boden); // verdeckt das Wasser vor der Wand
     const s = sammler(), podest = (x, y, z, r, farbe) => { s.form(new THREE.CylinderGeometry(r * 0.92, r * 0.92, 9, 36), farbe, lage(x, y - 5, z)); for (let i = 0; i < 4; i++) s.form(new THREE.TorusGeometry(r * 0.92, 0.07, 8, 40).rotateX(Math.PI / 2), FARBEN.weiss, lage(x, y - 1.5 - i * 1.3, z)); s.form(new THREE.CylinderGeometry(r, r, 0.5, 40), farbe, lage(x, y - 0.42, z)); s.form(new THREE.TorusGeometry(r - 0.1, 0.17, 12, 44).rotateX(Math.PI / 2), farbe, lage(x, y - 0.17, z)); };
     podest(0, 0, 0.6, 1.45, 0xff3d9a); podest(-2.45, -0.75, -0.3, 1.05, 0x27b4f0); podest(2.45, -0.75, -0.3, 1.05, 0x7a4ad8); const p = s.netz(); p.receiveShadow = p.castShadow = true; g.add(p);
-    stelle(0, 0, 0.6); f.rotation.y = Math.PI;
-    freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; zieheAn(m, x < 0 ? [3, 1, 11, 0, 6, 0] : [6, 5, 8, 2, 1, 0]); g.add(m); return m; });
+    stelle(0, 0, 0.6); f.rotation.y = Math.PI - (f.userData.kronk?.an ? 0.55 : 0);
+    freunde = [[-2.45, 0x35c987], [2.45, 0x27b4f0]].map(([x, farbe]) => { const m = welt.baueFigur(farbe); m.position.set(x, 0, -0.3); m.rotation.y = Math.PI - x * 0.1; m.scale.setScalar(0.82); m.userData.boden = -0.75; zieheAn(m, x < 0 ? [f.userData.kronk?.an ? 3 : 13, 1, f.userData.kronk?.an ? 11 : 0, 0, f.userData.kronk?.an ? 6 : 0, 0] : [6, 5, 8, 2, 1, 0]); g.add(m); return m; });
   }
   // Siegerehrung: die ersten drei stehen mit Namen auf den Podesten, die eigene Figur leiht dem Sieger ihren Platz
   function podium(sieger) {
@@ -291,7 +292,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle, lobby, podium, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
+    stelle, lobby, podium, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), ...kommasprung({ welt, bewege, warte, stelle, springe, renne, falle, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
     bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies unten die Frage und tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.', 'Neben dir hüpfen drei Gegner. Wer ist zuerst drüben?'], sturz: 'Platsch!' },
     inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen. Die anderen stehen nicht immer richtig!'], sturz: 'Platsch!' },
     turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies unten die Frage. Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.', 'Drei Gegner springen mit. Wer ist zuerst oben?'], sturz: 'Abgestürzt!' }

@@ -1,6 +1,6 @@
 # Kronk Game
 
-3D-Lernspiel für den Unterricht. Zehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
+3D-Lernspiel für den Unterricht. Elf Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
 
 - **Glasbrücke:** Nur die richtige Platte trägt.
 - **Türenlauf:** Alle rennen gleichzeitig auf die Türen zu. Nur die richtige geht auf.
@@ -10,10 +10,11 @@
 - **Rollende Kugeln:** Bergauf laufen, richtige Wörter einsammeln und falschen Kugeln ausweichen.
 - **Irrgarten:** Wettlauf durch Hecken und Sackgassen, während das Wasser steigt. Der richtige Weg ist der schnellste. Aufgaben können hier aufeinander aufbauen.
 - **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.
+- **Kommasprung:** Wort für Wort über einen Satz laufen und genau dort springen, wo ein Komma steht. Bei Wörtern wie „das“ und „dass“ auch die Schreibung wählen.
 - **Eierjagd:** Frei durch eine Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen. Drei Computerfiguren spielen mit.
 - **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show. Laufen, springen, Hindernissen ausweichen, Tore durch Lösen öffnen und oben die schwingende Krone greifen.
 
-Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, die Eierjagd Nester. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
+Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, der Kommasprung Sätze, die Eierjagd Nester. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 
@@ -66,11 +67,14 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `spiele.js` | Glasbrücke, Dünnes Eis, Sprungturm, Startbild |
 | `spiele-mehr.js` | Brückenbauer, Rotes Licht |
 | `rennen.js` | Türenlauf, Rollende Kugeln, Irrgarten |
+| `kommasprung.js` | Kommasprung |
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
 | `figur.js` | Spielfigur, Aussehen aller Accessoires, Jubelposen |
+| `kronk.js` | Kronk, das Schulmaskottchen, als 3D-Figur |
+| `bilder/` | Originalzeichnungen von Kronk. Rechte beim Zeichner, Verwendung mit seiner Erlaubnis |
 | `stil.js` | Namen und Preise der Accessoires, Nicknames |
 | `server/einrichten.sql` | Datenbank für den Klassenraum |
 | `editor.js`, `editor.css` | Editor für Lehrkräfte |
