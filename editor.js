@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=22';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=23';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 // Fingerabdruck eines Themas oder einer Show. Daran erkennt der Editor, ob jemand etwas geändert hat

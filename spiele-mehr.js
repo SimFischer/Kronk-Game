@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=22';
+import { FARBEN } from './welt.js?v=23';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -103,48 +103,54 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
     }
     const tafel = welt.schild(4.6, 1.35); tafel.position.set(0, 2.45, 2.1); w.add(tafel); [-1.6, 1.6].forEach(x => netz(new THREE.CylinderGeometry(0.1, 0.1, 1.2, 12), welt.M.weiss, x, -1.1, -0.08, tafel)); // steht auf zwei Pfosten am Rand des Sockels
     const tasten = [[-3.3, 0xff2440], [3.3, 0x22b45b]].map(([x, c]) => { const t = new THREE.Group(); g.add(t); const p = new THREE.Group(); p.rotation.x = 0.5; p.position.y = 0.75; t.add(p); netz(new THREE.CylinderGeometry(1.75, 1.9, 0.35, 34), welt.stoff(c), 0, 0, 0, p); netz(new THREE.TorusGeometry(1.75, 0.14, 8, 36).rotateX(Math.PI / 2), welt.M.weiss, 0, 0.17, 0, p); const sch = welt.aufschrift(3.1, 1.2, { farbe: '#ffffff' }); sch.rotation.x = -Math.PI / 2; sch.position.y = 0.2; p.add(sch); return { t, x, sch, ...flaeche(4, 2, 4, 0, 0, 0, p) }; });
-    // Die anderen entscheiden selbst, zu verschiedenen Zeiten und manchmal falsch. wert = geschaffte Aufgaben
-    const bots = GEGNER.map(([name, c], i) => { const b = welt.gegner(i, name, c, 0.85, 0); g.add(b.m); return { ...b, x: [-2.4, 2, 4][i], wert: 0, platz: 0, zeit: 0, rennt: null }; }); let stufe = 0, fertige = 0;
-    const botZ = (b, i, z) => z - 2.6 - Math.max(-1.1, Math.min(1.2, b.wert - i)) * 2.6, entscheidet = b => { const a = welt.anteil(b.k); b.rennt = (a === null ? Math.random() < 0.74 : a * n + 0.01 > b.wert) ? stimmt : !stimmt; };
-    const laufe = (m, nach, dauer) => { const a = m.position.z; return bewege(dauer, p => { m.position.z = mitte(a, nach, p); m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; m.userData.beine(p === 1 ? 0 : Math.sin(p * 26)); m.userData.arme(0.6); }); };
-    // Jetzt gilt die Ampel. Grün: Wer steht, wird nass. Rot: Wer losrennt, wird nass, alle anderen rühren sich nicht
-    async function loeseBots(neu, z) {
-      await Promise.all(bots.map(async (b, j) => {
-        if (b.platz) return; if (b.rennt === null) entscheidet(b); const rennt = b.rennt; b.rennt = null; b.m.rotation.y = 0;
-        if (rennt !== stimmt) { if (rennt) { await warte(j * 0.12); await laufe(b.m, b.m.position.z - 2.4, 0.5); } else await warte(0.3 + j * 0.15); return spritze(b.m, 8.5); }
-        b.wert++; if (rennt) await laufe(b.m, botZ(b, neu, z), 0.95); else { b.m.userData.beine(0); b.m.userData.arme(0.1); }
-      }));
-      const da = bots.filter(b => !b.platz && b.wert >= n); if (!da.length) return;
-      zeigeLicht(2); da.forEach(b => { b.platz = ++fertige; }); melde(`${da.map(b => b.name).join(' und ')} im Ziel!`, 1.6); await Promise.all(da.map(b => laufe(b.m, zielZ - 1, Math.min(2, Math.max(0.6, (b.m.position.z - zielZ) / 16))))); // ins Ziel geht es erst bei Grün
-    }
+    // Ein Rennen: Jede richtige Antwort bringt ein Feld. Wer im Schnitt schneller antwortet, steht innerhalb des Feldes weiter vorn.
+    // Bei Grün rennen alle sofort. Bei Rot bewegt sich niemand ungestraft: Wer stillsteht, darf weiter, sobald die Ampel wieder auf Grün springt.
+    const ich = { wert: 0, summe: 0, weg: 0, soll: 0 }, punkte = (x, tempo) => { x.wert++; x.summe += Math.max(0, Math.min(1, tempo)); x.soll = ST * (x.wert + 0.85 * x.summe / x.wert); };
+    const bots = GEGNER.map(([name, c], i) => { const b = welt.gegner(i, name, c, 0.85, 0); g.add(b.m); return { ...b, x: [-2.6, 2.3, 4.3][i], wert: 0, summe: 0, weg: 0, soll: 0, platz: 0, zeit: 0, plan: 0, rennt: null, nass: false }; }); let fertige = 0, rest = 1, lesen = 0; // lesen: Sekunden, in denen die Frist noch nicht läuft
+    const entscheidet = b => { const a = welt.anteil(b.k); b.rennt = (a === null ? Math.random() < 0.74 : a * n + 0.01 > b.wert) ? stimmt : !stimmt; };
     welt.zeigeDu(true); const strahl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 10), new THREE.MeshBasicMaterial({ color: 0xbff3ff })); strahl.visible = false; g.add(strahl);
     let z0 = 0, stimmt = false; stelle(0, 0, 0); zeigeLicht(1); w.position.z = -10;
     welt.setzeKamera(() => { const d = welt.weite(Q && !flach() ? 9.4 : 6.1, 12); return [f.position.x * 0.1, 2.6 + d * 0.32, z0 + d, 0, 2.6, z0 - 6]; });
-    const alle = (von, nach, dauer, wer) => bewege(dauer, p => { const q = p * p * (3 - 2 * p); z0 = mitte(von, nach, q); w.position.z = z0 - 10; wer.forEach(m => { m.position.z = (m === f ? 0 : -2.6) + z0; m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; m.userData.beine(Math.sin(p * 26)); m.userData.arme(0.6 + Math.sin(p * 26) * 0.4); }); });
+    // Abstände werden zusammengerückt gezeigt, damit alle im Bild bleiben. Die Reihenfolge stimmt immer
+    const botZ = b => { const d = b.weg - ich.weg; return z0 - (d < 0 ? 2.2 : 5) * Math.tanh(d / (d < 0 ? 4 : 8)); }, lege = () => { z0 = -ich.weg; w.position.z = z0 - 10; bots.forEach(b => { if (!b.platz && !b.nass) b.m.position.z = botZ(b); }); };
+    const huepfe = (m, t) => { m.position.y = Math.abs(Math.sin(t * 14)) * 0.15; m.userData.beine(Math.sin(t * 26)); m.userData.arme(0.6 + Math.sin(t * 26) * 0.4); }, ruhe = (m, arm = 0.3) => { m.position.y = 0; m.userData.beine(0); m.userData.arme(arm); };
+    async function renneAlle(mitMir) {
+      const wer = [...bots.filter(b => !b.platz && !b.nass && b.soll > b.weg), ...(mitMir ? [ich] : [])], von = wer.map(x => x.weg); if (!wer.length) return;
+      await bewege(1.25, p => { const q = p * p * (3 - 2 * p); wer.forEach((x, i) => { x.weg = mitte(von[i], x.soll, q); huepfe(x === ich ? f : x.m, p); }); lege(); if (mitMir) f.position.z = z0; });
+      wer.forEach(x => ruhe(x === ich ? f : x.m));
+    }
+    // Wer alle Felder hat, läuft außen am Wächter vorbei ins Ziel
+    const insZiel = b => { const x = b.m.position.x, z = b.m.position.z, aussen = Math.sign(b.x) * 4.75, dauer = Math.min(2.2, Math.max(0.7, (z - zielZ) / 15)); return bewege(dauer, p => { b.m.position.x = p < 0.75 ? mitte(x, aussen, Math.min(1, p * 5)) : mitte(aussen, b.x, (p - 0.75) * 4); b.m.position.z = mitte(z, zielZ - 1, p); huepfe(b.m, p * dauer); if (p === 1) ruhe(b.m, 2.4); }); };
     async function spritze(m, weit = 8) { const a = new THREE.Vector3(KX, SOCKEL + 1.3 * GROSS, w.position.z + 1.05 * GROSS), b = m.position.clone().setY(1.1), l = a.distanceTo(b); strahl.visible = true; strahl.position.copy(a).lerp(b, 0.5); strahl.scale.y = l; strahl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); welt.streue(b.x, 1, b.z, 14, 'wasser'); const x = m.position.x, r = x < 0 ? -1 : 1, z = m.position.z; bewege(0.35, p => { if (p === 1) strahl.visible = false; }); await bewege(0.9, p => { m.position.set(mitte(x, r * weit, p), 1.2 + 5 * p * (1 - p) * 2 - 11 * p * p, z + p); m.userData.koerper.rotation.z = -r * p * 6; m.userData.arme(2.4); }); m.visible = false; welt.platsch(r * weit, z + 1); m.userData.koerper.rotation.z = 0; }
-    const decke = () => { tasten.forEach(t => { t.t.visible = false; }); setzeWart(stimmt ? 'gruen' : 'rot'); tafel.setze(stimmt ? 'Ja: Los!' : 'Nein: Stopp!', stimmt); zeigeLicht(stimmt ? 2 : 0); }; // Ampel und Tafel zeigen die Lösung
+    // Zeigt die Lösung und wickelt die Runde für alle ab. wahl: Was habe ich getan? richtig: War das richtig?
+    async function loese(richtig) {
+      const letzte = richtig && ich.wert === n - 1; tasten.forEach(t => { t.t.visible = false; }); bots.forEach(b => { if (!b.platz && b.rennt === null) entscheidet(b); b.m.rotation.y = 0; });
+      const dabei = bots.filter(b => !b.platz), gut = dabei.filter(b => b.rennt === stimmt), falsch = dabei.filter(b => b.rennt !== stimmt), flitzt = (m, j) => { const z = m.position.z; return bewege(0.5, p => { m.position.z = z - 2.2 * p; huepfe(m, p * 0.7); }).then(() => warte(j * 0.1)).then(() => ruhe(m, 2.4)); };
+      gut.forEach(b => punkte(b, 1 - (b.plan - lesen) / 12)); if (richtig) punkte(ich, rest); falsch.forEach(b => { b.nass = true; });
+      setzeWart(stimmt ? 'gruen' : 'rot'); tafel.setze(stimmt ? 'Ja: Los!' : 'Nein: Stopp!', stimmt); zeigeLicht(stimmt ? 2 : 0);
+      const strafe = [...falsch.map(async (b, j) => { if (stimmt) await warte(0.3 + j * 0.15); else await flitzt(b.m, j); await spritze(b.m, 8.5); }), ...(richtig ? [] : [(async () => { if (stimmt) await warte(0.5); else await flitzt(f, 0); welt.erschuettere(0.3); await spritze(f, 8.5); })()])];
+      if (!stimmt) { // Rot: Alle, die richtig liegen, sind wie eingefroren. Erst danach geht es weiter
+        gut.forEach(b => ruhe(b.m, 0.1)); if (richtig) ruhe(f, 0.1); await Promise.all([warte(1), ...strafe]);
+        if (gut.length || richtig) { setzeWart('gruen'); tafel.setze('Jetzt: Los!', true); zeigeLicht(2); await warte(0.25); }
+      }
+      const fertig = gut.filter(b => b.wert >= n).sort((x, y) => y.soll - x.soll); fertig.forEach(b => { b.platz = ++fertige; b.nachMir = letzte && b.soll <= ich.soll; });
+      if (fertig.length && !letzte) melde(`${fertig.map(b => b.name).join(' und ')} im Ziel!`, 1.6);
+      if (letzte) { tafel.setze(''); const vor = fertig.filter(b => !b.nachMir), nach = fertig.filter(b => b.nachMir), laeuft = vor.map(insZiel); if (vor.length) await warte(0.35); w.visible = false; await Promise.all([renne(0, zielZ - 0.8, 17), renneAlle(false), ...laeuft, ...nach.map(b => warte(0.4).then(() => insZiel(b)))]); }
+      else await Promise.all([renneAlle(richtig), ...fertig.map(insZiel), ...(stimmt ? strafe : [])]);
+    }
     return {
-      treffer: [], ziel: { y: 0, z: zielZ - 1.2 }, stand: () => 0, rang: () => ({ platz: 1 + bots.filter(b => b.platz || b.wert > stufe).length, von: 4 }),
-      zeige(i, o) { stufe = i; stimmt = o[1].gut; w.position.z = z0 - 10; f.position.set(0, 0, z0); f.rotation.y = 0; u.beine(0); u.arme(0.3); tafel.setze(''); zeigeLicht(1); setzeWart('wartet'); schluss = 0; tasten.forEach((t, k) => { t.t.visible = true; Q ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.1); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { b.m.visible = true; b.m.rotation.y = 0; b.m.userData.koerper.rotation.set(0, 0, 0); b.m.position.set(b.x, 0, b.platz ? zielZ - 1 : botZ(b, i, z0)); b.m.userData.beine(0); b.m.userData.arme(b.platz ? 2.4 : 0.3); b.rennt = null; b.zeit = 1.2 + Math.random() * 5; }); this.treffer = tasten; },
-      takt(dt, q) { bots.forEach(b => { if (b.platz) return; if (b.rennt === null) { b.zeit -= dt; b.m.rotation.y = Math.sin(b.zeit * 2.2) * 0.25; if (b.zeit < 0) { entscheidet(b); b.m.rotation.y = 0; } } else b.m.userData.arme(0.1); }); schluss = Math.max(0, 1 - q * 1.6); }, // die letzten Sekunden werden unruhig
+      treffer: [], ziel: { y: 0, z: zielZ - 1.2 }, stand: () => 0, rang: () => ({ platz: 1 + bots.filter(b => b.platz ? !b.nachMir : b.soll > ich.soll).length, von: 4 }), pruef: { ich, bots, get stimmt() { return stimmt; } },
+      zeige(i, o) { stimmt = o[1].gut; lege(); f.position.set(0, 0, z0); f.rotation.y = 0; ruhe(f); tafel.setze(''); zeigeLicht(1); setzeWart('wartet'); schluss = 0; rest = 1; lesen = 0; tasten.forEach((t, k) => { t.t.visible = true; Q ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.9); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { if (b.platz) return; b.nass = false; b.m.visible = true; b.m.rotation.y = 0; b.m.userData.koerper.rotation.set(0, 0, 0); b.m.position.set(b.x, 0, botZ(b)); ruhe(b.m); b.rennt = null; b.plan = b.zeit = 2 + Math.random() * 6; }); this.treffer = tasten; },
+      takt(dt, q) { rest = q; if (q >= 1) lesen += dt; bots.forEach(b => { if (b.platz) return; if (b.rennt === null) { b.zeit -= dt; b.m.rotation.y = Math.sin(b.zeit * 2.2) * 0.25; if (b.zeit < 0) { entscheidet(b); b.m.rotation.y = 0; } } else b.m.userData.arme(0.1); }); schluss = Math.max(0, 1 - q * 1.6); }, // die letzten Sekunden werden unruhig
       immer: bewegeWart,
-      async gut(i, k, text, sage) {
-        sage(); decke(); stufe = i + 1; const z = stimmt ? -(i + 1) * ST : z0, rest = loeseBots(i + 1, z); // nach Rot geht es beim nächsten Grün entsprechend weiter nach vorn
-        if (stimmt) { await alle(z0, z, Math.min(1.9, 0.6 + (z0 - z) / 20), [f]); f.position.y = 0; welt.staub(0, z); } else { u.beine(0); u.arme(0.1); await warte(0.9); }
-        await rest; if (!stimmt) await bewege(0.5, p => { f.position.y = Math.sin(p * Math.PI) * 0.6; u.arme(p === 1 ? 0.3 : 2.3); });
-        if (i === n - 1) { tafel.setze(''); zeigeLicht(2); if (!stimmt) await warte(0.4); w.visible = false; await renne(0, zielZ - 0.8, 17); }
-      },
-      async schlecht(i, k) {
-        decke(); const rest = loeseBots(i, stimmt ? z0 : z0 + 2.6);
-        if (!stimmt) { const z = f.position.z; await bewege(0.5, p => { f.position.z = z - 2.4 * p; trabe(0.016, 24); }); } else await warte(0.5);
-        welt.erschuettere(0.3); await spritze(f, 8.5); await rest; await warte(0.4); if (!stimmt) z0 = Math.min(1, z0 + 2.6); // wer bei Rot rennt, fällt zurück
-      },
+      async gut(i, k, text, sage) { sage(); if (rest > 0.7) welt.belohne({ x: 0, y: 0, z: z0 }); await loese(true); }, // Stern für eine schnelle Antwort
+      async schlecht() { await loese(false); await warte(0.3); },
       zurueck(i) { stelle(0, 0, z0); return i; }
     };
   }
 
   return {
-    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Ja? Dann renn los!', sturz: 'Erwischt!', schritte: ['Lies unten die Frage und antworte schnell.', 'Ja? Tippe auf „Rennen“. Nein? Tippe auf „Stehen“.', 'Dann dreht sich der Wächter um und die Ampel schaltet. Bei Rot wird nass, wer losrennt. Bei Grün wird nass, wer stehen bleibt.'] },
+    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Ja? Dann renn los!', sturz: 'Erwischt!', schritte: ['Lies unten die Frage. Ja? Tippe auf „Rennen“. Nein? Tippe auf „Stehen“.', 'Richtig: Du kommst ein Feld weiter. Falsch: Du wirst nass und die anderen ziehen vorbei.', 'Antworte schnell! Wer schneller ist, steht weiter vorn und läuft zuerst ins Ziel.'] },
     bauen: { baue: bauen, plaetze: 4, frei: true, auftrag: 'Was kommt zuerst, was danach?', tipp: 'Tippe die Teile der Reihe nach an', sturz: 'Krach!', schritte: ['Tippe die Teile in der richtigen Reihenfolge an oder ziehe sie auf ihren Platz.', 'Vertippt? Tippe das Teil noch einmal an, dann kommt es zurück.', 'Tippe auf „Rennen!“. An der ersten falschen Stelle bricht die Brücke. Sei schneller als die anderen!'] }
   };
 }
