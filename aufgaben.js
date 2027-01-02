@@ -73,9 +73,12 @@ function sammlungen(satz, jagden) {
   }).filter(x => x.gut.length >= 3 && x.schlecht.length >= 3); });
 }
 // Rotes Licht: aus Aufgabe und Antwort wird eine Frage, auf die nur Ja oder Nein passt
+// Rotes Licht: { satz, frage, felder }. Platzhalter: [Aufgabe], [Antwort] und [Satz], das ist die Aufgabe mit eingesetzter Antwort
 export function jaNeinFrage(satz, p, antwort) {
-  if (satz.jaNein) return satz.jaNein.replace('[Antwort]', () => antwort).replace('[Aufgabe]', () => p.frage);
-  return !p.frage ? `„${antwort}“: Passt das? ${satz.kurz || satz.aufgabe}` : /_{2,}/.test(p.frage) ? `${p.frage.replace(/_{2,}/, () => antwort)} Ist das richtig?` : `${p.frage}${/[?:.!]$/.test(p.frage) ? '' : ':'} ${antwort}. Stimmt das?`;
+  const voll = p.frage.replace(/_{2,}/, () => antwort).replace(/\s*□/, () => antwort === 'Komma' ? ',' : antwort === 'kein Komma' ? '' : ' ' + antwort);
+  const muster = satz.jaNein || (!p.frage ? `„[Antwort]“: Passt das? ${satz.kurz || satz.aufgabe}` : voll !== p.frage ? '[Satz] Ist „[Antwort]“ hier richtig?' : '[Aufgabe] „[Antwort]“: Stimmt das?');
+  const fuelle = t => t.replace(/\[(Satz|Aufgabe|Antwort)\]/g, (_, k) => k === 'Satz' ? voll : k === 'Aufgabe' ? p.frage : antwort), teile = p.frage && muster.match(/^(\[(?:Satz|Aufgabe)\])\s+(.+)$/);
+  return { satz: fuelle(teile ? teile[1] : muster), frage: teile ? fuelle(teile[2]) : '', felder: /richtig|stimmt/i.test(muster) ? ['Falsch', 'Richtig'] : ['Nein', 'Ja'] };
 }
 // Kronenturm: Tore mit wechselnden Aufgaben aus allen Quellen [{ satz, level }]
 export function finaltore(quellen, anzahl, mische, frisch = mische) {
@@ -184,7 +187,7 @@ ${Array.from({ length: Math.min(2, teile) }, (_, i) => `
 ÜBUNG: Titel der ${i + 1}. Übung, höchstens 35 Zeichen
 FRAGE: Arbeitsauftrag, der für alle Aufgaben dieser Übung gilt, höchstens 60 Zeichen
 KURZ: dieselbe Frage ganz knapp, höchstens 35 Zeichen
-JANEIN: Ja-Nein-Frage zu einer einzelnen Aufgabe. [Aufgabe] und [Antwort] sind Platzhalter, zum Beispiel: Ist „[Aufgabe]“ ein [Antwort]?
+JANEIN: Ja-Nein-Frage zu einer einzelnen Aufgabe. [Aufgabe] und [Antwort] sind Platzhalter, [Satz] ist die Aufgabe mit eingesetzter Antwort. Zum Beispiel: Ist „[Aufgabe]“ ein [Antwort]? Oder bei Lücken: [Satz] Ist „[Antwort]“ richtig geschrieben?
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung
 richtige Antwort | falsche Antwort | falsche Antwort | Satz oder Frage | kurze Erklärung`).join('\n')}${teile > 2 ? '\n\nund so weiter für alle Übungen.' : ''}
 ${teile > 1 ? `
@@ -219,7 +222,7 @@ export function ausKi(t, { fach, klasse, thema }) {
     const gross = z.match(/^(REIHENFOLGE|BELEGE|NEST)(?:\s*\d+)?\s*:\s*(.+)$/i);
     if (gross) { const b = !/^r/i.test(gross[1]), [x] = b ? ausBelegen(gross[2]) : ausFolgen(gross[2]); if (b ? belegGut(x) : folgeGut(x)) (b ? belege : folgen).push(x); else verworfen++; continue; }
     const kopf = z.match(/^(SHOW|ÜBUNG|UEBUNG|FRAGE|KURZ|JANEIN)(?:\s*\d+)?\s*:\s*(.*)$/i);
-    if (kopf) { const art = kopf[1].toUpperCase(); if (art === 'SHOW') titel = text(kopf[2]); else if (art === 'FRAGE') { if (!satz) beginne(thema); satz.aufgabe = text(kopf[2]); } else if (art === 'KURZ') { if (satz) satz.kurz = text(kopf[2]); } else if (art === 'JANEIN') { if (satz && kopf[2].includes('[Antwort]')) satz.jaNein = text(kopf[2]); } else beginne(text(kopf[2]) || thema); continue; }
+    if (kopf) { const art = kopf[1].toUpperCase(); if (art === 'SHOW') titel = text(kopf[2]); else if (art === 'FRAGE') { if (!satz) beginne(thema); satz.aufgabe = text(kopf[2]); } else if (art === 'KURZ') { if (satz) satz.kurz = text(kopf[2]); } else if (art === 'JANEIN') { if (satz && /\[(Antwort|Satz)\]/.test(kopf[2])) satz.jaNein = text(kopf[2]); } else beginne(text(kopf[2]) || thema); continue; }
     if (!z.includes('|')) continue;
     const s = z.replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim()); if (/^richtige antwort$/i.test(s[0])) continue;
     const p = neuesPaar({ richtig: s[0], falsch: s[1], falsch2: s[2], frage: (s[3] || '').replace(/_{2,}|…{2,}|\.{4,}/g, '___'), hinweis: s[4] });

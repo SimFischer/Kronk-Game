@@ -6,7 +6,7 @@
 - **Türenlauf:** Alle rennen gleichzeitig auf die Türen zu. Nur die richtige geht auf.
 - **Dünnes Eis:** Frei über das Eis laufen. Nur Schollen mit richtigen Antworten halten.
 - **Sprungturm:** Das richtige Trampolin katapultiert ein Stockwerk höher.
-- **Rotes Licht:** Stimmt die Aussage, wird die Ampel grün und alle rennen. Stimmt sie nicht, wird sie rot, und wer losrennt, wird nass.
+- **Rotes Licht:** Unten steht ein Satz, darüber die Frage dazu. Je nach Frage auf „Richtig“ oder „Falsch“ oder auf „Ja“ oder „Nein“ tippen. Jede richtige Antwort bringt ein Feld, nach einem Fehler wird man nass.
 - **Rollende Kugeln:** Bergauf laufen, richtige Wörter einsammeln und falschen Kugeln ausweichen.
 - **Irrgarten:** Wettlauf durch Hecken und Sackgassen, während das Wasser steigt. Der richtige Weg ist der schnellste. Aufgaben können hier aufeinander aufbauen.
 - **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.

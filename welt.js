@@ -1,10 +1,10 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=27';
-import { erstelleGefuehle } from './gefuehl.js?v=27';
-import { hautzeit } from './oberflaechen.js?v=27';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=27';
-import { verschmelze } from './modelle.js?v=27';
+import { baueFigur, zieheAn, juble } from './figur.js?v=28';
+import { erstelleGefuehle } from './gefuehl.js?v=28';
+import { hautzeit } from './oberflaechen.js?v=28';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=28';
+import { verschmelze } from './modelle.js?v=28';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;

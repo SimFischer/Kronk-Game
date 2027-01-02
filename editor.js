@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=27';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=28';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 // Fingerabdruck eines Themas oder einer Show. Daran erkennt der Editor, ob jemand etwas geändert hat
@@ -271,7 +271,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       klappe('mehr', 'Weitere Angaben (freiwillig)', el('div', { className: 'felder' },
         feld('Kurze Frage', 'Steht beim Spielen groß unten im Bild.', eingabe(s, 'kurz', { id: 'e-kurz' })),
         feld('Sammelregel', 'Für Rollende Kugeln: Sammle starke Verben', eingabe(s, 'sammeln', { id: 'e-sammeln' })),
-        feld('Ja-Nein-Frage', 'Für Rotes Licht: Ist „[Aufgabe]“ ein [Antwort]? Die Klammern werden im Spiel ersetzt.', eingabe(s, 'jaNein', { id: 'e-janein' }), 'ganz'),
+        feld('Ja-Nein-Frage', 'Für Rotes Licht: Ist „[Aufgabe]“ ein [Antwort]? Bei Lücken: [Satz] Ist „[Antwort]“ richtig geschrieben? Oder schwerer: [Satz] Ist dieser Satz fehlerfrei? Die Klammern werden im Spiel ersetzt.', eingabe(s, 'jaNein', { id: 'e-janein' }), 'ganz'),
         feld('Erklärung zur richtigen Antwort', 'Erscheint nach einem Fehler.', eingabe(s, 'erklaerungRichtig', { id: 'e-er' })),
         feld('Erklärung zur falschen Antwort', 'Erscheint nach einem Fehler.', eingabe(s, 'erklaerungFalsch', { id: 'e-ef' })),
         feld('Lesezeit in Sekunden', 'Pro Aufgabe, nur beim Üben', eingabe(s, 'lesezeit', { id: 'e-lese', type: 'number', min: 0, max: 30, step: 0.5, inputMode: 'decimal' })),

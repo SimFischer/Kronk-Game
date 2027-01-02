@@ -964,7 +964,7 @@
       "titel": "Satzglieder bestimmen",
       "aufgabe": "Welches Satzglied steht in Großbuchstaben?",
       "kurz": "Welches Satzglied?",
-      "jaNein": "[Aufgabe] Großgeschrieben: [Antwort]?",
+      "jaNein": "[Aufgabe] Ist der großgeschriebene Teil ein [Antwort]?",
       "lesezeit": 1.5,
       "zeitstrafe": 5,
       "level": [
@@ -1190,7 +1190,7 @@
       "titel": "Kommas sicher setzen",
       "aufgabe": "Steht an der Stelle □ ein Komma?",
       "kurz": "Komma bei □?",
-      "jaNein": "[Aufgabe] Bei □: [Antwort]?",
+      "jaNein": "[Satz] Stimmt die Kommasetzung?",
       "lesezeit": 2,
       "zeitstrafe": 5,
       "sammeln": "Sammle Wörter, die vor sich ein Komma verlangen",
@@ -1609,7 +1609,7 @@
       "titel": "das oder dass? Für Profis",
       "aufgabe": "Welches Wort passt in die Lücke?",
       "kurz": "das oder dass?",
-      "jaNein": "",
+      "jaNein": "[Satz] Ist dieser Satz fehlerfrei?",
       "lesezeit": 2,
       "zeitstrafe": 5,
       "level": [
@@ -1841,7 +1841,7 @@
       "titel": "Rechtschreibung für Profis",
       "aufgabe": "Welche Schreibung passt in die Lücke?",
       "kurz": "Welche Schreibung?",
-      "jaNein": "",
+      "jaNein": "[Satz] Ist dieser Satz fehlerfrei?",
       "lesezeit": 2,
       "zeitstrafe": 5,
       "level": [
@@ -2007,56 +2007,56 @@
             {
               "richtig": "gar nicht",
               "falsch": "garnicht",
-              "falsch2": "gar-nicht",
+              "falsch2": "gar Nicht",
               "frage": "Das überzeugt mich ___.",
               "hinweis": "„gar nicht“ bleibt immer getrennt."
             },
             {
               "richtig": "zurzeit",
               "falsch": "zur Zeit",
-              "falsch2": "zurzeiten",
+              "falsch2": "zur zeit",
               "frage": "Sie lebt ___ in Kiel.",
               "hinweis": "Im Sinne von „momentan“: ein Wort."
             },
             {
               "richtig": "zur Zeit",
               "falsch": "zurzeit",
-              "falsch2": "zurzeiten",
+              "falsch2": "zur zeit",
               "frage": "Das war ___ Goethes üblich.",
               "hinweis": "Gemeint ist eine bestimmte Zeit: getrennt."
             },
             {
               "richtig": "wie viele",
               "falsch": "wieviele",
-              "falsch2": "wie viehle",
+              "falsch2": "wie Viele",
               "frage": "Ich weiß nicht, ___ kommen.",
               "hinweis": "„wie viele“ bleibt getrennt."
             },
             {
               "richtig": "Sobald",
               "falsch": "So bald",
-              "falsch2": "So-bald",
+              "falsch2": "So Bald",
               "frage": "___ es dunkel wird, kommt er.",
               "hinweis": "Konjunktion „sobald“: ein Wort."
             },
             {
               "richtig": "so bald",
               "falsch": "sobald",
-              "falsch2": "so-bald",
+              "falsch2": "so Bald",
               "frage": "Das vergisst sie nicht ___.",
               "hinweis": "„so“ betont hier „bald“: getrennt."
             },
             {
               "richtig": "auf jeden Fall",
               "falsch": "aufjeden Fall",
-              "falsch2": "aufjedenfall",
+              "falsch2": "auf jedenfall",
               "frage": "Wir kommen ___.",
               "hinweis": "Drei Wörter bleiben drei Wörter."
             },
             {
               "richtig": "zusammensetzen",
               "falsch": "zusammen setzen",
-              "falsch2": "zu sammensetzen",
+              "falsch2": "Zusammensetzen",
               "frage": "Er muss das Puzzle neu ___.",
               "hinweis": "„zu einem Ganzen“: ein Wort."
             }
@@ -2175,7 +2175,7 @@
       "titel": "Satzlogik: Wie hängt das zusammen?",
       "aufgabe": "Was drückt der Nebensatz oder die Angabe aus?",
       "kurz": "Was wird ausgedrückt?",
-      "jaNein": "[Aufgabe] Ausgedrückt wird: [Antwort]?",
+      "jaNein": "[Aufgabe] Ausgedrückt wird: [Antwort]. Stimmt das?",
       "lesezeit": 2.5,
       "zeitstrafe": 5,
       "level": [
@@ -2387,7 +2387,7 @@
       "titel": "Stilmittel erkennen",
       "aufgabe": "Welches Stilmittel liegt vor?",
       "kurz": "Welches Stilmittel?",
-      "jaNein": "[Aufgabe] Stilmittel: [Antwort]?",
+      "jaNein": "[Aufgabe] Stilmittel: [Antwort]. Stimmt das?",
       "lesezeit": 2,
       "zeitstrafe": 5,
       "level": [

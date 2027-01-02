@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=27';
+import { FARBEN } from './welt.js?v=28';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -150,7 +150,7 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
   }
 
   return {
-    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Ja? Dann renn los!', sturz: 'Erwischt!', schritte: ['Lies unten die Frage. Ja? Tippe auf „Rennen“. Nein? Tippe auf „Stehen“.', 'Richtig: Du kommst ein Feld weiter. Falsch: Du wirst nass und die anderen ziehen vorbei.', 'Antworte schnell! Wer schneller ist, steht weiter vorn und läuft zuerst ins Ziel.'] },
+    licht: { baue: licht, plaetze: 2, frist: 12, tipp: 'Schnell antworten!', sturz: 'Erwischt!', schritte: ['Unten steht eine Frage. Tippe auf „Richtig“ oder „Falsch“, bei manchen Themen auf „Ja“ oder „Nein“.', 'Richtig: Du kommst ein Feld weiter. Falsch: Du wirst nass und die anderen ziehen vorbei.', 'Antworte schnell! Wer schneller ist, steht weiter vorn und läuft zuerst ins Ziel.'] },
     bauen: { baue: bauen, plaetze: 4, frei: true, auftrag: 'Was kommt zuerst, was danach?', tipp: 'Tippe die Teile der Reihe nach an', sturz: 'Krach!', schritte: ['Tippe die Teile in der richtigen Reihenfolge an oder ziehe sie auf ihren Platz.', 'Vertippt? Tippe das Teil noch einmal an, dann kommt es zurück.', 'Tippe auf „Rennen!“. An der ersten falschen Stelle bricht die Brücke. Sei schneller als die anderen!'] }
   };
 }
