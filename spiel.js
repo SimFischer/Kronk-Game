@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=37';
-import { erstelleSpiele } from './spiele.js?v=37';
-import { NESTFARBEN } from './eierjagd.js?v=37';
-import { erstelleRaum } from './raum.js?v=37';
-import { juble } from './figur.js?v=37';
-import { ladeModelle, hole } from './modelle.js?v=37';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, weicheTrennung, kommaWorte, textWorte, SPIELE } from './aufgaben.js?v=37';
+import { erstelleWelt } from './welt.js?v=38';
+import { erstelleSpiele } from './spiele.js?v=38';
+import { NESTFARBEN } from './eierjagd.js?v=38';
+import { erstelleRaum } from './raum.js?v=38';
+import { juble } from './figur.js?v=38';
+import { ladeModelle, hole } from './modelle.js?v=38';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, weicheTrennung, kommaWorte, textWorte, SPIELE } from './aufgaben.js?v=38';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -451,8 +451,8 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=37', onload: f, onerror: f }); document.head.append(l); });
-    const { erstelleEditor } = await import('./editor.js?v=37');
+    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=38', onload: f, onerror: f }); document.head.append(l); });
+    const { erstelleEditor } = await import('./editor.js?v=38');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },

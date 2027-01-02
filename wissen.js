@@ -2,7 +2,7 @@
 //   o.leiste, o.neu      Zeitsprung: Ereignisse, die schon liegen, und das neue. Die Antworten sind die Lücken von früh bis spät
 //   o.hinweise, o.zeigt  Nebelinsel: Hinweise von schwer bis leicht. zeigt(nr) meldet, welcher gerade dran ist
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=37';
+import { FARBEN } from './welt.js?v=38';
 
 export function wissensSpiele({ welt, bewege, warte, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt, quer = () => welt.seite() > 1, flach = () => welt.seite() > 1.75, FELD = [0xff5d73, 0x2f9df0, 0xffb02e, 0x35b56a];

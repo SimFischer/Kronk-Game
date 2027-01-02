@@ -752,6 +752,18 @@
           "aufgaben": 6
         },
         {
+          "spiel": "bruecke",
+          "thema": "mose-im-schilf",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "jagd",
+          "thema": "mose-im-schilf",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
           "spiel": "paar",
           "thema": "historisch-kritische-exegese",
           "level": 0,
@@ -6806,6 +6818,10 @@
               "hinweis": "Die Textkritik sucht den ältesten Wortlaut."
             },
             {
+              "text": "Eine {Spannung/Synopse} im Text ist ein {Indiz/Beweis} dafür, dass er überarbeitet wurde.",
+              "hinweis": "So fragt die Literarkritik bei Mose nach der Schwester."
+            },
+            {
               "text": "Zu den Synoptikern gehören Matthäus, Markus und {Lukas/Johannes/Paulus}.",
               "hinweis": "Das Johannesevangelium ist ganz anders aufgebaut."
             },
@@ -6931,6 +6947,282 @@
                 "Logienquelle Q"
               ],
               "hinweis": "„Logia“ heißt Worte oder Sprüche."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mose-im-schilf",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Mose im Schilf: Exegese an Ex 2",
+      "aufgabe": "Für welche Lesart spricht das eher?",
+      "kurz": "Mose im Schilf",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Mose im Schilf: Exegese an Ex 2",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "eine Spannung",
+              "falsch": "eine Doppelung",
+              "falsch2": "eine Redaktion",
+              "frage": "Mose wirkt wie das erste Kind, dann ist da eine ältere Schwester. Was ist das?",
+              "hinweis": "Zwei Aussagen in einem Text passen nicht recht zusammen."
+            },
+            {
+              "richtig": "Literarkritik",
+              "falsch": "Textkritik",
+              "falsch2": "Formgeschichte",
+              "frage": "Welcher Schritt fragt, ob die Schwester des Mose später ergänzt wurde?",
+              "hinweis": "Sie achtet auf Spannungen, Brüche und Doppelungen."
+            },
+            {
+              "richtig": "ein Indiz",
+              "falsch": "einen Beweis",
+              "falsch2": "eine Handschrift",
+              "frage": "Was liefert eine Spannung im Text?",
+              "hinweis": "Die Literarkritik wägt Indizien ab. Beweisen kann sie nichts."
+            },
+            {
+              "richtig": "eine Hypothese",
+              "falsch": "eine Tatsache",
+              "falsch2": "eine Textsorte",
+              "frage": "„Die Schwester wurde später ergänzt.“ Was ist dieser Satz?",
+              "hinweis": "Er ist gut begründet, aber nicht bewiesen."
+            },
+            {
+              "richtig": "Traditionsgeschichte",
+              "falsch": "Textkritik",
+              "falsch2": "Redaktionsgeschichte",
+              "frage": "Welcher Schritt vergleicht Mose mit der Legende über König Sargon?",
+              "hinweis": "Beide Texte nutzen das Motiv vom ausgesetzten Kind."
+            },
+            {
+              "richtig": "Intertextualität",
+              "falsch": "Kohärenz",
+              "falsch2": "Redaktion",
+              "frage": "Der Korb des Mose heißt auf Hebräisch wie die Arche. Wie nennt man solche Bezüge?",
+              "hinweis": "Ein einziges seltenes Wort kann zwei Erzählungen verbinden."
+            },
+            {
+              "richtig": "Redaktion",
+              "falsch": "Grundschicht",
+              "falsch2": "Synopse",
+              "frage": "Jemand überarbeitet und ergänzt einen vorhandenen Text. Wie nennt man das?",
+              "hinweis": "Eine Ergänzung zeigt, was späteren Menschen wichtig war."
+            },
+            {
+              "richtig": "Grundschicht",
+              "falsch": "Sondergut",
+              "falsch2": "Synopse",
+              "frage": "Wie heißt der älteste Textbestand, der sich noch erschließen lässt?",
+              "hinweis": "Spätere Zusätze rechnet man nicht dazu."
+            },
+            {
+              "richtig": "Ironie",
+              "falsch": "eine Spannung",
+              "falsch2": "eine Doppelung",
+              "frage": "Die Mutter wird bezahlt, ihr eigenes Kind zu stillen. Was ist das?",
+              "hinweis": "Das Publikum weiß mehr als die Prinzessin. Überraschend heißt nicht widersprüchlich."
+            },
+            {
+              "richtig": "diachron",
+              "falsch": "synchron",
+              "falsch2": "ironisch",
+              "frage": "Man fragt, wie ein Text nach und nach gewachsen ist. Wie heißt dieser Blick?",
+              "hinweis": "Diachron bedeutet: durch die Zeit hindurch."
+            },
+            {
+              "richtig": "synchron",
+              "falsch": "diachron",
+              "falsch2": "ironisch",
+              "frage": "Man untersucht den Text so, wie er heute vorliegt. Wie heißt dieser Blick?",
+              "hinweis": "Synchron bedeutet: auf einer Zeitebene."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Wie arbeitet die Literarkritik?",
+              "teile": [
+                "Text langsam lesen",
+                "Spannung entdecken",
+                "Hypothese aufstellen",
+                "Indizien abwägen",
+                "Urteil begründen"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Schwester ergänzt",
+              "passend": [
+                "Sie taucht plötzlich auf",
+                "Mose wirkt wie das erste Kind",
+                "Niemand stellt sie vor",
+                "Die Rettung gelingt auch ohne sie",
+                "Ihr erster Auftritt ist verzichtbar"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Schwester ursprünglich",
+              "passend": [
+                "Alle Handschriften kennen sie",
+                "Erst beobachtet sie, dann hilft sie",
+                "Figuren kommen oft erst bei Bedarf",
+                "Ohne sie fehlt, wer das Kind bringt",
+                "Die Erzählung wirkt planvoll"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "vergleiche": [
+            {
+              "was": "Ein abgedichteter Kasten schützt vor dem Wasser",
+              "becken": [
+                "Mose",
+                "Noah",
+                "Sargon"
+              ],
+              "hinweis": "Dieses Motiv verbindet alle drei Erzählungen."
+            },
+            {
+              "was": "Wird als Kind ausgesetzt und gerettet",
+              "becken": [
+                "Mose",
+                "Sargon"
+              ],
+              "hinweis": "Das Motiv war im Alten Orient verbreitet."
+            },
+            {
+              "was": "Das hebräische Wort für „Arche“ kommt vor",
+              "becken": [
+                "Mose",
+                "Noah"
+              ],
+              "hinweis": "Das seltene Wort verbindet die beiden biblischen Erzählungen."
+            },
+            {
+              "was": "Die Erzählung steht in der Bibel",
+              "becken": [
+                "Mose",
+                "Noah"
+              ],
+              "hinweis": "Die Legende über Sargon stammt aus Mesopotamien."
+            },
+            {
+              "was": "Wächst bei fremden Menschen auf",
+              "becken": [
+                "Mose",
+                "Sargon"
+              ],
+              "hinweis": "Mose kommt zur Tochter des Pharao, Sargon zu einem Bewässerer."
+            },
+            {
+              "was": "Wird später König",
+              "becken": [
+                "Sargon"
+              ],
+              "hinweis": "Mose führt sein Volk, wird aber kein König."
+            },
+            {
+              "was": "Wird am Hof des Pharao groß",
+              "becken": [
+                "Mose"
+              ],
+              "hinweis": "Gerade dort wächst der Mann heran, der Israel aus Ägypten führt."
+            },
+            {
+              "was": "Rettet sich mit seiner Familie vor der Flut",
+              "becken": [
+                "Noah"
+              ],
+              "hinweis": "Bei Noah geht es um die Zukunft der ganzen Menschheit."
+            }
+          ],
+          "partner": [
+            {
+              "eins": "Spannung",
+              "zwei": "Zwei Aussagen passen nicht zusammen",
+              "hinweis": ""
+            },
+            {
+              "eins": "Doppelung",
+              "zwei": "Etwas wird ohne Grund zweimal erzählt",
+              "hinweis": ""
+            },
+            {
+              "eins": "Kohärenz",
+              "zwei": "Innerer Zusammenhang eines Textes",
+              "hinweis": ""
+            },
+            {
+              "eins": "Redaktion",
+              "zwei": "Überarbeitung eines vorhandenen Textes",
+              "hinweis": ""
+            },
+            {
+              "eins": "Grundschicht",
+              "zwei": "Ältester erschließbarer Textbestand",
+              "hinweis": ""
+            },
+            {
+              "eins": "Hypothese",
+              "zwei": "Begründete, aber unbewiesene Annahme",
+              "hinweis": ""
+            },
+            {
+              "eins": "Motiv",
+              "zwei": "Wiederkehrendes Erzählelement",
+              "hinweis": ""
+            },
+            {
+              "eins": "Intertextualität",
+              "zwei": "Ein Text erinnert an einen anderen",
+              "hinweis": ""
+            },
+            {
+              "eins": "Diachron",
+              "zwei": "Blick auf die Entstehung",
+              "hinweis": ""
+            },
+            {
+              "eins": "Synchron",
+              "zwei": "Blick auf den heutigen Text",
+              "hinweis": ""
+            }
+          ],
+          "texte": [
+            {
+              "text": "Eine {Spannung/Synopse} im Text ist ein {Indiz/Beweis} dafür, dass er überarbeitet wurde.",
+              "hinweis": "Die Literarkritik arbeitet mit begründeten Vermutungen."
+            },
+            {
+              "text": "Die {Literarkritik/Textkritik} fragt, ob die Schwester des Mose später {ergänzt/gestrichen} wurde.",
+              "hinweis": "Mose wirkt zuerst wie das erste Kind."
+            },
+            {
+              "text": "Der Korb des Mose heißt auf Hebräisch wie die {Arche/Bundeslade}. Das nennt man {Intertextualität/Kohärenz}.",
+              "hinweis": "Das seltene Wort verbindet Mose mit Noah."
+            },
+            {
+              "text": "Wer {diachron/synchron} fragt, untersucht die Entstehung. Wer {synchron/diachron} fragt, untersucht den heutigen Text.",
+              "hinweis": "Beides schließt sich nicht aus."
+            },
+            {
+              "text": "Die {Traditionsgeschichte/Textkritik} untersucht, welche älteren {Motive/Handschriften} eine Erzählung aufnimmt.",
+              "hinweis": "Ein Beispiel ist das ausgesetzte Kind bei Mose und Sargon."
             }
           ]
         }
