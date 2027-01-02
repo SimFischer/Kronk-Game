@@ -1,9 +1,10 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=24';
-import { erstelleGefuehle } from './gefuehl.js?v=24';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=24';
-import { verschmelze } from './modelle.js?v=24';
+import { baueFigur, zieheAn, juble } from './figur.js?v=25';
+import { erstelleGefuehle } from './gefuehl.js?v=25';
+import { hautzeit } from './oberflaechen.js?v=25';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=25';
+import { verschmelze } from './modelle.js?v=25';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -306,7 +307,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   let kollegen = [], klasse = null, rundennr = 0;
   function kollege(stil, lebendig) { // lebendig: Die Augen bleiben beweglich
     const m = baueFigur(0xffffff, 1), v = m.userData, k = v.koerper; zieheAn(m, stil); m.updateMatrixWorld(true); const s = sammler(), fest = [];
-    k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.material.map || o.material.transparent || !o.material.isMeshStandardMaterial) return; let sichtbar = true; for (let e = o; e !== k; e = e.parent) { if (v.beweglich.includes(e) || lebendig && (e === v.augen || e === v.pupillen)) return; sichtbar &&= e.visible; } if (sichtbar) fest.push(o); });
+    k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.material.map || o.material.transparent || o.material.userData.besonders || !o.material.isMeshStandardMaterial) return; let sichtbar = true; for (let e = o; e !== k; e = e.parent) { if (v.beweglich.includes(e) || lebendig && (e === v.augen || e === v.pupillen)) return; sichtbar &&= e.visible; } if (sichtbar) fest.push(o); });
     fest.forEach(o => { s.form(o.geometry.clone(), o.material.color.getHex(), o.matrixWorld.clone()); o.visible = false; });
     const glatt = s.netz(kollegenstoff); k.add(glatt); k.traverse(o => { o.castShadow = o === glatt; }); kollegen.push({ m, glatt }); if (!lebendig) v.augen = null; return m;
   }
@@ -391,7 +392,7 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   const gefuehle = erstelleGefuehle({ streue, ruhig }); figur.userData.bleibt = true; gefuehle.belebe(figur);
   function zeichne(dt, t, spielt = false) {
-    gefuehle.takt(dt, t, spielt);
+    gefuehle.takt(dt, t, spielt); hautzeit.value = t % 3600;
     if (wartend.length) fotografiere();
     // Ruckelt es länger (unter etwa 35 Bilder/s), wird die Auflösung schrittweise gesenkt
     if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);

@@ -3,8 +3,8 @@
 //   starte(aufgaben, vorfuehrung)  legt los; in der Vorführung steuert der Computer auch die eigene Figur
 //   takt(dt, q, melde)             meldet { art: 'frage' | 'weiter' | 'falsch' | 'hinweis' | 'ziel', ... }
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=24';
-import { kronenturm } from './kronenturm.js?v=24';
+import { FARBEN } from './welt.js?v=25';
+import { kronenturm } from './kronenturm.js?v=25';
 
 export const zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
 const BOTFARBEN = [0xff5d9a, 0xffc81f, 0x1fc4bd, 0x7a4ad8, 0x35c987, 0x2f9df0, 0xe0304f, 0xb7e04a, 0xff9ad0, 0x5b6bff, 0x9fe8ff];

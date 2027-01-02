@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=24';
+import { FARBEN } from './welt.js?v=25';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;

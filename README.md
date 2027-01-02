@@ -78,6 +78,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `strecke.js` | Rennstrecke der Live-Show |
 | `gefuehl.js` | Gefühle der Figuren: Angst, Schreck, Abschütteln, Freude |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
+| `oberflaechen.js` | Besondere Farben wie Lava, Eiskristall, Galaxie und Neon |
 | `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
 | `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum |
 | `bilder/` | Originalzeichnungen von Kronk. Rechte beim Zeichner, Verwendung mit seiner Erlaubnis |

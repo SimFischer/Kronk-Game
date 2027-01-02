@@ -1,8 +1,8 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=24';
-import { zieheAn, juble } from './figur.js?v=24';
-import { SPIELE } from './aufgaben.js?v=24';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, imSchrank, erneuere, hatMuster, nickname, wuerfle } from './stil.js?v=25';
+import { zieheAn, juble } from './figur.js?v=25';
+import { SPIELE } from './aufgaben.js?v=25';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500, VORN = 5; // VORN: so viele zeigt das Smartboard, wenn nur die Vordersten zu sehen sein sollen
@@ -25,7 +25,7 @@ const dauerhaft = () => localStorage, tab = () => sessionStorage, ganz = (x, max
 
 export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klassen, rundenVon, welt, spiele, bewege, starteShow, zeigeMenue, leere }) {
   const bildchen = welt.portraet, f = welt.figur, alt = lies(dauerhaft, ICH) || {};
-  const ich = { ...wuerfle(), ...(WORTE[0][alt.a] && WORTE[1][alt.b] ? { a: alt.a, b: alt.b } : {}), stil: pruefeStil(alt.stil), sterne: ganz(alt.sterne, 9999), gold: !!alt.gold, code: typeof alt.code === 'string' ? alt.code : '', id: alt.id || '' };
+  const ich = { ...wuerfle(), ...(WORTE[0][alt.a] && WORTE[1][alt.b] ? { a: alt.a, b: alt.b } : {}), stil: erneuere(pruefeStil(alt.stil)), sterne: ganz(alt.sterne, 9999), gold: !!alt.gold, code: typeof alt.code === 'string' ? alt.code : '', id: alt.id || '' };
   const merke = () => schreibe(dauerhaft, ICH, ich);
   let s = lies(tab, SITZUNG); // { raum, leitung?, gespielt }
   const merkeRaum = () => schreibe(tab, SITZUNG, s);
@@ -70,7 +70,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     balken.style.width = naechstes ? `${Math.max(4, (ich.sterne - davor) / (naechstes.ab - davor) * 100)}%` : '100%'; const schiene = el('span', '', 'schiene'); schiene.append(balken);
     sterne.append(el('b', `${ich.sterne} ★`), schiene, el('span', naechstes ? `Noch ${naechstes.ab - ich.sterne} bis: ${naechstes.name}` : 'Alles freigeschaltet!'));
     const teile = el('div', '', 'teile');
-    SCHRANK[art][1].map((x, nr) => [...x.slice(0, 2), nr]).sort((a, b) => a[1] - b[1]).forEach(([name, ab, nr]) => {
+    SCHRANK[art][1].map((x, nr) => [...x.slice(0, 2), nr]).filter(x => imSchrank(art, x[2])).sort((a, b) => a[1] - b[1]).forEach(([name, ab, nr]) => {
       const auf = offen(art, nr, ich), b = knopf('', () => {
         if (auf) { ich.stil[art] = nr; anprobe = null; merke(); } else anprobe = { nr, text: nr === GOLDHUT && art === 2 ? 'Den goldenen Zylinder vergibt deine Lehrkraft.' : `Nur anprobiert. Dir fehlen noch ${ab - ich.sterne} Sterne.` };
         const stil = [...ich.stil]; stil[art] = nr; zieheAn(f, stil); if (art === 5) pose(nr); maleGarderobe();
@@ -78,8 +78,8 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
       const stil = [ich.stil[0], art ? 0 : ich.stil[1], 0, 0, 0, 0]; stil[art] = nr; b.append(bildchen(stil, ['voll', 'muster', 'kopf', 'brille', 'ruecken', 'pose'][art], auf ? '#d5ecff' : '#a9c3ea'), el('span', name), ...(auf ? [] : [el('small', ab === Infinity ? 'von der Lehrkraft' : `ab ${ab} ★`)]));
       b.setAttribute('aria-pressed', anprobe ? anprobe.nr === nr : ich.stil[art] === nr); teile.append(b);
     });
-    const hinweis = el('p', anprobe?.text || 'Zieh an deiner Figur, um sie zu drehen.', 'hinweis'); hinweis.setAttribute('role', 'status'); const fuss = el('div', '', 'fuss');
-    fuss.append(...(SERVER.schluessel ? [knopf('Spielercode', zeigeCode, 'schlicht')] : []), knopf('Überrasch mich', () => { ich.stil = SCHRANK.map(([, teile], i) => { const da = teile.map((_, nr) => nr).filter(nr => offen(i, nr, ich)); return da[Math.floor(Math.random() * da.length)]; }); anprobe = null; merke(); kleide(); maleGarderobe(); }, 'schlicht'), knopf('Fertig', zeigeMenue));
+    const hinweis = el('p', anprobe?.text || (art === 1 && hatMuster(ich.stil) ? 'Diese Farbe hat schon ein eigenes Muster. Wähle eine andere Farbe, um Muster zu sehen.' : '') || 'Zieh an deiner Figur, um sie zu drehen.', 'hinweis'); hinweis.setAttribute('role', 'status'); const fuss = el('div', '', 'fuss');
+    fuss.append(...(SERVER.schluessel ? [knopf('Spielercode', zeigeCode, 'schlicht')] : []), knopf('Überrasch mich', () => { ich.stil = SCHRANK.map(([, teile], i) => { const da = teile.map((_, nr) => nr).filter(nr => offen(i, nr, ich) && imSchrank(i, nr)); return da[Math.floor(Math.random() * da.length)]; }); anprobe = null; merke(); kleide(); maleGarderobe(); }, 'schlicht'), knopf('Fertig', zeigeMenue));
     karte.append(el('h2', 'Meine Figur', 'gross'), nameWahl(), sterne, chips(SCHRANK.map(([n], i) => [n, i === art, i]), i => { art = i; f.rotation.y = ANSICHT[i]; if (anprobe) { anprobe = null; kleide(); } maleGarderobe(); }), teile, hinweis, fuss);
     const hoehe = $('garderobe').querySelector('.teile')?.scrollTop || 0, gleich = gemalt === art; gemalt = art; $('garderobe').replaceChildren(karte); teile.scrollTop = gleich ? hoehe : 0;
   }
@@ -91,7 +91,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
   function holeFigur(text) {
     const i = eingabe('Spielercode', 9), t = el('p', text || 'Gib deinen Spielercode ein. Die Figur auf diesem Gerät wird ersetzt.'); if (text) t.setAttribute('role', 'alert');
     dialog('Figur holen', [t, i], [['Holen', async () => {
-      const code = sauber(i.value); try { const j = await rufe('spieler_holen', { p_code: code }); Object.assign(ich, { a: ganz(j.a, WORTE[0].length - 1), b: ganz(j.b, WORTE[1].length - 1), stil: pruefeStil(j.stil), sterne: ganz(j.sterne, 9999), gold: !!j.gold, id: j.id, code }); merke(); kleide(); maleGarderobe(); } catch (x) { holeFigur(meldung(x)); }
+      const code = sauber(i.value); try { const j = await rufe('spieler_holen', { p_code: code }); Object.assign(ich, { a: ganz(j.a, WORTE[0].length - 1), b: ganz(j.b, WORTE[1].length - 1), stil: erneuere(pruefeStil(j.stil)), sterne: ganz(j.sterne, 9999), gold: !!j.gold, id: j.id, code }); merke(); kleide(); maleGarderobe(); } catch (x) { holeFigur(meldung(x)); }
     }], ['Abbrechen', () => {}, true]]); mitEnter(i);
   }
   function fragLoeschen() {
@@ -144,7 +144,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
   let eigenes = null; // mein Team, damit die Gegner möglichst aus den anderen Teams kommen
   function lerneKlasse(st) {
     eigenes = meinTeam(st);
-    const n = namen(st.spieler); klasse.clear(); st.spieler.forEach(p => { if (p.id !== ich.id) klasse.set(p.id, { id: p.id, name: n.get(p.id), stil: pruefeStil(p.stil), team: st.teams ? p.team : null, farbe: dunkel(st.teams && TEAMS[p.team] ? TEAMS[p.team][1] : SCHRANK[0][1][pruefeStil(p.stil)[0]][2]), weit: +p.weit || p.runden, patzer: p.patzer || 0, fertig: p.fertig, live: !!st.live }); });
+    const n = namen(st.spieler); klasse.clear(); st.spieler.forEach(p => { if (p.id !== ich.id) klasse.set(p.id, { id: p.id, name: n.get(p.id), stil: pruefeStil(p.stil), team: st.teams ? p.team : null, farbe: dunkel(st.teams && TEAMS[p.team] ? TEAMS[p.team][1] : SCHRANK[0][1][pruefeStil(p.stil)[0]].filter((x, i) => i === 4 || i === 2).at(-1)), weit: +p.weit || p.runden, patzer: p.patzer || 0, fertig: p.fertig, live: !!st.live }); });
   }
   // Gegner für Runde nr: zuerst, wer gerade in derselben Runde ist, dann wer knapp dahinter oder davor liegt
   function gegner(nr) {

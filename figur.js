@@ -1,14 +1,15 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=24';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=24';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=25';
+import { besondereHaut } from './oberflaechen.js?v=25';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=25';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
 const leinwand = (b, h, male) => { const c = document.createElement('canvas'); c.width = b; c.height = h; male(c.getContext('2d'), b, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 // Glanzbilder (Matcaps): Metall und Glas, ohne teure Spiegelungen zu rechnen
 const glanzbilder = {};
-const GLANZ = { gold: ['#fff6c8', '#ffcf3a', '#d98a08', '#7a4300'], silber: ['#ffffff', '#cfd8e6', '#7f8ba3', '#39415a'], glas: ['#8fa4d8', '#2b3157', '#12142a', '#05060f'], rubin: ['#ffd0dc', '#ff3d6e', '#b00b3c', '#4d001a'], saphir: ['#d5efff', '#3aa9ee', '#0d55b0', '#04214f'], smaragd: ['#d8ffe9', '#35d987', '#0b8a4a', '#02401f'] };
+const GLANZ = { gold: ['#fff6c8', '#ffcf3a', '#d98a08', '#7a4300'], silber: ['#ffffff', '#dde2e9', '#8a929f', '#2f3440'], glas: ['#8fa4d8', '#2b3157', '#12142a', '#05060f'], rubin: ['#ffd0dc', '#ff3d6e', '#b00b3c', '#4d001a'], saphir: ['#d5efff', '#3aa9ee', '#0d55b0', '#04214f'], smaragd: ['#d8ffe9', '#35d987', '#0b8a4a', '#02401f'] };
 function glanz(art) {
   return glanzbilder[art] ||= leinwand(256, 256, (k, b) => {
     const f = GLANZ[art], g = k.createRadialGradient(96, 76, 6, 128, 128, 132); f.forEach((c, i) => g.addColorStop([0, 0.38, 0.76, 1][i], c)); k.fillStyle = g; k.fillRect(0, 0, b, b);
@@ -199,11 +200,12 @@ const RUECKEN = {
 
 // Kleidet eine Figur ein. Mehrfacher Aufruf tauscht die alten Teile aus
 export function zieheAn(figur, stil) {
-  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], gold = ton === 'gold';
+  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], metallen = ton === 'gold' || ton === 'silber', besonders = String(ton).startsWith('haut:') && ton.slice(5);
   if (v.kleidung) { v.koerper.remove(v.kleidung); v.kleidung.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); if (o.material !== v.haut) o.material?.dispose(); }); }
   v.eigen?.forEach(m => { m.map?.dispose(); m.dispose(); });
-  const male = MALE[muster], bild = male && leinwand(B, H, k => { k.fillStyle = gold ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, gold ? '#c98a10' : css(akzent)); });
-  const haut = gold ? metall('gold') : fuelle(muster === 9 ? 0x4a2aa8 : ton), leib = !bild ? haut : gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold'), map: bild }) : new THREE.MeshStandardMaterial({ map: bild, roughness: 0.5 });
+  const male = !besonders && MALE[muster], // Besondere Farben bringen ihr eigenes Muster mit
+    bild = male && leinwand(B, H, k => { k.fillStyle = metallen ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, ton === 'gold' ? '#c98a10' : css(akzent)); });
+  const haut = besonders ? besondereHaut(besonders) : metallen ? metall(ton) : fuelle(muster === 9 ? 0x4a2aa8 : ton), leib = !bild ? haut : metallen ? new THREE.MeshMatcapMaterial({ matcap: glanz(ton), map: bild }) : new THREE.MeshStandardMaterial({ map: bild, roughness: 0.5 });
   const bauch = muster === 4 ? fuelle(akzent) : ton === 0xf4f7ff ? fuelle(0xcfe3ff) : weiss; v.bauch.material = bauch; // Auf Schneeweiß bleibt der Bauch hellblau erkennbar
   v.haut = haut; v.eigen = [...new Set([haut, leib, ...(bauch === weiss ? [] : [bauch])])]; v.leib.material = leib; v.gefieder.forEach(m => { m.material = haut; });
   const g = v.kleidung = new THREE.Group(); v.koerper.add(g); v.schopf.visible = hut === 0; v.schwanz.visible = !(ruecken >= 1 && ruecken <= 4); // unter einem Umhang wäre der Schwanz im Weg
