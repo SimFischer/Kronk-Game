@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=15';
-import { erstelleSpiele } from './spiele.js?v=15';
-import { NESTFARBEN } from './eierjagd.js?v=15';
-import { erstelleRaum } from './raum.js?v=15';
-import { juble } from './figur.js?v=15';
-import { ladeModelle } from './modelle.js?v=15';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=15';
+import { erstelleWelt } from './welt.js?v=17';
+import { erstelleSpiele } from './spiele.js?v=17';
+import { NESTFARBEN } from './eierjagd.js?v=17';
+import { erstelleRaum } from './raum.js?v=17';
+import { juble } from './figur.js?v=17';
+import { ladeModelle } from './modelle.js?v=17';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=17';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -224,11 +224,16 @@ function stelleAufgabe(l, p) {
 }
 function starteRennen() {
   const l = lauf, { spiel, paare, kette, quellen } = l.runde;
-  l.aufgaben = spiel === 'steine' ? mische(paare)[0] : spiel === 'krone' ? finaltore(quellen, l.n, mische) : Array.from({ length: l.n }, (_, i) => stelleAufgabe(l, l.letztes = kette ? paare[i % paare.length] : ziehe()));
+  l.aufgaben = spiel === 'steine' ? mische(paare)[0] : spiel === 'krone' ? finaltore(quellen, l.n, mische, frisch) : Array.from({ length: l.n }, (_, i) => stelleAufgabe(l, l.letztes = kette ? paare[i % paare.length] : ziehe()));
+  if (spiel === 'krone') l.aufgaben.forEach(a => a.paar && zaehle(a.paar));
   if (spiel === 'krone' && l.aufgaben.length !== l.n) { l.n = l.aufgaben.length; $('fortschritt').replaceChildren(...l.aufgaben.map(() => el('i'))); }
   const gut = l.programm.ergebnisse.filter(e => e.platz && e.platz <= 3).length; l.lesen = 0; l.phase = 'waehlen'; l.bild.starte(l.aufgaben, false, gut); if (spiel === 'steine') zeigeFrage({ frage: l.aufgaben.frage });
 }
-function zeigeFrage({ frage, auftrag = '', o, bloecke, teile }) { $('auftrag').textContent = auftrag; $('frage').textContent = frage; $('vorlesen').textContent = [auftrag, frage, ...(o || bloecke || (teile || []).map(text => ({ text }))).filter(Boolean).map(x => x.text)].join('. '); }
+function zeigeFrage({ frage, auftrag = '', o, bloecke, teile, felder }) {
+  lauf.traegt = null; $('auftrag').textContent = auftrag; $('frage').textContent = frage;
+  // Sortieren im Kronenturm: Die Felder stehen auf dem Weg und am Tor, hier steht nur, was du gerade trägst
+  if (felder) { lauf.traegt = el('span'); $('frage').replaceChildren(lauf.traegt); lauf.traegt.className = 'traegt'; $('auftrag').textContent = frage === 'Wohin gehört das?' ? '' : frage; }
+  $('vorlesen').textContent = [auftrag, frage, ...(felder || []), ...(o || bloecke || (teile || []).map(text => ({ text }))).filter(Boolean).map(x => x.text)].join('. '); }
 function rennEreignis(e) {
   const l = lauf; if (l?.phase !== 'waehlen') return;
   if (e.art === 'frage') zeigeFrage(e.aufgabe);
@@ -257,13 +262,15 @@ function lassLos(e) { if (!griff || e.pointerId !== griff.id) return; const g = 
 addEventListener('pointermove', ziehKnueppel); addEventListener('pointerup', lassLos); addEventListener('pointercancel', lassLos); addEventListener('blur', () => { tasten.clear(); lauf?.bild.lenke?.(0, 0); });
 const nachTasten = () => { let x = 0, z = 0; tasten.forEach(t => { x += RICHTUNG[t][0]; z += RICHTUNG[t][1]; }); lauf?.bild.lenke?.(x, z); };
 addEventListener('keyup', e => { const t = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (tasten.delete(t)) nachTasten(); });
+// Merkt sich, was schon dran war. Neue Aufgaben kommen zuerst, auch über die Runden einer Show hinweg
+const dran = new Map(), marke_ = p => `${p.frage}|${p.richtig}`, oft = p => dran.get(marke_(p)) || 0, zaehle = p => dran.set(marke_(p), oft(p) + 1), frisch = a => mische(a).sort((x, y) => oft(y) - oft(x));
 // Zieht die nächste Aufgabe. Eine verpatzte kommt nach einer anderen Aufgabe noch einmal dran
 function ziehe() {
   const l = lauf; if (l.runde.kette) return l.runde.paare[l.index % l.runde.paare.length];
   if (l.wieder && l.wieder.warten-- <= 0) { const p = l.wieder.paar; l.wieder = null; return p; }
-  if (!l.stapel.length) l.stapel = mische(l.runde.paare);
+  if (!l.stapel.length) l.stapel = frisch(l.runde.paare);
   const meide = p => l.runde.paare.length > 2 && (p === l.letztes || p === l.wieder?.paar);
-  const i = l.stapel.findLastIndex(p => !meide(p)); return i < 0 ? mische(l.runde.paare.filter(p => !meide(p)))[0] : l.stapel.splice(i, 1)[0];
+  const i = l.stapel.findLastIndex(p => !meide(p)); const p = i < 0 ? mische(l.runde.paare.filter(p => !meide(p)))[0] : l.stapel.splice(i, 1)[0]; if (p) zaehle(p); return p;
 }
 function zeigeAufgabe() {
   const l = lauf, p = l.letztes = l.paar = ziehe(); if (l.art.komma) return zeigeKommasatz(l, p);
@@ -383,7 +390,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=15');
+    const { erstelleEditor } = await import('./editor.js?v=17');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -458,7 +465,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=15').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=17').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();
