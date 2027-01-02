@@ -359,6 +359,309 @@
         }
       ],
       "versteckt": true
+    },
+    {
+      "id": "wortarten-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Wortarten-Show",
+      "beschreibung": "Wortarten erkennen, nach Veränderbarkeit unterscheiden und sortieren.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-wortarten",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "wortlande-wortartenbaum",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "steine",
+          "thema": "wortlande-wortarten",
+          "level": 1,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "jagd",
+          "thema": "wortlande-wortartenbaum",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-wortarten",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "nomen-kasus-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Nomen-und-Kasus-Show",
+      "beschreibung": "Genus, Numerus, Plural und die vier Fälle im Satzkontext.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-nomen",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "wortlande-kasus",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "licht",
+          "thema": "wortlande-kasus",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-kasus",
+          "level": 1,
+          "aufgaben": 1
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-kasus",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "pronomen-adjektive-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Pronomen-und-Adjektiv-Show",
+      "beschreibung": "Pronomen einsetzen, Adjektive steigern und mit als oder wie vergleichen.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-pronomen",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "turm",
+          "thema": "wortlande-adjektive",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "inseln",
+          "thema": "wortlande-pronomen",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-adjektive",
+          "level": 1,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-adjektive",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "zeitformen-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Zeitformen-Show",
+      "beschreibung": "Personalformen, Infinitive und fünf Zeitformen erkennen und bilden.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-verben",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "wortlande-zeitformen",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "jagd",
+          "thema": "wortlande-zeitformen",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-zeitformen",
+          "level": 1,
+          "aufgaben": 1
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-zeitformen",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "satzglieder-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Satzglieder-Show",
+      "beschreibung": "Umstellprobe, Subjekt, vollständiges Prädikat und passende Personalformen.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "turm",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "grosse-grammatik-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Große Grammatik-Show",
+      "beschreibung": "Gemischte Wiederholung in allen elf Minispielen: Wortarten, Fälle, Pronomen, Adjektive, Verben und Satzbau. Die Kommarunde setzt Haupt- und Nebensätze voraus.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-wortarten",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "tueren",
+          "thema": "wortlande-kasus",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "inseln",
+          "thema": "wortlande-pronomen",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "turm",
+          "thema": "wortlande-adjektive",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "licht",
+          "thema": "wortlande-verben",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "steine",
+          "thema": "wortlande-wortartenbaum",
+          "level": 1,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "irrgarten",
+          "thema": "wortlande-zeitformen",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "komma",
+          "thema": "wortlande-satzgefuege",
+          "level": 1,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "jagd",
+          "thema": "wortlande-wortarten",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-syntaxia",
+          "level": 1,
+          "aufgaben": 8
+        }
+      ]
+    },
+    {
+      "id": "satzbau-show-klasse-5",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Satzbau-Show",
+      "beschreibung": "Vertiefung: Feldermodell, Satzklammer, Objekte und Haupt- und Nebensätze. Erst nach Einführung dieser Inhalte spielen.",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "wortlande-feldermodell",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "wortlande-satzgefuege",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "bauen",
+          "thema": "wortlande-feldermodell",
+          "level": 1,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "komma",
+          "thema": "wortlande-satzgefuege",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "krone",
+          "thema": "wortlande-feldermodell",
+          "level": 1,
+          "aufgaben": 6
+        }
+      ]
     }
   ],
   "saetze": [
@@ -2704,6 +3007,2019 @@
         }
       ],
       "versteckt": true
+    },
+    {
+      "id": "wortlande-wortarten",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Wortarten",
+      "aufgabe": "Bestimme die Wortart des Wortes in eckigen Klammern.",
+      "kurz": "Bestimme die Wortart des Wortes in eckigen Klammern.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Nomen",
+              "richtigLoesung": "",
+              "falsch": "Verb",
+              "falschLoesung": "",
+              "falsch2": "Adjektiv",
+              "frage": "Der [Kompass] zeigt nach Norden.",
+              "hinweis": "Ein Kompass ist ein Gegenstand; das Wort hat einen Artikel."
+            },
+            {
+              "richtig": "Verb",
+              "richtigLoesung": "",
+              "falsch": "Nomen",
+              "falschLoesung": "",
+              "falsch2": "Artikel",
+              "frage": "Fenna [öffnet] das Tor.",
+              "hinweis": "Öffnet ist eine Personalform von öffnen."
+            },
+            {
+              "richtig": "Adjektiv",
+              "richtigLoesung": "",
+              "falsch": "Nomen",
+              "falschLoesung": "",
+              "falsch2": "Pronomen",
+              "frage": "Das [schmale] Boot schwankt.",
+              "hinweis": "Schmal beschreibt das Boot und lässt sich steigern."
+            },
+            {
+              "richtig": "Artikel",
+              "richtigLoesung": "",
+              "falsch": "Pronomen",
+              "falschLoesung": "",
+              "falsch2": "Verb",
+              "frage": "[Die] Laterne leuchtet.",
+              "hinweis": "Die begleitet hier das Nomen Laterne."
+            },
+            {
+              "richtig": "Pronomen",
+              "richtigLoesung": "",
+              "falsch": "Artikel",
+              "falschLoesung": "",
+              "falsch2": "Nomen",
+              "frage": "[Wir] erreichen die Küste.",
+              "hinweis": "Wir ist ein Personalpronomen."
+            },
+            {
+              "richtig": "Präposition",
+              "richtigLoesung": "",
+              "falsch": "Konjunktion",
+              "falschLoesung": "",
+              "falsch2": "Adverb",
+              "frage": "Das Seil liegt [unter] dem Tisch.",
+              "hinweis": "Unter steht hier vor einer Nomengruppe und beschreibt die Lage."
+            },
+            {
+              "richtig": "Konjunktion",
+              "richtigLoesung": "",
+              "falsch": "Präposition",
+              "falschLoesung": "",
+              "falsch2": "Adjektiv",
+              "frage": "Ilva [und] Fenna warten.",
+              "hinweis": "Und verbindet zwei Namen."
+            },
+            {
+              "richtig": "Adverb",
+              "richtigLoesung": "",
+              "falsch": "Nomen",
+              "falschLoesung": "",
+              "falsch2": "Präposition",
+              "frage": "[Morgen] beginnt die Reise.",
+              "hinweis": "Morgen gibt hier eine Zeit an; es ist kein Nomen."
+            },
+            {
+              "richtig": "Nomen",
+              "richtigLoesung": "",
+              "falsch": "Adjektiv",
+              "falschLoesung": "",
+              "falsch2": "Verb",
+              "frage": "Der [Mut] wächst.",
+              "hinweis": "Auch Gefühle und Vorstellungen können Nomen sein: der Mut."
+            },
+            {
+              "richtig": "Adjektiv",
+              "richtigLoesung": "",
+              "falsch": "Adverb",
+              "falschLoesung": "",
+              "falsch2": "Nomen",
+              "frage": "Der Weg ist [steil].",
+              "hinweis": "Steil bleibt ein Adjektiv, auch wenn es nicht vor einem Nomen steht."
+            },
+            {
+              "richtig": "Pronomen",
+              "richtigLoesung": "",
+              "falsch": "Artikel",
+              "falschLoesung": "",
+              "falsch2": "Konjunktion",
+              "frage": "[Sie] trägt einen Rucksack.",
+              "hinweis": "Sie steht hier für eine Person."
+            },
+            {
+              "richtig": "Konjunktion",
+              "richtigLoesung": "",
+              "falsch": "Präposition",
+              "falschLoesung": "",
+              "falsch2": "Pronomen",
+              "frage": "Wir reisen, [weil] die Sonne scheint.",
+              "hinweis": "Weil verbindet Hauptsatz und Nebensatz."
+            },
+            {
+              "richtig": "Adverb",
+              "richtigLoesung": "",
+              "falsch": "Adjektiv",
+              "falschLoesung": "",
+              "falsch2": "Artikel",
+              "frage": "Die Kinder warten [dort].",
+              "hinweis": "Dort gibt einen Ort an."
+            },
+            {
+              "richtig": "Präposition",
+              "richtigLoesung": "",
+              "falsch": "Konjunktion",
+              "falschLoesung": "",
+              "falsch2": "Adverb",
+              "frage": "Fenna fährt [mit] dem Boot.",
+              "hinweis": "Mit verlangt hier den Dativ."
+            },
+            {
+              "richtig": "Artikel",
+              "richtigLoesung": "",
+              "falsch": "Nomen",
+              "falschLoesung": "",
+              "falsch2": "Verb",
+              "frage": "Ilva trägt [einen] Hut.",
+              "hinweis": "Einen ist der unbestimmte Artikel zu Hut."
+            },
+            {
+              "richtig": "Verb",
+              "richtigLoesung": "",
+              "falsch": "Adjektiv",
+              "falschLoesung": "",
+              "falsch2": "Nomen",
+              "frage": "Die Sterne [funkeln].",
+              "hinweis": "Funkeln sagt aus, was die Sterne tun."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Nomen",
+              "passend": [
+                "Kompass",
+                "Laterne",
+                "Hoffnung",
+                "Rucksack",
+                "Küste",
+                "Brücke"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Verben",
+              "passend": [
+                "laufen",
+                "tragen",
+                "warten",
+                "öffnen",
+                "lesen",
+                "singen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Adjektive",
+              "passend": [
+                "mutig",
+                "schmal",
+                "steil",
+                "hell",
+                "kalt",
+                "ruhig"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-wortartenbaum",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Wortartenbaum und kleine Wörter",
+      "aufgabe": "Welche Antwort passt?",
+      "kurz": "Welche Antwort passt?",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Verb",
+              "richtigLoesung": "",
+              "falsch": "Präposition",
+              "falschLoesung": "",
+              "falsch2": "Konjunktion",
+              "frage": "Welche Wortart lässt sich konjugieren?",
+              "hinweis": "Verben verändern sich nach Person und Zahl: ich gehe, du gehst."
+            },
+            {
+              "richtig": "Nomen",
+              "richtigLoesung": "",
+              "falsch": "Adverb",
+              "falschLoesung": "",
+              "falsch2": "Konjunktion",
+              "frage": "Welche Wortart lässt sich deklinieren?",
+              "hinweis": "Nomen verändern sich unter anderem nach Fall und Zahl."
+            },
+            {
+              "richtig": "Präposition",
+              "richtigLoesung": "",
+              "falsch": "Adjektiv",
+              "falschLoesung": "",
+              "falsch2": "Verb",
+              "frage": "Welche Wortart ist nicht flektierbar?",
+              "hinweis": "Präpositionen verändern ihre Form nicht."
+            },
+            {
+              "richtig": "Pronomen",
+              "richtigLoesung": "",
+              "falsch": "Konjunktion",
+              "falschLoesung": "",
+              "falsch2": "Adverb",
+              "frage": "Welche Wortart ist flektierbar?",
+              "hinweis": "Pronomen haben unterschiedliche Formen: ich, mir, mich."
+            },
+            {
+              "richtig": "Konjunktion",
+              "richtigLoesung": "",
+              "falsch": "Artikel",
+              "falschLoesung": "",
+              "falsch2": "Nomen",
+              "frage": "Welche Wortart ist nicht flektierbar?",
+              "hinweis": "Konjunktionen wie und und weil bleiben unverändert."
+            },
+            {
+              "richtig": "Artikel",
+              "richtigLoesung": "",
+              "falsch": "Adverb",
+              "falschLoesung": "",
+              "falsch2": "Präposition",
+              "frage": "Welche Wortart ist flektierbar?",
+              "hinweis": "Artikel verändern sich: der, des, dem, den."
+            },
+            {
+              "richtig": "Adverb",
+              "richtigLoesung": "",
+              "falsch": "Verb",
+              "falschLoesung": "",
+              "falsch2": "Adjektiv",
+              "frage": "Welche Wortart ist nicht flektierbar?",
+              "hinweis": "Adverbien wie dort und heute bleiben unverändert."
+            },
+            {
+              "richtig": "Adjektiv",
+              "richtigLoesung": "",
+              "falsch": "Konjunktion",
+              "falschLoesung": "",
+              "falsch2": "Präposition",
+              "frage": "Welche Wortart ist flektierbar?",
+              "hinweis": "Adjektive können Endungen tragen: ein hoher Turm."
+            },
+            {
+              "richtig": "Konjunktion",
+              "richtigLoesung": "",
+              "falsch": "Artikel",
+              "falschLoesung": "",
+              "falsch2": "Nomen",
+              "frage": "Welche Wortart verbindet Wörter oder Sätze?",
+              "hinweis": "Und, oder und weil sind Verbindungswörter."
+            },
+            {
+              "richtig": "Präposition",
+              "richtigLoesung": "",
+              "falsch": "Adverb",
+              "falschLoesung": "",
+              "falsch2": "Konjunktion",
+              "frage": "Welche Wortart bestimmt den Fall ihrer Nomengruppe?",
+              "hinweis": "Mit verlangt den Dativ, für den Akkusativ."
+            },
+            {
+              "richtig": "Adverb",
+              "richtigLoesung": "",
+              "falsch": "Artikel",
+              "falschLoesung": "",
+              "falsch2": "Verb",
+              "frage": "Welche Wortart hat das Wort hier: [bald]?",
+              "hinweis": "Bald sagt, wann etwas geschieht."
+            },
+            {
+              "richtig": "Konjunktion",
+              "richtigLoesung": "",
+              "falsch": "Pronomen",
+              "falschLoesung": "",
+              "falsch2": "Präposition",
+              "frage": "Welche Wortart hat das Wort hier: [oder]?",
+              "hinweis": "Oder verbindet Alternativen."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Präpositionen",
+              "passend": [
+                "mit",
+                "für",
+                "ohne",
+                "unter",
+                "neben",
+                "zwischen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Konjunktionen",
+              "passend": [
+                "und",
+                "oder",
+                "aber",
+                "weil",
+                "dass",
+                "obwohl"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Adverbien",
+              "passend": [
+                "heute",
+                "morgen",
+                "dort",
+                "hier",
+                "bald",
+                "gestern"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-nomen",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Nomen: Genus und Numerus",
+      "aufgabe": "Welche Antwort passt?",
+      "kurz": "Welche Antwort passt?",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "der",
+              "richtigLoesung": "",
+              "falsch": "die",
+              "falschLoesung": "",
+              "falsch2": "das",
+              "frage": "Welcher Artikel gehört zu Rucksack?",
+              "hinweis": "Es heißt der Rucksack."
+            },
+            {
+              "richtig": "die",
+              "richtigLoesung": "",
+              "falsch": "der",
+              "falschLoesung": "",
+              "falsch2": "das",
+              "frage": "Welcher Artikel gehört zu Küste?",
+              "hinweis": "Es heißt die Küste."
+            },
+            {
+              "richtig": "das",
+              "richtigLoesung": "",
+              "falsch": "der",
+              "falschLoesung": "",
+              "falsch2": "die",
+              "frage": "Welcher Artikel gehört zu Seil?",
+              "hinweis": "Es heißt das Seil."
+            },
+            {
+              "richtig": "femininum",
+              "richtigLoesung": "",
+              "falsch": "maskulinum",
+              "falschLoesung": "",
+              "falsch2": "neutrum",
+              "frage": "Welches Genus hat das Wort Laterne?",
+              "hinweis": "Die Laterne ist feminin."
+            },
+            {
+              "richtig": "maskulinum",
+              "richtigLoesung": "",
+              "falsch": "femininum",
+              "falschLoesung": "",
+              "falsch2": "neutrum",
+              "frage": "Welches Genus hat das Wort Pfad?",
+              "hinweis": "Der Pfad ist maskulin."
+            },
+            {
+              "richtig": "neutrum",
+              "richtigLoesung": "",
+              "falsch": "maskulinum",
+              "falschLoesung": "",
+              "falsch2": "femininum",
+              "frage": "Welches Genus hat das Wort Boot?",
+              "hinweis": "Das Boot ist neutral."
+            },
+            {
+              "richtig": "die Türme",
+              "richtigLoesung": "",
+              "falsch": "die Turme",
+              "falschLoesung": "",
+              "falsch2": "die Türmer",
+              "frage": "Wie lautet der Plural von der Turm?",
+              "hinweis": "Turm bildet den Plural mit Umlaut und -e."
+            },
+            {
+              "richtig": "die Flüsse",
+              "richtigLoesung": "",
+              "falsch": "die Flussen",
+              "falschLoesung": "",
+              "falsch2": "die Flusse",
+              "frage": "Wie lautet der Plural von der Fluss?",
+              "hinweis": "Fluss bildet den Plural mit Umlaut und -e."
+            },
+            {
+              "richtig": "die Seile",
+              "richtigLoesung": "",
+              "falsch": "die Seilen",
+              "falschLoesung": "",
+              "falsch2": "die Seiler",
+              "frage": "Wie lautet der Plural von das Seil?",
+              "hinweis": "Der Plural lautet die Seile."
+            },
+            {
+              "richtig": "die Brücken",
+              "richtigLoesung": "",
+              "falsch": "die Brückes",
+              "falschLoesung": "",
+              "falsch2": "die Brücke",
+              "frage": "Wie lautet der Plural von die Brücke?",
+              "hinweis": "Im Plural kommt bei Brücke ein -n hinzu."
+            },
+            {
+              "richtig": "Plural",
+              "richtigLoesung": "",
+              "falsch": "Singular",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Welchen Numerus hat die Form die Boote?",
+              "hinweis": "Die Boote bezeichnet hier die Mehrzahl."
+            },
+            {
+              "richtig": "Singular",
+              "richtigLoesung": "",
+              "falsch": "Plural",
+              "falschLoesung": "",
+              "falsch2": "Dativ",
+              "frage": "Welchen Numerus hat die Form das Tor?",
+              "hinweis": "Das Tor ist die Einzahl."
+            }
+          ],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-kasus",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Die vier Fälle",
+      "aufgabe": "Bestimme den Fall der Gruppe in eckigen Klammern.",
+      "kurz": "Bestimme den Fall der Gruppe in eckigen Klammern.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Nominativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Dativ",
+              "frage": "[Der Fuchs] schläft.",
+              "hinweis": "Wer oder was schläft? Der Fuchs."
+            },
+            {
+              "richtig": "Akkusativ",
+              "richtigLoesung": "",
+              "falsch": "Nominativ",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Fenna sieht [den Fuchs].",
+              "hinweis": "Wen oder was sieht Fenna? Den Fuchs."
+            },
+            {
+              "richtig": "Dativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Ilva hilft [dem Kind].",
+              "hinweis": "Wem hilft Ilva? Dem Kind."
+            },
+            {
+              "richtig": "Genitiv",
+              "richtigLoesung": "",
+              "falsch": "Dativ",
+              "falschLoesung": "",
+              "falsch2": "Nominativ",
+              "frage": "Die Tasche [des Wanderers] ist schwer.",
+              "hinweis": "Wessen Tasche ist schwer? Die des Wanderers."
+            },
+            {
+              "richtig": "Nominativ",
+              "richtigLoesung": "",
+              "falsch": "Genitiv",
+              "falschLoesung": "",
+              "falsch2": "Akkusativ",
+              "frage": "[Die Boote] schwanken.",
+              "hinweis": "Wer oder was schwankt? Die Boote."
+            },
+            {
+              "richtig": "Akkusativ",
+              "richtigLoesung": "",
+              "falsch": "Dativ",
+              "falschLoesung": "",
+              "falsch2": "Nominativ",
+              "frage": "Die Kinder tragen [das Seil].",
+              "hinweis": "Wen oder was tragen die Kinder? Das Seil."
+            },
+            {
+              "richtig": "Dativ",
+              "richtigLoesung": "",
+              "falsch": "Genitiv",
+              "falschLoesung": "",
+              "falsch2": "Akkusativ",
+              "frage": "Fenna dankt [der Wache].",
+              "hinweis": "Wem dankt Fenna? Der Wache. Der Artikel allein reicht nicht aus."
+            },
+            {
+              "richtig": "Genitiv",
+              "richtigLoesung": "",
+              "falsch": "Dativ",
+              "falschLoesung": "",
+              "falsch2": "Akkusativ",
+              "frage": "Das Dach [der Hütte] ist undicht.",
+              "hinweis": "Wessen Dach ist undicht? Das der Hütte."
+            },
+            {
+              "richtig": "Dativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Ilva zeigt [den Kindern] den Weg.",
+              "hinweis": "Wem zeigt Ilva den Weg? Den Kindern."
+            },
+            {
+              "richtig": "Akkusativ",
+              "richtigLoesung": "",
+              "falsch": "Dativ",
+              "falschLoesung": "",
+              "falsch2": "Nominativ",
+              "frage": "Ilva zeigt den Kindern [den Weg].",
+              "hinweis": "Wen oder was zeigt Ilva? Den Weg."
+            },
+            {
+              "richtig": "Nominativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Dativ",
+              "frage": "[Das Boot] erreicht das Ufer.",
+              "hinweis": "Wer oder was erreicht das Ufer? Das Boot."
+            },
+            {
+              "richtig": "Genitiv",
+              "richtigLoesung": "",
+              "falsch": "Nominativ",
+              "falschLoesung": "",
+              "falsch2": "Dativ",
+              "frage": "Die Farbe [des Bootes] ist blau.",
+              "hinweis": "Wessen Farbe ist blau? Die des Bootes."
+            },
+            {
+              "richtig": "Dativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Wir folgen [dem Pfad].",
+              "hinweis": "Wem folgen wir? Dem Pfad."
+            },
+            {
+              "richtig": "Akkusativ",
+              "richtigLoesung": "",
+              "falsch": "Nominativ",
+              "falschLoesung": "",
+              "falsch2": "Genitiv",
+              "frage": "Die Wache öffnet [die Tore].",
+              "hinweis": "Wen oder was öffnet die Wache? Die Tore."
+            },
+            {
+              "richtig": "Genitiv",
+              "richtigLoesung": "",
+              "falsch": "Dativ",
+              "falschLoesung": "",
+              "falsch2": "Nominativ",
+              "frage": "Der Hund [der Kinder] bellt.",
+              "hinweis": "Wessen Hund bellt? Der der Kinder."
+            },
+            {
+              "richtig": "Dativ",
+              "richtigLoesung": "",
+              "falsch": "Akkusativ",
+              "falschLoesung": "",
+              "falsch2": "Nominativ",
+              "frage": "Fenna gibt [dem Esel] Wasser.",
+              "hinweis": "Wem gibt Fenna Wasser? Dem Esel."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Fall bestimmen: Ordne die Arbeitsschritte.",
+              "teile": [
+                "Satz genau lesen",
+                "Kasusfrage stellen",
+                "Antwortgruppe finden",
+                "Fall benennen"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Nominativ",
+              "passend": [
+                "Wer oder was?",
+                "der Fuchs schläft",
+                "das Boot schwankt"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Genitiv",
+              "passend": [
+                "Wessen?",
+                "das Dach des Turms",
+                "die Farbe des Seils"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Dativ",
+              "passend": [
+                "Wem?",
+                "dem Kind helfen",
+                "dem Esel folgen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Akkusativ",
+              "passend": [
+                "Wen oder was?",
+                "den Fuchs sehen",
+                "das Seil tragen"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-pronomen",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Pronomen",
+      "aufgabe": "Wähle die passende Antwort.",
+      "kurz": "Wähle die passende Antwort.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Er",
+              "richtigLoesung": "",
+              "falsch": "Sie",
+              "falschLoesung": "",
+              "falsch2": "Es",
+              "frage": "Der Fuchs wartet. ___ ist hungrig.",
+              "hinweis": "Der Fuchs wird durch er ersetzt."
+            },
+            {
+              "richtig": "Sie",
+              "richtigLoesung": "",
+              "falsch": "Er",
+              "falschLoesung": "",
+              "falsch2": "Es",
+              "frage": "Die Laterne leuchtet. ___ ist hell.",
+              "hinweis": "Die Laterne wird durch sie ersetzt."
+            },
+            {
+              "richtig": "Es",
+              "richtigLoesung": "",
+              "falsch": "Er",
+              "falschLoesung": "",
+              "falsch2": "Sie",
+              "frage": "Das Boot schwankt. ___ ist klein.",
+              "hinweis": "Das Boot wird durch es ersetzt."
+            },
+            {
+              "richtig": "Sie",
+              "richtigLoesung": "",
+              "falsch": "Ihr",
+              "falschLoesung": "",
+              "falsch2": "Wir",
+              "frage": "Die Kinder lachen. ___ sind froh.",
+              "hinweis": "Die Kinder wird durch sie im Plural ersetzt."
+            },
+            {
+              "richtig": "Wir",
+              "richtigLoesung": "",
+              "falsch": "Sie",
+              "falschLoesung": "",
+              "falsch2": "Ihr",
+              "frage": "Ilva und ich kommen. ___ sind pünktlich.",
+              "hinweis": "Eine Gruppe mit ich wird zu wir."
+            },
+            {
+              "richtig": "Du",
+              "richtigLoesung": "",
+              "falsch": "Er",
+              "falschLoesung": "",
+              "falsch2": "Wir",
+              "frage": "Fenna spricht zu Ilva: „___ bist mutig.“",
+              "hinweis": "Du ist die Anrede an eine einzelne Person."
+            },
+            {
+              "richtig": "mein",
+              "richtigLoesung": "",
+              "falsch": "dein",
+              "falschLoesung": "",
+              "falsch2": "sein",
+              "frage": "Ich besitze das Seil. Es ist ___ Seil.",
+              "hinweis": "Mein verweist hier auf ich als Besitzer."
+            },
+            {
+              "richtig": "deine",
+              "richtigLoesung": "",
+              "falsch": "meine",
+              "falschLoesung": "",
+              "falsch2": "unsere",
+              "frage": "Du besitzt die Karte. Es ist ___ Karte.",
+              "hinweis": "Deine verweist auf du als Besitzer."
+            },
+            {
+              "richtig": "unser",
+              "richtigLoesung": "",
+              "falsch": "euer",
+              "falschLoesung": "",
+              "falsch2": "mein",
+              "frage": "Wir besitzen das Boot. Es ist ___ Boot.",
+              "hinweis": "Unser verweist auf wir."
+            },
+            {
+              "richtig": "eure",
+              "richtigLoesung": "",
+              "falsch": "unsere",
+              "falschLoesung": "",
+              "falsch2": "meine",
+              "frage": "Ihr besitzt die Zelte. Es sind ___ Zelte.",
+              "hinweis": "Eure verweist auf ihr."
+            },
+            {
+              "richtig": "ihre",
+              "richtigLoesung": "",
+              "falsch": "seine",
+              "falschLoesung": "",
+              "falsch2": "unsere",
+              "frage": "Fenna besitzt die Laterne. Es ist ___ Laterne.",
+              "hinweis": "Ihre verweist hier auf Fenna."
+            },
+            {
+              "richtig": "sein",
+              "richtigLoesung": "",
+              "falsch": "ihr",
+              "falschLoesung": "",
+              "falsch2": "unser",
+              "frage": "Der Ritter besitzt das Schwert. Es ist ___ Schwert.",
+              "hinweis": "Sein verweist hier auf den Ritter."
+            },
+            {
+              "richtig": "Personalpronomen",
+              "richtigLoesung": "",
+              "falsch": "Possessivpronomen",
+              "falschLoesung": "",
+              "falsch2": "Artikel",
+              "frage": "Welche Art von Pronomen ist wir?",
+              "hinweis": "Wir bezeichnet eine Personengruppe."
+            },
+            {
+              "richtig": "Possessivpronomen",
+              "richtigLoesung": "",
+              "falsch": "Personalpronomen",
+              "falschLoesung": "",
+              "falsch2": "Konjunktion",
+              "frage": "Welche Art von Pronomen ist mein in mein Seil?",
+              "hinweis": "Mein zeigt hier eine Zugehörigkeit an."
+            },
+            {
+              "richtig": "mich",
+              "richtigLoesung": "",
+              "falsch": "sieht",
+              "falschLoesung": "",
+              "falsch2": "Fenna",
+              "frage": "Fenna sieht mich. Welches Wort ist ein Pronomen?",
+              "hinweis": "Mich ist eine Form des Personalpronomens ich."
+            },
+            {
+              "richtig": "Das bleibt unklar.",
+              "richtigLoesung": "",
+              "falsch": "Nur Fenna gibt etwas.",
+              "falschLoesung": "",
+              "falsch2": "Nur Ilva gibt etwas.",
+              "frage": "Fenna und Ilva warten. Sie gibt ihr die Karte. Wer gibt sie wem?",
+              "hinweis": "Ohne weiteren Kontext sind die Bezüge von sie und ihr mehrdeutig."
+            }
+          ],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-adjektive",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Adjektive",
+      "aufgabe": "Wähle die passende Antwort.",
+      "kurz": "Wähle die passende Antwort.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "heller",
+              "richtigLoesung": "",
+              "falsch": "am hellsten",
+              "falschLoesung": "",
+              "falsch2": "hellerer",
+              "frage": "Wie lautet der Komparativ von hell?",
+              "hinweis": "Der Komparativ ist die erste Steigerungsstufe."
+            },
+            {
+              "richtig": "am kältesten",
+              "richtigLoesung": "",
+              "falsch": "kälter",
+              "falschLoesung": "",
+              "falsch2": "am kaltesten",
+              "frage": "Wie lautet der Superlativ von kalt?",
+              "hinweis": "Kalt erhält bei der Steigerung einen Umlaut."
+            },
+            {
+              "richtig": "besser",
+              "richtigLoesung": "",
+              "falsch": "guter",
+              "falschLoesung": "",
+              "falsch2": "am besten",
+              "frage": "Wie lautet der Komparativ von gut?",
+              "hinweis": "Gut wird unregelmäßig gesteigert."
+            },
+            {
+              "richtig": "am höchsten",
+              "richtigLoesung": "",
+              "falsch": "am hochsten",
+              "falschLoesung": "",
+              "falsch2": "am höchstesten",
+              "frage": "Wie lautet der Superlativ von hoch?",
+              "hinweis": "Es heißt hoch, höher, am höchsten."
+            },
+            {
+              "richtig": "mehr",
+              "richtigLoesung": "",
+              "falsch": "vieler",
+              "falschLoesung": "",
+              "falsch2": "am meisten",
+              "frage": "Wie lautet der Komparativ von viel?",
+              "hinweis": "Viel wird unregelmäßig gesteigert."
+            },
+            {
+              "richtig": "am größten",
+              "richtigLoesung": "",
+              "falsch": "am großesten",
+              "falschLoesung": "",
+              "falsch2": "größer",
+              "frage": "Wie lautet der Superlativ von groß?",
+              "hinweis": "Es heißt groß, größer, am größten."
+            },
+            {
+              "richtig": "alt",
+              "richtigLoesung": "",
+              "falsch": "am ältesten",
+              "falschLoesung": "",
+              "falsch2": "Alter",
+              "frage": "Wie lautet die Grundstufe von älter?",
+              "hinweis": "Die Grundstufe heißt Positiv."
+            },
+            {
+              "richtig": "Komparativ",
+              "richtigLoesung": "",
+              "falsch": "Positiv",
+              "falschLoesung": "",
+              "falsch2": "Superlativ",
+              "frage": "Welche Stufe ist schneller?",
+              "hinweis": "Schneller ist die erste Steigerungsstufe."
+            },
+            {
+              "richtig": "Superlativ",
+              "richtigLoesung": "",
+              "falsch": "Komparativ",
+              "falschLoesung": "",
+              "falsch2": "Positiv",
+              "frage": "Welche Stufe ist am mutigsten?",
+              "hinweis": "Am mutigsten ist die höchste Steigerungsstufe."
+            },
+            {
+              "richtig": "als",
+              "richtigLoesung": "",
+              "falsch": "wie",
+              "falschLoesung": "",
+              "falsch2": "denn",
+              "frage": "Das Boot ist kleiner ___ das Schiff.",
+              "hinweis": "Bei Ungleichheit steht nach dem Komparativ als."
+            },
+            {
+              "richtig": "wie",
+              "richtigLoesung": "",
+              "falsch": "als",
+              "falschLoesung": "",
+              "falsch2": "denn",
+              "frage": "Fenna ist so mutig ___ Ilva.",
+              "hinweis": "Bei Gleichheit heißt es so ... wie."
+            },
+            {
+              "richtig": "als",
+              "richtigLoesung": "",
+              "falsch": "wie",
+              "falschLoesung": "",
+              "falsch2": "so",
+              "frage": "Die Burg ist älter ___ die Brücke.",
+              "hinweis": "Nach älter steht beim Vergleich als."
+            },
+            {
+              "richtig": "wie",
+              "richtigLoesung": "",
+              "falsch": "als",
+              "falschLoesung": "",
+              "falsch2": "denn",
+              "frage": "Der Pfad ist ebenso lang ___ die Straße.",
+              "hinweis": "Ebenso ... wie drückt Gleichheit aus."
+            },
+            {
+              "richtig": "dunkel",
+              "richtigLoesung": "",
+              "falsch": "leise",
+              "falschLoesung": "",
+              "falsch2": "warm",
+              "frage": "Welches Adjektiv bedeutet das Gegenteil von hell?",
+              "hinweis": "Hell und dunkel sind Gegensätze."
+            },
+            {
+              "richtig": "unheimlich",
+              "richtigLoesung": "",
+              "falsch": "gemütlich",
+              "falschLoesung": "",
+              "falsch2": "friedlich",
+              "frage": "Welches Adjektiv erzeugt am ehesten eine bedrohliche Stimmung?",
+              "hinweis": "Unheimlich lässt eine Szene bedrohlich wirken."
+            },
+            {
+              "richtig": "einladend",
+              "richtigLoesung": "",
+              "falsch": "bedrohlich",
+              "falschLoesung": "",
+              "falsch2": "gespenstisch",
+              "frage": "Welches Adjektiv erzeugt am ehesten eine freundliche Stimmung?",
+              "hinweis": "Einladend wirkt freundlich und angenehm."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Ordne: Grundstufe, erste, höchste Steigerung.",
+              "teile": [
+                "gut",
+                "besser",
+                "am besten"
+              ]
+            },
+            {
+              "frage": "Ordne: Grundstufe, erste, höchste Steigerung.",
+              "teile": [
+                "hoch",
+                "höher",
+                "am höchsten"
+              ]
+            },
+            {
+              "frage": "Ordne: Grundstufe, erste, höchste Steigerung.",
+              "teile": [
+                "viel",
+                "mehr",
+                "am meisten"
+              ]
+            },
+            {
+              "frage": "Ordne: Grundstufe, erste, höchste Steigerung.",
+              "teile": [
+                "alt",
+                "älter",
+                "am ältesten"
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-verben",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Verben: Personalformen",
+      "aufgabe": "Wähle die passende Verbform.",
+      "kurz": "Wähle die passende Verbform.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "liest",
+              "richtigLoesung": "",
+              "falsch": "lest",
+              "falschLoesung": "",
+              "falsch2": "lese",
+              "frage": "Präsens: du ___ die Chronik. (lesen)",
+              "hinweis": "Bei du und er ändert lesen seinen Stammvokal."
+            },
+            {
+              "richtig": "fahrt",
+              "richtigLoesung": "",
+              "falsch": "fährt",
+              "falschLoesung": "",
+              "falsch2": "fahren",
+              "frage": "Präsens: ihr ___ zur Küste. (fahren)",
+              "hinweis": "Ihr verlangt die Endung -t ohne Umlaut."
+            },
+            {
+              "richtig": "trägt",
+              "richtigLoesung": "",
+              "falsch": "tragt",
+              "falschLoesung": "",
+              "falsch2": "tragen",
+              "frage": "Präsens: er ___ den Rucksack. (tragen)",
+              "hinweis": "Es heißt er trägt."
+            },
+            {
+              "richtig": "sind",
+              "richtigLoesung": "",
+              "falsch": "seid",
+              "falschLoesung": "",
+              "falsch2": "ist",
+              "frage": "Präsens: wir ___ bereit. (sein)",
+              "hinweis": "Die Form zu wir heißt sind."
+            },
+            {
+              "richtig": "seid",
+              "richtigLoesung": "",
+              "falsch": "sind",
+              "falschLoesung": "",
+              "falsch2": "seit",
+              "frage": "Präsens: ihr ___ mutig. (sein)",
+              "hinweis": "Seid ist die Verbform; seit ist keine Form von sein."
+            },
+            {
+              "richtig": "hast",
+              "richtigLoesung": "",
+              "falsch": "hat",
+              "falschLoesung": "",
+              "falsch2": "habt",
+              "frage": "Präsens: du ___ die Karte. (haben)",
+              "hinweis": "Du verlangt hier hast."
+            },
+            {
+              "richtig": "sieht",
+              "richtigLoesung": "",
+              "falsch": "seht",
+              "falschLoesung": "",
+              "falsch2": "sehen",
+              "frage": "Präsens: Fenna ___ das Tor. (sehen)",
+              "hinweis": "Die Form für Fenna ist die dritte Person Singular."
+            },
+            {
+              "richtig": "gibst",
+              "richtigLoesung": "",
+              "falsch": "gebst",
+              "falschLoesung": "",
+              "falsch2": "gibt",
+              "frage": "Präsens: du ___ dem Esel Wasser. (geben)",
+              "hinweis": "Geben hat hier einen Wechsel von e zu i."
+            },
+            {
+              "richtig": "schläft",
+              "richtigLoesung": "",
+              "falsch": "schlaft",
+              "falschLoesung": "",
+              "falsch2": "schlafen",
+              "frage": "Präsens: er ___ am Feuer. (schlafen)",
+              "hinweis": "Es heißt er schläft."
+            },
+            {
+              "richtig": "lauft",
+              "richtigLoesung": "",
+              "falsch": "läuft",
+              "falschLoesung": "",
+              "falsch2": "laufen",
+              "frage": "Präsens: ihr ___ durch den Wald. (laufen)",
+              "hinweis": "Der Umlaut steht bei du und er, nicht bei ihr."
+            },
+            {
+              "richtig": "lesen",
+              "richtigLoesung": "",
+              "falsch": "liest",
+              "falschLoesung": "",
+              "falsch2": "las",
+              "frage": "Infinitiv zu du liest?",
+              "hinweis": "Der Infinitiv ist die Grundform des Verbs."
+            },
+            {
+              "richtig": "sein",
+              "richtigLoesung": "",
+              "falsch": "sind",
+              "falschLoesung": "",
+              "falsch2": "seien",
+              "frage": "Infinitiv zu wir sind?",
+              "hinweis": "Die Grundform lautet sein."
+            },
+            {
+              "richtig": "geben",
+              "richtigLoesung": "",
+              "falsch": "gibt",
+              "falschLoesung": "",
+              "falsch2": "gab",
+              "frage": "Infinitiv zu Fenna gibt?",
+              "hinweis": "Die Grundform lautet geben."
+            },
+            {
+              "richtig": "tragen",
+              "richtigLoesung": "",
+              "falsch": "trägt",
+              "falschLoesung": "",
+              "falsch2": "trug",
+              "frage": "Infinitiv zu er trägt?",
+              "hinweis": "Die Grundform lautet tragen."
+            },
+            {
+              "richtig": "wandern",
+              "richtigLoesung": "",
+              "falsch": "wanderst",
+              "falschLoesung": "",
+              "falsch2": "wanderte",
+              "frage": "Welche Form ist ein Infinitiv?",
+              "hinweis": "Wandern ist die Grundform."
+            },
+            {
+              "richtig": "weißt",
+              "richtigLoesung": "",
+              "falsch": "weiß",
+              "falschLoesung": "",
+              "falsch2": "wisst",
+              "frage": "Welche Form passt zu du?",
+              "hinweis": "Es heißt ich weiß, du weißt, ihr wisst."
+            }
+          ],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-zeitformen",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Verben: Zeitformen",
+      "aufgabe": "Wähle die passende Zeitform oder Verbform.",
+      "kurz": "Wähle die passende Zeitform oder Verbform.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Präsens",
+              "richtigLoesung": "",
+              "falsch": "Perfekt",
+              "falschLoesung": "",
+              "falsch2": "Präteritum",
+              "frage": "Welche Zeitform: Fenna läuft?",
+              "hinweis": "Läuft ist eine Präsensform."
+            },
+            {
+              "richtig": "Präteritum",
+              "richtigLoesung": "",
+              "falsch": "Präsens",
+              "falschLoesung": "",
+              "falsch2": "Perfekt",
+              "frage": "Welche Zeitform: Fenna lief?",
+              "hinweis": "Lief ist die Präteritumsform von laufen."
+            },
+            {
+              "richtig": "Perfekt",
+              "richtigLoesung": "",
+              "falsch": "Plusquamperfekt",
+              "falschLoesung": "",
+              "falsch2": "Futur",
+              "frage": "Welche Zeitform: Fenna ist gelaufen?",
+              "hinweis": "Perfekt besteht hier aus ist und gelaufen."
+            },
+            {
+              "richtig": "Plusquamperfekt",
+              "richtigLoesung": "",
+              "falsch": "Perfekt",
+              "falschLoesung": "",
+              "falsch2": "Präteritum",
+              "frage": "Welche Zeitform: Ilva hatte gewartet?",
+              "hinweis": "Hatte und Partizip bilden das Plusquamperfekt."
+            },
+            {
+              "richtig": "Futur",
+              "richtigLoesung": "",
+              "falsch": "Präsens",
+              "falschLoesung": "",
+              "falsch2": "Perfekt",
+              "frage": "Welche Zeitform: Ilva wird reisen?",
+              "hinweis": "Werden und Infinitiv bilden hier das Futur."
+            },
+            {
+              "richtig": "sang",
+              "richtigLoesung": "",
+              "falsch": "singte",
+              "falschLoesung": "",
+              "falsch2": "gesungen",
+              "frage": "Präteritum: er ___ ein Lied. (singen)",
+              "hinweis": "Singen ist ein starkes Verb: singen, sang, gesungen."
+            },
+            {
+              "richtig": "schlief",
+              "richtigLoesung": "",
+              "falsch": "schlafte",
+              "falschLoesung": "",
+              "falsch2": "geschlafen",
+              "frage": "Präteritum: ich ___ lange. (schlafen)",
+              "hinweis": "Die Vergangenheitsform heißt schlief."
+            },
+            {
+              "richtig": "bauten",
+              "richtigLoesung": "",
+              "falsch": "bauteneten",
+              "falschLoesung": "",
+              "falsch2": "bauen",
+              "frage": "Präteritum: wir ___ eine Brücke. (bauen)",
+              "hinweis": "Bauen bildet das Präteritum regelmäßig mit -te."
+            },
+            {
+              "richtig": "sind",
+              "richtigLoesung": "",
+              "falsch": "haben",
+              "falschLoesung": "",
+              "falsch2": "werden",
+              "frage": "Perfekt: wir ___ zum Ufer gegangen.",
+              "hinweis": "Gehen bildet das Perfekt hier mit sein."
+            },
+            {
+              "richtig": "hat",
+              "richtigLoesung": "",
+              "falsch": "ist",
+              "falschLoesung": "",
+              "falsch2": "wird",
+              "frage": "Perfekt: er ___ die Karte gezeichnet.",
+              "hinweis": "Zeichnen bildet das Perfekt mit haben."
+            },
+            {
+              "richtig": "er hat geschrieben",
+              "richtigLoesung": "",
+              "falsch": "er ist geschrieben",
+              "falschLoesung": "",
+              "falsch2": "er hat geschreibt",
+              "frage": "Perfekt von er schreibt?",
+              "hinweis": "Schreiben bildet das Partizip geschrieben."
+            },
+            {
+              "richtig": "sie war abgereist",
+              "richtigLoesung": "",
+              "falsch": "sie ist abgereist",
+              "falschLoesung": "",
+              "falsch2": "sie wird abreisen",
+              "frage": "Plusquamperfekt von sie reist ab?",
+              "hinweis": "War und Partizip bilden hier das Plusquamperfekt."
+            },
+            {
+              "richtig": "wir werden packen",
+              "richtigLoesung": "",
+              "falsch": "wir haben gepackt",
+              "falschLoesung": "",
+              "falsch2": "wir wurden gepackt",
+              "frage": "Futur von wir packen?",
+              "hinweis": "Für das Futur stehen werden und Infinitiv."
+            },
+            {
+              "richtig": "er ging",
+              "richtigLoesung": "",
+              "falsch": "er gehte",
+              "falschLoesung": "",
+              "falsch2": "er ist gegangen",
+              "frage": "Präteritum von er geht?",
+              "hinweis": "Gehen bildet das Präteritum unregelmäßig."
+            },
+            {
+              "richtig": "du hast gelesen",
+              "richtigLoesung": "",
+              "falsch": "du bist gelesen",
+              "falschLoesung": "",
+              "falsch2": "du hast gelest",
+              "frage": "Perfekt von du liest?",
+              "hinweis": "Lesen bildet das Perfekt mit haben und gelesen."
+            },
+            {
+              "richtig": "er hatte gegessen",
+              "richtigLoesung": "",
+              "falsch": "er hat gegessen",
+              "falschLoesung": "",
+              "falsch2": "er wird essen",
+              "frage": "Plusquamperfekt von er isst?",
+              "hinweis": "Hatte gegessen ist die Vorvergangenheit."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Zeitstrahl: von vorher über damals und jetzt zu später.",
+              "teile": [
+                "hatte gewartet",
+                "wartete",
+                "wartet",
+                "wird warten"
+              ]
+            }
+          ],
+          "belege": [
+            {
+              "frage": "Präsens",
+              "passend": [
+                "ich gehe",
+                "du liest",
+                "er wartet",
+                "wir bauen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Präteritum",
+              "passend": [
+                "ich ging",
+                "du last",
+                "er wartete",
+                "wir bauten"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Perfekt",
+              "passend": [
+                "ich bin gegangen",
+                "du hast gelesen",
+                "er hat gewartet",
+                "wir haben gebaut"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-syntaxia",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Satzglieder und Prädikat",
+      "aufgabe": "Löse die Aufgabe zum Satzbau.",
+      "kurz": "Löse die Aufgabe zum Satzbau.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "der Fuchs",
+              "richtigLoesung": "",
+              "falsch": "Am Ufer",
+              "falschLoesung": "",
+              "falsch2": "wartet",
+              "frage": "Subjekt: Am Ufer wartet der Fuchs.",
+              "hinweis": "Wer oder was wartet am Ufer? Der Fuchs."
+            },
+            {
+              "richtig": "die Kinder",
+              "richtigLoesung": "",
+              "falsch": "Heute",
+              "falschLoesung": "",
+              "falsch2": "kommen",
+              "frage": "Subjekt: Heute kommen die Kinder.",
+              "hinweis": "Wer oder was kommt heute? Die Kinder."
+            },
+            {
+              "richtig": "öffnet",
+              "richtigLoesung": "",
+              "falsch": "Die Wache",
+              "falschLoesung": "",
+              "falsch2": "das Tor",
+              "frage": "Prädikat: Die Wache öffnet das Tor.",
+              "hinweis": "Öffnet ist die Personalform und hier das ganze Prädikat."
+            },
+            {
+              "richtig": "haben ... geöffnet",
+              "richtigLoesung": "",
+              "falsch": "haben",
+              "falschLoesung": "",
+              "falsch2": "das Tor",
+              "frage": "Prädikat: Die Kinder haben das Tor geöffnet.",
+              "hinweis": "Das Prädikat besteht hier aus beiden Verbteilen."
+            },
+            {
+              "richtig": "wird ... lesen",
+              "richtigLoesung": "",
+              "falsch": "wird",
+              "falschLoesung": "",
+              "falsch2": "die Karte",
+              "frage": "Prädikat: Fenna wird die Karte lesen.",
+              "hinweis": "Beide Verbteile gehören zum Prädikat."
+            },
+            {
+              "richtig": "der alte Zwerg",
+              "richtigLoesung": "",
+              "falsch": "alte Zwerg repariert",
+              "falschLoesung": "",
+              "falsch2": "Zwerg repariert heute",
+              "frage": "Was bleibt bei der Umstellprobe als Gruppe zusammen?",
+              "hinweis": "Die ganze Nomengruppe kann gemeinsam vor dem finiten Verb stehen."
+            },
+            {
+              "richtig": "Heute",
+              "richtigLoesung": "",
+              "falsch": "Ilva",
+              "falschLoesung": "",
+              "falsch2": "das Tor",
+              "frage": "Welches Satzglied steht im Vorfeld: Heute öffnet Ilva das Tor?",
+              "hinweis": "Das Vorfeld steht vor dem finiten Verb."
+            },
+            {
+              "richtig": "öffnen",
+              "richtigLoesung": "",
+              "falsch": "öffnet",
+              "falschLoesung": "",
+              "falsch2": "öffnest",
+              "frage": "Welche Form passt: Die Wachen ___ das Tor.",
+              "hinweis": "Das Subjekt steht im Plural, also auch das Verb."
+            },
+            {
+              "richtig": "repariert",
+              "richtigLoesung": "",
+              "falsch": "reparieren",
+              "falschLoesung": "",
+              "falsch2": "reparierst",
+              "frage": "Welche Form passt: Der Zwerg ___ den Steg.",
+              "hinweis": "Der Zwerg ist dritte Person Singular."
+            },
+            {
+              "richtig": "Satzgliedgrenzen",
+              "richtigLoesung": "",
+              "falsch": "Wortbedeutungen",
+              "falschLoesung": "",
+              "falsch2": "Steigerungsstufen",
+              "frage": "Was prüft die Umstellprobe?",
+              "hinweis": "Gemeinsam verschiebbare Wortgruppen helfen, Satzglieder zu erkennen."
+            },
+            {
+              "richtig": "Wer oder was?",
+              "richtigLoesung": "",
+              "falsch": "Wem?",
+              "falschLoesung": "",
+              "falsch2": "Wessen?",
+              "frage": "Welche Frage findet das Subjekt?",
+              "hinweis": "Die Subjektfrage lautet wer oder was mit dem Verb."
+            },
+            {
+              "richtig": "das finite Verb",
+              "richtigLoesung": "",
+              "falsch": "immer das Subjekt",
+              "falschLoesung": "",
+              "falsch2": "immer ein Nomen",
+              "frage": "Was steht im Aussagesatz an zweiter Satzgliedposition?",
+              "hinweis": "Zweite Position bedeutet nicht unbedingt zweites Wort."
+            },
+            {
+              "richtig": "hat",
+              "richtigLoesung": "",
+              "falsch": "geöffnet",
+              "falschLoesung": "",
+              "falsch2": "Tor",
+              "frage": "Fenna hat das Tor geöffnet. Welche Form ist finit?",
+              "hinweis": "Hat ist nach Person und Zahl bestimmt."
+            },
+            {
+              "richtig": "geöffnet",
+              "richtigLoesung": "",
+              "falsch": "hat",
+              "falschLoesung": "",
+              "falsch2": "Fenna",
+              "frage": "Fenna hat das Tor geöffnet. Welche Form ist ein Partizip?",
+              "hinweis": "Geöffnet ist das Partizip II."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Beginne mit Heute: Heute / Ilva / wartet.",
+              "teile": [
+                "Heute",
+                "wartet",
+                "Ilva."
+              ]
+            },
+            {
+              "frage": "Beginne mit Dort: Dort / die Kinder / spielen.",
+              "teile": [
+                "Dort",
+                "spielen",
+                "die Kinder."
+              ]
+            },
+            {
+              "frage": "Beginne mit Fenna: Fenna / hat / geöffnet / das Tor.",
+              "teile": [
+                "Fenna",
+                "hat",
+                "das Tor",
+                "geöffnet."
+              ]
+            },
+            {
+              "frage": "Beginne mit Ilva: Ilva / wird / lesen / die Karte.",
+              "teile": [
+                "Ilva",
+                "wird",
+                "die Karte",
+                "lesen."
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-feldermodell",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Feldermodell und Satzklammer",
+      "aufgabe": "Untersuche Satzglieder und Satzklammer.",
+      "kurz": "Untersuche Satzglieder und Satzklammer.",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "hat",
+              "richtigLoesung": "",
+              "falsch": "geöffnet",
+              "falschLoesung": "",
+              "falsch2": "Fenna",
+              "frage": "Fenna hat das Tor geöffnet. Was steht in der linken Klammer?",
+              "hinweis": "Im Aussagesatz steht das finite Verb in der linken Satzklammer."
+            },
+            {
+              "richtig": "geöffnet",
+              "richtigLoesung": "",
+              "falsch": "hat",
+              "falschLoesung": "",
+              "falsch2": "das Tor",
+              "frage": "Fenna hat das Tor geöffnet. Was steht in der rechten Klammer?",
+              "hinweis": "Das Partizip bildet hier die rechte Satzklammer."
+            },
+            {
+              "richtig": "das Tor",
+              "richtigLoesung": "",
+              "falsch": "Fenna",
+              "falschLoesung": "",
+              "falsch2": "geöffnet",
+              "frage": "Fenna hat das Tor geöffnet. Was steht im Mittelfeld?",
+              "hinweis": "Das Mittelfeld liegt zwischen den beiden Klammerteilen."
+            },
+            {
+              "richtig": "Heute",
+              "richtigLoesung": "",
+              "falsch": "Ilva",
+              "falschLoesung": "",
+              "falsch2": "reisen",
+              "frage": "Heute wird Ilva reisen. Was steht im Vorfeld?",
+              "hinweis": "Heute steht vor dem finiten Verb wird."
+            },
+            {
+              "richtig": "lesen",
+              "richtigLoesung": "",
+              "falsch": "will",
+              "falschLoesung": "",
+              "falsch2": "die Karte",
+              "frage": "Ilva will die Karte lesen. Was steht rechts in der Klammer?",
+              "hinweis": "Der Infinitiv lesen schließt die Satzklammer."
+            },
+            {
+              "richtig": "die Satzklammer",
+              "richtigLoesung": "",
+              "falsch": "das Vorfeld",
+              "falschLoesung": "",
+              "falsch2": "das Subjekt",
+              "frage": "Was bilden hat und geöffnet in Fenna hat das Tor geöffnet?",
+              "hinweis": "Die beiden Verbteile umschließen das Mittelfeld."
+            },
+            {
+              "richtig": "Dativobjekt",
+              "richtigLoesung": "",
+              "falsch": "Akkusativobjekt",
+              "falschLoesung": "",
+              "falsch2": "Subjekt",
+              "frage": "Objekt: Fenna hilft dem Zwerg. Welche Art ist dem Zwerg?",
+              "hinweis": "Wem hilft Fenna? Dem Zwerg."
+            },
+            {
+              "richtig": "Akkusativobjekt",
+              "richtigLoesung": "",
+              "falsch": "Dativobjekt",
+              "falschLoesung": "",
+              "falsch2": "Subjekt",
+              "frage": "Objekt: Ilva liest die Karte. Welche Art ist die Karte?",
+              "hinweis": "Wen oder was liest Ilva? Die Karte."
+            },
+            {
+              "richtig": "Wo?",
+              "richtigLoesung": "",
+              "falsch": "Wann?",
+              "falschLoesung": "",
+              "falsch2": "Warum?",
+              "frage": "Fenna wartet am Ufer. Wonach fragt am Ufer?",
+              "hinweis": "Am Ufer ist eine Ortsangabe."
+            },
+            {
+              "richtig": "Wann?",
+              "richtigLoesung": "",
+              "falsch": "Wo?",
+              "falschLoesung": "",
+              "falsch2": "Wem?",
+              "frage": "Ilva reist morgen. Wonach fragt morgen?",
+              "hinweis": "Morgen ist hier eine Zeitangabe."
+            },
+            {
+              "richtig": "erste Position",
+              "richtigLoesung": "",
+              "falsch": "zweite Position",
+              "falschLoesung": "",
+              "falsch2": "letzte Position",
+              "frage": "Welche Verbposition hat die Entscheidungsfrage Kommt Ilva?",
+              "hinweis": "Entscheidungsfragen beginnen mit dem finiten Verb."
+            },
+            {
+              "richtig": "am Ende",
+              "richtigLoesung": "",
+              "falsch": "am Anfang",
+              "falschLoesung": "",
+              "falsch2": "an zweiter Position",
+              "frage": "Wo steht das finite Verb in weil Ilva die Karte liest?",
+              "hinweis": "Im weil-Nebensatz steht das finite Verb am Ende."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Feldermodell: Ordne vom Satzanfang bis zur rechten Klammer.",
+              "teile": [
+                "Vorfeld",
+                "linke Satzklammer",
+                "Mittelfeld",
+                "rechte Satzklammer"
+              ]
+            },
+            {
+              "frage": "Beginne mit Heute: Heute / Ilva / hat / die Karte / gelesen.",
+              "teile": [
+                "Heute",
+                "hat",
+                "Ilva die Karte",
+                "gelesen."
+              ]
+            },
+            {
+              "frage": "Beginne mit Morgen: Morgen / Fenna / wird / das Tor / öffnen.",
+              "teile": [
+                "Morgen",
+                "wird",
+                "Fenna das Tor",
+                "öffnen."
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "kette": false
+        }
+      ]
+    },
+    {
+      "id": "wortlande-satzgefuege",
+      "fach": "Deutsch",
+      "jahrgang": "5",
+      "titel": "Haupt- und Nebensätze",
+      "aufgabe": "Welche Antwort passt?",
+      "kurz": "Welche Antwort passt?",
+      "jaNein": "",
+      "sammeln": "",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Expeditionsrunde",
+          "beschreibung": "Ohne Zeitlimit. Lies die Frage und prüfe die Antworten.",
+          "reihen": 6,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Nebensatz",
+              "richtigLoesung": "",
+              "falsch": "Hauptsatz",
+              "falschLoesung": "",
+              "falsch2": "Satzreihe",
+              "frage": "Welche Art ist weil Fenna müde ist?",
+              "hinweis": "Weil leitet einen Nebensatz mit Verb am Ende ein."
+            },
+            {
+              "richtig": "Hauptsatz",
+              "richtigLoesung": "",
+              "falsch": "Nebensatz",
+              "falschLoesung": "",
+              "falsch2": "Satzgefüge",
+              "frage": "Welche Art ist Fenna öffnet das Tor.?",
+              "hinweis": "Der Satz kann allein stehen und hat das finite Verb an zweiter Position."
+            },
+            {
+              "richtig": "Satzgefüge",
+              "richtigLoesung": "",
+              "falsch": "Satzreihe",
+              "falschLoesung": "",
+              "falsch2": "einzelner Hauptsatz",
+              "frage": "Fenna liest, weil sie neugierig ist. Das ist ein ...",
+              "hinweis": "Hier sind ein Hauptsatz und ein Nebensatz verbunden."
+            },
+            {
+              "richtig": "Satzreihe",
+              "richtigLoesung": "",
+              "falsch": "Satzgefüge",
+              "falschLoesung": "",
+              "falsch2": "einzelner Nebensatz",
+              "frage": "Ilva wartet und Fenna liest. Das ist eine ...",
+              "hinweis": "Zwei Hauptsätze sind durch und verbunden."
+            },
+            {
+              "richtig": "weil",
+              "richtigLoesung": "",
+              "falsch": "und",
+              "falschLoesung": "",
+              "falsch2": "oder",
+              "frage": "Welche Konjunktion leitet einen Nebensatz ein?",
+              "hinweis": "Weil verlangt in diesem Satztyp die Endstellung des finiten Verbs."
+            },
+            {
+              "richtig": "Ilva liest, Fenna malt.",
+              "richtigLoesung": "",
+              "falsch": "weil Ilva liest",
+              "falschLoesung": "",
+              "falsch2": "wenn Fenna malt",
+              "frage": "Welche Verbindung besteht aus zwei Hauptsätzen?",
+              "hinweis": "Ilva liest und Fenna malt können jeweils allein als Hauptsatz stehen."
+            },
+            {
+              "richtig": "am Ende",
+              "richtigLoesung": "",
+              "falsch": "an zweiter Position",
+              "falschLoesung": "",
+              "falsch2": "vor dem Subjekt",
+              "frage": "Wo steht das finite Verb im Nebensatz weil der Fuchs schläft?",
+              "hinweis": "Im weil-Nebensatz steht schläft am Ende."
+            },
+            {
+              "richtig": "ein Komma",
+              "richtigLoesung": "",
+              "falsch": "ein Doppelpunkt",
+              "falschLoesung": "",
+              "falsch2": "ein Bindestrich",
+              "frage": "Was trennt Hauptsatz und Nebensatz voneinander?",
+              "hinweis": "Die Grenze zwischen Hauptsatz und Nebensatz wird durch ein Komma markiert."
+            },
+            {
+              "richtig": "obwohl",
+              "richtigLoesung": "",
+              "falsch": "aber",
+              "falschLoesung": "",
+              "falsch2": "oder",
+              "frage": "Welche Konjunktion kann einen Nebensatz einleiten?",
+              "hinweis": "Obwohl leitet einen Nebensatz mit dem finiten Verb am Ende ein."
+            },
+            {
+              "richtig": "wartet Ilva",
+              "richtigLoesung": "",
+              "falsch": "Wenn es regnet",
+              "falschLoesung": "",
+              "falsch2": "Wenn es",
+              "frage": "Wenn es regnet, wartet Ilva. Welcher Teil ist der Hauptsatz?",
+              "hinweis": "Der vorangestellte Nebensatz besetzt das Vorfeld des Hauptsatzes."
+            },
+            {
+              "richtig": "kommt",
+              "richtigLoesung": "",
+              "falsch": "glaubt",
+              "falschLoesung": "",
+              "falsch2": "dass",
+              "frage": "Ilva glaubt, dass Fenna kommt. Welche Form ist im Nebensatz finit?",
+              "hinweis": "Kommt ist die Personalform im dass-Nebensatz."
+            },
+            {
+              "richtig": "Das Boot kommt.",
+              "richtigLoesung": "",
+              "falsch": "weil das Boot kommt",
+              "falschLoesung": "",
+              "falsch2": "ob das Boot kommt",
+              "frage": "Welcher Satz kann als vollständiger Hauptsatz allein stehen?",
+              "hinweis": "Die beiden anderen Antworten sind eingeleitete Nebensätze."
+            }
+          ],
+          "folgen": [],
+          "belege": [],
+          "kommas": [
+            {
+              "satz": "Fenna wartet, weil das Boot noch fehlt.",
+              "hinweis": "Zwischen Hauptsatz und weil-Nebensatz steht ein Komma."
+            },
+            {
+              "satz": "Wenn die Sonne aufgeht, beginnt die Reise.",
+              "hinweis": "Der vorangestellte Nebensatz endet vor dem Komma."
+            },
+            {
+              "satz": "Ilva weiß, dass die Karte richtig ist.",
+              "hinweis": "Der dass-Nebensatz wird durch ein Komma abgetrennt."
+            },
+            {
+              "satz": "Die Wache öffnet das Tor, obwohl es noch dunkel ist.",
+              "hinweis": "Obwohl leitet einen Nebensatz ein."
+            },
+            {
+              "satz": "Wir bleiben hier, bis das Boot zurückkommt.",
+              "hinweis": "Der bis-Nebensatz wird durch ein Komma abgetrennt."
+            },
+            {
+              "satz": "Nachdem Fenna gepackt hatte, ging sie zum Ufer.",
+              "hinweis": "Das Komma trennt den vorangestellten Nebensatz vom Hauptsatz."
+            }
+          ],
+          "kette": false
+        }
+      ]
     }
   ]
 }
