@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=34';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, ausZeiten, ausRaetseln, folgenText, belegeText, zeitenText, raetselText, SONDER, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=35';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 // Fingerabdruck eines Themas oder einer Show. Daran erkennt der Editor, ob jemand etwas geändert hat
@@ -171,7 +171,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       fuegeHinzu({ saetze: d.saetze, shows: s }); satzNr = anfang; levelNr = 0; showNr = -1; zuThema(d.saetze[0]);
     });
     wurzel.scrollTop = 0; ki.thema = ki.wunsch = '';
-    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length + x.level[0].folgen.length + x.level[0].kommas.length + x.level[0].belege.length, 0);
+    const n = d.saetze.reduce((a, x) => a + x.level[0].paare.length + SONDER.reduce((b, k) => b + x.level[0][k].length, 0), 0);
     dialog('Übernommen', [el('p', {}, `${n} Aufgaben in ${d.saetze.length === 1 ? 'einem Thema' : d.saetze.length + ' Themen'}${d.verworfen ? `. ${d.verworfen} unvollständige Zeilen wurden ausgelassen` : ''}.`), el('ul', { className: 'ueben' }, ...d.saetze.map(x => el('li', {}, x.titel))), el('p', {}, 'Noch ist alles versteckt. Lies die Aufgaben durch und schalte sie dann frei.')], [['Verstanden', () => {}]]);
   }
 
@@ -210,7 +210,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   // ---- Seiten ----
   const knopfMitBild = (spiel, text, onclick, rest = {}) => el('button', { onclick, className: 'spielkarte', ...rest }, marke(spiel), el('b', {}, text));
   const anzahl = (n, eins, viele) => `${n || 'Keine'} ${n === 1 ? eins : viele}`;
-  const aufgabenVon = s => s.level.reduce((a, l) => a + l.paare.filter(p => !istLeer(p)).length + l.folgen.length + l.belege.length + l.kommas.length, 0);
+  const aufgabenVon = s => s.level.reduce((a, l) => a + l.paare.filter(p => !istLeer(p)).length + SONDER.reduce((b, k) => b + l[k].length, 0), 0);
   const kopfzeile = (titel, hilfe) => el('div', { className: 'titel' }, el('h2', {}, titel), hilfe ? el('p', { className: 'hilfe' }, hilfe) : null);
 
   function klassenSeite() {
@@ -289,7 +289,9 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
         el('p', { className: 'hilfe' }, 'Die Lösungsform ist freiwillig und erscheint nach der Antwort, zum Beispiel „lief“ zu „laufen“.')),
       klappe('folgen', `Reihenfolgen für den Brückenbauer (${l.folgen.length})`, zeilenfeld(l, 'folgen', 'Eine pro Zeile', 'Frage | erster Teil > zweiter Teil > dritter Teil. 3 bis 6 Teile.', 'Ordne das klassische Drama: | Exposition > Höhepunkt > Katastrophe', ausFolgen, folgenText)),
       klappe('kommas', `Sätze für den Kommasprung (${l.kommas.length})`, zeilenfeld(l, 'kommas', 'Ein Satz pro Zeile', 'Satz mit allen Kommas | kurze Erklärung. 4 bis 16 Wörter. Für die Auswahl einer Schreibung steht die richtige vorn: {dass/das}', 'Ich hoffe, {dass/das} du kommst. | Der Nebensatz wird mit Komma abgetrennt.', ausKommas, kommasText)),
-      klappe('belege', `Nester für die Eierjagd (${l.belege.length})`, zeilenfeld(l, 'belege', 'Ein Nest pro Zeile', 'Name | Ei; Ei; Ei. Gut sind 2 bis 4 Nester mit je 4 bis 8 Eiern. Bleibt das Feld leer, entstehen die Nester aus den Aufgaben oben.', 'Präpositionen | unter; neben; zwischen; hinter\nKonjunktionen | und; weil; obwohl; sondern', ausBelegen, belegeText)),
+      klappe('belege', `Nester für Eierjagd und Kippinsel (${l.belege.length})`, zeilenfeld(l, 'belege', 'Ein Nest pro Zeile', 'Name | Ei; Ei; Ei. Gut sind 2 bis 4 Nester mit je 4 bis 8 Eiern. Bleibt das Feld leer, entstehen die Nester aus den Aufgaben oben.', 'Präpositionen | unter; neben; zwischen; hinter\nKonjunktionen | und; weil; obwohl; sondern', ausBelegen, belegeText)),
+      klappe('zeiten', `Ereignisse für den Zeitsprung (${l.zeiten.length})`, zeilenfeld(l, 'zeiten', 'Ein Ereignis pro Zeile', 'Zeit | Ereignis | kurze Erklärung (freiwillig). Mindestens 4 aus verschiedenen Jahren, gut sind 8 bis 12. Auch möglich: um 30, 44 v. Chr., 6. Jahrhundert. Die Jahreszahl darf nicht im Ereignis stehen.', '313 | Mailänder Vereinbarung\n1517 | Luthers 95 Thesen', ausZeiten, zeitenText)),
+      klappe('raetsel', `Rätsel für die Nebelinsel (${l.raetsel.length})`, zeilenfeld(l, 'raetsel', 'Ein Rätsel pro Zeile', 'Gesuchter Name | schwerer Hinweis; mittlerer; leichter | falscher Name; falscher Name. Die falschen Namen sind freiwillig, sonst kommen sie aus den anderen Rätseln.', 'Bonifatius | Ich war Mönch; Ich zog als Missionar durch Germanien; Ich fällte die Donareiche | Paulus; Nero; Konstantin', ausRaetseln, raetselText)),
       klappe('level', 'Dieses Level einstellen', el('div', { className: 'felder' },
         feld('Name', '', eingabe(l, 'name', { id: 'e-lname', nachher: () => { wurzel.querySelectorAll('.reiter button')[levelNr].textContent = l.name || `Level ${levelNr + 1}`; } })), feld('Kurzbeschreibung', '', eingabe(l, 'beschreibung', { id: 'e-lbes' })),
         feld('Aufgaben pro Durchgang', '', eingabe(l, 'reihen', { id: 'e-reihen', type: 'number', min: 1, max: 20, step: 1, inputMode: 'numeric' })), feld('Zeitlimit in Sekunden (0 = keins)', '', eingabe(l, 'zeitlimit', { id: 'e-limit', type: 'number', min: 0, max: 900, step: 5, inputMode: 'numeric' }))),
@@ -298,7 +300,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
     ['Ausprobieren', () => [kopfzeile('Ausprobieren', 'Tippe auf ein Spiel. Es startet sofort mit deinen Aufgaben, und „Zum Editor“ bringt dich hierher zurück.'),
       s.level.length > 1 ? el('div', { className: 'reiter' }, ...s.level.map((x, i) => knopf(x.name || `Level ${i + 1}`, () => { levelNr = i; zeichne(); }, 'schlicht', { 'aria-pressed': String(i === levelNr) }))) : null,
       el('div', { className: 'spiele' }, ...Object.entries(SPIELE).map(([k, n]) => knopfMitBild(k, n, () => { probeSpiel = k; spieleLevel(); }, { disabled: !level() || !rundenPaare(sauber().saetze[satzNr], levelNr + 1, k).length }))),
-      el('p', { className: 'hilfe' }, 'Blasse Spiele brauchen andere Aufgaben, zum Beispiel Reihenfolgen für den Brückenbauer.'), kasten]],
+      el('p', { className: 'hilfe' }, 'Blasse Spiele brauchen andere Aufgaben, zum Beispiel Ereignisse für den Zeitsprung oder Rätsel für die Nebelinsel. Du trägst sie unter „Aufgaben“ ein.'), kasten]],
     ['Freigeben', () => freigabe(s)]];
 
   // ---- Eine Show in drei Schritten ----
@@ -308,7 +310,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       const tausche = (i, j) => aendere(() => { [s.runden[i], s.runden[j]] = [s.runden[j], s.runden[i]]; }), ks = klassen(s);
       const eigene = t => !ks.length || !klassen(t).length || klassen(t).some(k => ks.includes(k));
       // Alle Themen des Fachs, zuerst die der eigenen Klasse. Was nicht zum Spiel passt, ist blass
-      const punkte = (t, x) => [[0, t.titel || 'Ohne Titel'], ...(t.level.length > 1 ? t.level.map((l, j) => [j + 1, `${t.titel}: ${l.name}`]) : [])].map(([l, name]) => { const gut = taugt(t, l, x.spiel); return [`${t.id}|${l}`, name + (gut ? '' : taugt(t, l, '') || ['bauen', 'komma', 'jagd'].some(k => taugt(t, l, k)) ? ` (geht nicht bei ${SPIELE[x.spiel]})` : ' (noch leer)'), t.id === x.thema && x.level === l, !gut]; });
+      const punkte = (t, x) => [[0, t.titel || 'Ohne Titel'], ...(t.level.length > 1 ? t.level.map((l, j) => [j + 1, `${t.titel}: ${l.name}`]) : [])].map(([l, name]) => { const gut = taugt(t, l, x.spiel); return [`${t.id}|${l}`, name + (gut ? '' : taugt(t, l, '') || ['bauen', 'komma', 'jagd', 'zeit', 'nebel'].some(k => taugt(t, l, k)) ? ` (geht nicht bei ${SPIELE[x.spiel]})` : ' (noch leer)'), t.id === x.thema && x.level === l, !gut]; });
       const themen = x => { const da = daten.saetze.filter(t => t.id === x.thema || fachVon(t) === fachVon(s)), g = (gruppe, l) => l.length ? [{ gruppe, liste: l.flatMap(t => punkte(t, x)) }] : []; return [...g(ks.length ? ks.map(klassenName).join(', ') : 'Themen', da.filter(eigene)), ...g('Andere Klassen', da.filter(t => !eigene(t)))]; };
       return [kopfzeile('Welche Spiele kommen nacheinander?', 'Wähle für jede Runde links das Spiel und rechts das Thema. Der Kronenturm passt gut als Finale: Er mischt die Aufgaben aller Runden.'),
         el('section', { className: 'kasten' }, feld('Name der Show', '', eingabe(s, 'titel', { id: 'e-stitel', nachher: () => { benenne(s); beschrifte(s); } })), feld('Beschreibung', 'Steht auf der Karte im Startmenü, am besten ein kurzer Satz. Ohne Beschreibung stehen dort die Themen.', eingabe(s, 'beschreibung', { id: 'e-sbeschreibung' }))),
@@ -318,7 +320,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
           el('label', { className: 'anzahl' }, 'Aufgaben', eingabe(x, 'aufgaben', { type: 'number', min: 1, max: 20, step: 1, inputMode: 'numeric' })),
           knopf('↑', () => tausche(i, i - 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach oben`, disabled: !i }), knopf('↓', () => tausche(i, i + 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach unten`, disabled: i === s.runden.length - 1 }),
           knopf('×', () => aendere(() => s.runden.splice(i, 1)), 'schlicht', { 'aria-label': `Runde ${i + 1} löschen` }))),
-        el('div', { className: 'leiste' }, knopf('Neue Runde', () => aendere(() => s.runden.push(neueRunde({ spiel: Object.keys(SPIELE)[s.runden.length % 10], thema: s.runden.at(-1)?.thema || (daten.saetze.find(hierher) || satz()).id }))), '')), kasten,
+        el('div', { className: 'leiste' }, knopf('Neue Runde', () => aendere(() => s.runden.push(neueRunde({ spiel: Object.keys(SPIELE)[s.runden.length % Object.keys(SPIELE).length], thema: s.runden.at(-1)?.thema || (daten.saetze.find(hierher) || satz()).id }))), '')), kasten,
         klappe('showmehr', 'Klasse und Fach ändern', el('div', { className: 'felder' }, el('div', { className: 'ganz' }, el('strong', {}, 'Klassen'), klassenWahl(s)), fachFeld(s))),
         el('div', { className: 'leiste rand' }, knopf('Show löschen', () => aendere(() => { daten.shows.splice(showNr, 1); showNr = -1; ort.seite = 'fach'; })))];
     }],

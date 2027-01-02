@@ -5,8 +5,8 @@
 <title>Kronk Game</title>
 <meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Elf Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Dünnes Eis, Sprungturm, Rotes Licht, Rollende Kugeln, Irrgarten, Brückenbauer, Kommasprung, Eierjagd und Kronenturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Deutsch: Grammatik für Klasse 5, Kommasetzung, das und dass, Rechtschreibung, Stilmittel und Literaturepochen für die Oberstufe; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=34">
-<link rel="stylesheet" href="raum.css?v=34">
+<link rel="stylesheet" href="style.css?v=35">
+<link rel="stylesheet" href="raum.css?v=35">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
@@ -66,7 +66,7 @@
 
 <script type="module">
 // Holt zuerst alle Dateien und startet dann. Lehnt GitHub ab (zu viele Geräte auf einmal) oder wackelt das WLAN, versucht es jedes Gerät nach einer zufälligen Pause noch einmal
-const dateien = './spiel.js?v=34', paket = './paket.js?p=34', drei = './drei.js?p=1aee76bd', nr = s => s.split('=')[1];
+const dateien = './spiel.js?v=35', paket = './paket.js?p=35', drei = './drei.js?p=1aee76bd', nr = s => s.split('=')[1];
 const gut = nr(paket) === nr(dateien) && !/quelle/.test(location.search); // sonst laufen die einzelnen Dateien statt des Pakets
 const text = t => { document.getElementById('untertitel').textContent = t; };
 async function hole(url) {

@@ -1,10 +1,10 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=34';
-import { erstelleGefuehle } from './gefuehl.js?v=34';
-import { hautzeit } from './oberflaechen.js?v=34';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=34';
-import { verschmelze } from './modelle.js?v=34';
+import { baueFigur, zieheAn, juble } from './figur.js?v=35';
+import { erstelleGefuehle } from './gefuehl.js?v=35';
+import { hautzeit } from './oberflaechen.js?v=35';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=35';
+import { verschmelze } from './modelle.js?v=35';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -459,7 +459,7 @@ export function erstelleWelt(canvas, modelle = {}) {
       renderer.setScissorTest(alt); renderer.setViewport(sicht); atelier.remove(m); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); m.userData.haut.dispose(); if (bilder.size > 160) bilder.clear(); bilder.set(k, c); b.getContext('2d').drawImage(c, 0, 0);
     }
   }
-  return { ...gefuehle, kollege, gegner, anteil, zug, setzeKlasse: (liste, nr = 0) => { klasse = liste; rundennr = nr; }, portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  return { ...gefuehle, kollege, gegner, anteil, zug, setzeKlasse: (liste, nr = 0) => { klasse = liste; rundennr = nr; }, portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, rundkasten, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z

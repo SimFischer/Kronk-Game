@@ -1,6 +1,6 @@
 # Kronk Game
 
-3D-Lernspiel für den Unterricht. Elf Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
+3D-Lernspiel für den Unterricht. Vierzehn Minispiele laufen als Show hintereinander, am Ende zählt die Gesamtzeit. In jedem Spiel treten Computerfiguren mit an, und jede Runde endet mit einem Platz:
 
 - **Glasbrücke:** Nur die richtige Platte trägt.
 - **Türenlauf:** Alle rennen gleichzeitig auf die Türen zu. Nur die richtige geht auf.
@@ -12,16 +12,20 @@
 - **Brückenbauer:** Teile in die richtige Reihenfolge bringen, dann über die Brücke rennen.
 - **Kommasprung:** Wort für Wort über einen Satz laufen und genau dort springen, wo ein Komma steht. Bei Wörtern wie „das“ und „dass“ auch die Schreibung wählen.
 - **Eierjagd:** Frei durch eine Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen. Drei Computerfiguren spielen mit.
+- **Zeitsprung:** Ein neues Ereignis in die richtige Lücke der Zeitleiste tragen. Mit jeder Lösung wird sie länger.
+- **Kippinsel:** Auf das Feld laufen, zu dem eine Aussage gehört. Dann kippt die Insel, und wer falsch steht, rutscht ins Wasser.
+- **Nebelinsel:** Eine Person, einen Ort oder einen Begriff aus Hinweisen erraten und durch das richtige Tor laufen.
 - **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show. Laufen, springen, Hindernissen ausweichen, Tore durch Lösen öffnen und oben die schwingende Krone greifen.
 
-Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, der Kommasprung Sätze, die Eierjagd Nester. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
+Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, der Kommasprung Sätze, Eierjagd und Kippinsel Nester, der Zeitsprung Ereignisse mit Jahreszahl und die Nebelinsel Rätsel mit Hinweisen. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 
 Alle nutzen denselben Link und wählen Fach und Klasse. Direktlinks zeigen nur eine Show oder ein Thema:
 
 - https://simfischer.github.io/Kronk-Game/#grammatik-show
-- https://simfischer.github.io/Kronk-Game/#grosse-grammatik-show (Oberstufe, alle elf Spiele)
+- https://simfischer.github.io/Kronk-Game/#grosse-grammatik-show (Oberstufe, elf Spiele)
+- https://simfischer.github.io/Kronk-Game/#urgemeinde-konstantin-show (Religion, Klasse 7)
 - https://simfischer.github.io/Kronk-Game/#praeteritum
 - https://simfischer.github.io/Kronk-Game/#das-oder-dass
 
@@ -72,6 +76,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `spiele.js` | Glasbrücke, Dünnes Eis, Sprungturm, Startbild |
 | `spiele-mehr.js` | Brückenbauer, Rotes Licht |
 | `rennen.js` | Türenlauf, Rollende Kugeln, Irrgarten |
+| `wissen.js` | Zeitsprung, Kippinsel, Nebelinsel |
 | `kommasprung.js` | Kommasprung |
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |

@@ -256,7 +256,7 @@
       "fach": "Deutsch",
       "jahrgang": "Oberstufe",
       "titel": "Große Grammatik-Show",
-      "beschreibung": "Der Rundumschlag mit allen elf Spielen: Kommas, das/dass, Rechtschreibung, Satzlogik und Stilmittel.",
+      "beschreibung": "Der Rundumschlag mit elf Spielen: Kommas, das/dass, Rechtschreibung, Satzlogik und Stilmittel.",
       "runden": [
         {
           "spiel": "bruecke",
@@ -554,7 +554,7 @@
       "fach": "Deutsch",
       "jahrgang": "5",
       "titel": "Große Grammatik-Show",
-      "beschreibung": "Gemischte Wiederholung in allen elf Minispielen: Wortarten, Fälle, Pronomen, Adjektive, Verben und Satzbau. Die Kommarunde setzt Haupt- und Nebensätze voraus.",
+      "beschreibung": "Gemischte Wiederholung in elf Minispielen: Wortarten, Fälle, Pronomen, Adjektive, Verben und Satzbau. Die Kommarunde setzt Haupt- und Nebensätze voraus.",
       "runden": [
         {
           "spiel": "bruecke",
@@ -659,6 +659,57 @@
           "spiel": "krone",
           "thema": "wortlande-feldermodell",
           "level": 1,
+          "aufgaben": 6
+        }
+      ]
+    },
+    {
+      "id": "urgemeinde-konstantin-show",
+      "fach": "Religion",
+      "jahrgang": "7",
+      "titel": "Von der Urgemeinde zu Konstantin",
+      "beschreibung": "Wie aus einer kleinen Gemeinde in Jerusalem eine geförderte Religion wurde.",
+      "runden": [
+        {
+          "spiel": "nebel",
+          "thema": "urgemeinde",
+          "level": 0,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "jagd",
+          "thema": "urgemeinde",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "kipp",
+          "thema": "christen-im-roemischen-reich",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "tueren",
+          "thema": "christen-im-roemischen-reich",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "kipp",
+          "thema": "konstantinische-wende",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "zeit",
+          "thema": "konstantinische-wende",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "krone",
+          "thema": "konstantinische-wende",
+          "level": 0,
           "aufgaben": 6
         }
       ]
@@ -5018,6 +5069,782 @@
             }
           ],
           "kette": false
+        }
+      ]
+    },
+    {
+      "id": "urgemeinde",
+      "fach": "Religion",
+      "jahrgang": "7",
+      "titel": "Die Urgemeinde",
+      "aufgabe": "Was weißt du über die Urgemeinde?",
+      "kurz": "Urgemeinde",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Die Urgemeinde",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Jerusalem",
+              "falsch": "Rom",
+              "falsch2": "Nicäa",
+              "frage": "In welcher Stadt entstand die erste christliche Gemeinde?",
+              "hinweis": "Dort waren die Jünger zu Pfingsten versammelt."
+            },
+            {
+              "richtig": "Petrus",
+              "falsch": "Paulus",
+              "falsch2": "Konstantin",
+              "frage": "Wer predigte zu Pfingsten vor der Menge?",
+              "hinweis": "Die Pfingstpredigt steht in der Apostelgeschichte, Kapitel 2."
+            },
+            {
+              "richtig": "Umkehr und Taufe",
+              "falsch": "Kampf gegen Rom",
+              "falsch2": "Bau einer Kirche",
+              "frage": "Wozu rief Petrus die Menschen auf?",
+              "hinweis": "Viele ließen sich noch am selben Tag taufen."
+            },
+            {
+              "richtig": "etwa 3000",
+              "falsch": "etwa 12",
+              "falsch2": "etwa 100000",
+              "frage": "Wie viele Menschen ließen sich an Pfingsten taufen?",
+              "hinweis": "Die Zahl nennt Apostelgeschichte 2,41."
+            },
+            {
+              "richtig": "Apostelgeschichte",
+              "falsch": "Genesis",
+              "falsch2": "Offenbarung",
+              "frage": "In welchem Buch der Bibel steht der Bericht über die Urgemeinde?",
+              "hinweis": "Der wichtigste Abschnitt ist Apostelgeschichte 2,42-47."
+            },
+            {
+              "richtig": "Sie teilten ihn.",
+              "falsch": "Sie versteckten ihn.",
+              "falsch2": "Sie gaben ihn dem Kaiser.",
+              "frage": "Was machten die Mitglieder mit ihrem Besitz?",
+              "hinweis": "Jeder bekam, was er nötig hatte."
+            },
+            {
+              "richtig": "in Häusern",
+              "falsch": "im Palast",
+              "falsch2": "im Kloster",
+              "frage": "Wo brachen die ersten Christen das Brot?",
+              "hinweis": "Eigene Kirchengebäude gab es noch nicht."
+            },
+            {
+              "richtig": "im Tempel",
+              "falsch": "im Dom",
+              "falsch2": "im Rathaus",
+              "frage": "Wo trafen sie sich täglich zum Beten?",
+              "hinweis": "Die ersten Christen waren Juden und gingen weiter in den Tempel."
+            },
+            {
+              "richtig": "Pfingsten",
+              "falsch": "Weihnachten",
+              "falsch2": "Ostern",
+              "frage": "Welches Fest gilt als Geburtstag der Kirche?",
+              "hinweis": "An Pfingsten kam der Heilige Geist zu den Jüngern."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Was gehörte zur Urgemeinde?",
+              "passend": [
+                "Besitz teilen",
+                "Brot brechen",
+                "gemeinsam beten",
+                "Lehre der Apostel",
+                "Taufe",
+                "Armen helfen"
+              ],
+              "unpassend": [
+                "Kirchturm",
+                "Kirchensteuer",
+                "Kloster",
+                "Staatsreligion",
+                "Orgelmusik",
+                "Papst"
+              ]
+            }
+          ],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [
+            {
+              "name": "Petrus",
+              "hinweise": [
+                "Ich war Fischer am See Genezareth",
+                "Ich gehörte zu den zwölf Jüngern",
+                "Ich hielt die Pfingstpredigt in Jerusalem"
+              ],
+              "falsch": [
+                "Paulus",
+                "Konstantin",
+                "Nero",
+                "Stephanus"
+              ]
+            },
+            {
+              "name": "Paulus",
+              "hinweise": [
+                "Ich habe die Christen zuerst verfolgt",
+                "Vor Damaskus änderte sich mein Leben",
+                "Ich schrieb Briefe an viele Gemeinden"
+              ],
+              "falsch": [
+                "Petrus",
+                "Stephanus",
+                "Nero",
+                "Diokletian"
+              ]
+            },
+            {
+              "name": "Stephanus",
+              "hinweise": [
+                "Ich half in der Gemeinde bei der Versorgung der Armen",
+                "Ich wurde vor dem Hohen Rat angeklagt",
+                "Ich gelte als erster Märtyrer"
+              ],
+              "falsch": [
+                "Petrus",
+                "Paulus",
+                "Galerius",
+                "Konstantin"
+              ]
+            },
+            {
+              "name": "Pfingsten",
+              "hinweise": [
+                "Ich werde 50 Tage nach Ostern gefeiert",
+                "Bei mir geht es um den Heiligen Geist",
+                "Ich gelte als Geburtstag der Kirche"
+              ],
+              "falsch": [
+                "Weihnachten",
+                "Karfreitag",
+                "Himmelfahrt",
+                "Erntedank"
+              ]
+            },
+            {
+              "name": "Jerusalem",
+              "hinweise": [
+                "In mir stand ein großer Tempel",
+                "In mir wurde Jesus gekreuzigt",
+                "In mir entstand die Urgemeinde"
+              ],
+              "falsch": [
+                "Rom",
+                "Nicäa",
+                "Mailand",
+                "Damaskus"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "christen-im-roemischen-reich",
+      "fach": "Religion",
+      "jahrgang": "7",
+      "titel": "Christen im Römischen Reich",
+      "aufgabe": "Was weißt du über Christen im Römischen Reich?",
+      "kurz": "Christen im Römischen Reich",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Christen im Römischen Reich",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Sie opferten nicht.",
+              "falsch": "Sie aßen kein Brot.",
+              "falsch2": "Sie wählten nicht.",
+              "frage": "Warum fielen Christen im Römischen Reich auf?",
+              "hinweis": "Christen beteten nur einen Gott an."
+            },
+            {
+              "richtig": "den Christen",
+              "falsch": "den Galliern",
+              "falsch2": "dem Senat",
+              "frage": "Wem gab Kaiser Nero die Schuld am Brand Roms?",
+              "hinweis": "Der Brand war im Jahr 64. Wer ihn legte, weiß man nicht."
+            },
+            {
+              "richtig": "nur in der Stadt Rom",
+              "falsch": "im ganzen Reich",
+              "falsch2": "nur in Ägypten",
+              "frage": "Wo fand die Verfolgung unter Nero statt?",
+              "hinweis": "Der Staat verfolgte die Christen damals noch nicht überall."
+            },
+            {
+              "richtig": "Plinius",
+              "falsch": "Petrus",
+              "falsch2": "Konstantin",
+              "frage": "Wer fragte Kaiser Trajan, wie er mit Christen umgehen soll?",
+              "hinweis": "Plinius war Statthalter in Kleinasien."
+            },
+            {
+              "richtig": "Nicht nach ihnen suchen",
+              "falsch": "Sie alle belohnen",
+              "falsch2": "Sie zu Beamten machen",
+              "frage": "Was antwortete Trajan?",
+              "hinweis": "Wer angezeigt wurde und nicht opferte, sollte aber bestraft werden."
+            },
+            {
+              "richtig": "ein Opfer für die Götter",
+              "falsch": "eine Reise nach Rom",
+              "falsch2": "die Taufe",
+              "frage": "Was verlangte Kaiser Decius von allen Bewohnern?",
+              "hinweis": "Wer opferte, bekam darüber eine Bescheinigung."
+            },
+            {
+              "richtig": "Diokletian",
+              "falsch": "Trajan",
+              "falsch2": "Konstantin",
+              "frage": "Wer begann 303 die härteste Verfolgung im ganzen Reich?",
+              "hinweis": "Er ließ Gottesdienste verbieten und Kirchen zerstören."
+            },
+            {
+              "richtig": "Die Götter seien zornig.",
+              "falsch": "Sie seien zu reich.",
+              "falsch2": "Sie seien Seeleute.",
+              "frage": "Warum gab man in Notzeiten oft den Christen die Schuld?",
+              "hinweis": "Viele glaubten, die fehlenden Opfer hätten die Götter verärgert."
+            },
+            {
+              "richtig": "Galerius",
+              "falsch": "Nero",
+              "falsch2": "Decius",
+              "frage": "Wer beendete die Verfolgung 311 mit einem Edikt?",
+              "hinweis": "Er hatte die Christen vorher selbst hart verfolgt."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "1. Jahrhundert",
+              "passend": [
+                "Kaiser Nero beschuldigt die Christen nach dem Brand Roms.",
+                "Die Verfolgung bleibt auf die Stadt Rom beschränkt.",
+                "In Jerusalem entsteht die Urgemeinde.",
+                "Paulus reist und gründet Gemeinden."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "2. Jahrhundert",
+              "passend": [
+                "Plinius fragt Kaiser Trajan um Rat.",
+                "Der Kaiser schreibt, man soll nicht nach Christen suchen.",
+                "Ein Statthalter bekommt Anzeigen gegen Christen und schreibt dem Kaiser."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "3. Jahrhundert",
+              "passend": [
+                "Kaiser Decius verlangt von allen ein Opfer.",
+                "Wer den Göttern opfert, bekommt dafür eine Bescheinigung.",
+                "Kaiser Valerian geht gegen Bischöfe und Diakone vor."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "4. Jahrhundert",
+              "passend": [
+                "Diokletian verbietet die Gottesdienste.",
+                "Galerius beendet die Verfolgung mit einem Edikt.",
+                "Konstantin und Licinius erlauben allen ihre Religion.",
+                "Das Konzil von Nicäa tagt."
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": []
+        }
+      ]
+    },
+    {
+      "id": "konstantinische-wende",
+      "fach": "Religion",
+      "jahrgang": "7",
+      "titel": "Die Konstantinische Wende",
+      "aufgabe": "Was weißt du über die Konstantinische Wende?",
+      "kurz": "Konstantinische Wende",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Die Konstantinische Wende",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "freie Religion für alle",
+              "falsch": "Taufpflicht für alle",
+              "falsch2": "ein Papst in Rom",
+              "frage": "Was änderte sich 313 durch die Mailänder Vereinbarung?",
+              "hinweis": "Die Freiheit galt für alle Religionen."
+            },
+            {
+              "richtig": "Licinius",
+              "falsch": "Maxentius",
+              "falsch2": "Nero",
+              "frage": "Wer schloss die Vereinbarung mit Konstantin?",
+              "hinweis": "Licinius herrschte im Osten des Reiches."
+            },
+            {
+              "richtig": "ihr Eigentum",
+              "falsch": "ihre Steuern",
+              "falsch2": "ihre Schiffe",
+              "frage": "Was bekamen die Christen 313 zurück?",
+              "hinweis": "Gemeint sind Kirchen und Grundstücke, die man ihnen genommen hatte."
+            },
+            {
+              "richtig": "Kirchen",
+              "falsch": "Burgen",
+              "falsch2": "Klöster",
+              "frage": "Was ließ Konstantin für die Christen bauen?",
+              "hinweis": "Auch Schenkungen und Sonderrechte für Geistliche gehörten zur Förderung."
+            },
+            {
+              "richtig": "die Bischöfe",
+              "falsch": "die Senatoren",
+              "falsch2": "die Statthalter",
+              "frage": "Wen lud Konstantin 325 nach Nicäa ein?",
+              "hinweis": "Das Treffen heißt Konzil von Nicäa."
+            },
+            {
+              "richtig": "für ein geeintes Reich",
+              "falsch": "für mehr Steuern",
+              "falsch2": "für ein neues Fest",
+              "frage": "Warum wollte Konstantin Streit unter Christen beenden?",
+              "hinweis": "Ein einiger Glaube sollte auch das Reich zusammenhalten."
+            },
+            {
+              "richtig": "Kirche wird gefördert",
+              "falsch": "Rom wird verlassen",
+              "falsch2": "Götter kehren zurück",
+              "frage": "Was bedeutet „Konstantinische Wende“?",
+              "hinweis": "Aus der verfolgten wurde eine vom Kaiser geförderte Religion."
+            },
+            {
+              "richtig": "kurz vor seinem Tod",
+              "falsch": "als Kind",
+              "falsch2": "am Tag seiner Krönung",
+              "frage": "Wann ließ sich Konstantin taufen?",
+              "hinweis": "Er wurde 337 getauft."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Vor Konstantin",
+              "passend": [
+                "Kirchen werden zerstört.",
+                "Alle sollen den Göttern opfern.",
+                "Christliche Schriften werden verbrannt.",
+                "Kaiser Decius erlässt ein Opferedikt.",
+                "Gottesdienste der Christen sind verboten.",
+                "Nero gibt den Christen die Schuld an einem Brand."
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Unter Konstantin",
+              "passend": [
+                "Der Kaiser lässt Kirchen bauen.",
+                "Die Kirche bekommt Schenkungen vom Kaiser.",
+                "Geistliche erhalten Sonderrechte.",
+                "Der Kaiser lädt Bischöfe nach Nicäa ein.",
+                "Christen bekommen ihr Eigentum zurück.",
+                "Alle dürfen ihre Religion frei ausüben."
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "zeiten": [
+            {
+              "wann": "um 30",
+              "was": "Pfingsten in Jerusalem",
+              "hinweis": "Die Urgemeinde entsteht."
+            },
+            {
+              "wann": "64",
+              "was": "Brand in Rom unter Kaiser Nero",
+              "hinweis": "Nero gibt den Christen die Schuld."
+            },
+            {
+              "wann": "249",
+              "was": "Opferedikt des Decius",
+              "hinweis": "Alle Bewohner sollen den Göttern opfern."
+            },
+            {
+              "wann": "303",
+              "was": "Diokletian verfolgt die Christen",
+              "hinweis": "Es ist die härteste Verfolgung im ganzen Reich."
+            },
+            {
+              "wann": "311",
+              "was": "Edikt des Galerius",
+              "hinweis": "Die Verfolgung wird beendet."
+            },
+            {
+              "wann": "313",
+              "was": "Mailänder Vereinbarung",
+              "hinweis": "Alle dürfen ihre Religion frei ausüben."
+            },
+            {
+              "wann": "325",
+              "was": "Konzil von Nicäa",
+              "hinweis": "Konstantin lädt die Bischöfe ein."
+            },
+            {
+              "wann": "337",
+              "was": "Konstantin lässt sich taufen",
+              "hinweis": "Es geschieht kurz vor seinem Tod."
+            },
+            {
+              "wann": "380",
+              "was": "Christentum wird Staatsreligion",
+              "hinweis": "Das verfügt Kaiser Theodosius."
+            }
+          ],
+          "raetsel": [
+            {
+              "name": "Konstantin",
+              "hinweise": [
+                "Ich herrschte im Römischen Reich",
+                "Ich ließ Kirchen bauen",
+                "Ich berief 325 ein Konzil ein"
+              ],
+              "falsch": [
+                "Nero",
+                "Diokletian",
+                "Trajan",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Diokletian",
+              "hinweise": [
+                "Ich teilte die Herrschaft mit Mitkaisern",
+                "Ich sah die alten Götter als Schutz des Reiches",
+                "Ich begann 303 eine schwere Christenverfolgung"
+              ],
+              "falsch": [
+                "Konstantin",
+                "Nero",
+                "Licinius",
+                "Theodosius"
+              ]
+            },
+            {
+              "name": "Nero",
+              "hinweise": [
+                "Ich herrschte im ersten Jahrhundert",
+                "In meiner Zeit brannte Rom",
+                "Ich gab den Christen die Schuld am Brand"
+              ],
+              "falsch": [
+                "Konstantin",
+                "Decius",
+                "Galerius",
+                "Trajan"
+              ]
+            },
+            {
+              "name": "Galerius",
+              "hinweise": [
+                "Ich habe die Christen zuerst selbst verfolgt",
+                "Ich herrschte nach Diokletian im Osten",
+                "Mein Edikt beendete 311 die Verfolgung"
+              ],
+              "falsch": [
+                "Nero",
+                "Konstantin",
+                "Trajan",
+                "Theodosius"
+              ]
+            },
+            {
+              "name": "Nicäa",
+              "hinweise": [
+                "Ich bin eine Stadt in Kleinasien",
+                "In mir trafen sich viele Bischöfe",
+                "In mir fand 325 ein Konzil statt"
+              ],
+              "falsch": [
+                "Rom",
+                "Jerusalem",
+                "Mailand",
+                "Damaskus"
+              ]
+            },
+            {
+              "name": "Theodosius",
+              "hinweise": [
+                "Ich war Kaiser nach Konstantin",
+                "Ich war selbst Christ",
+                "Ich machte das Christentum zur Staatsreligion"
+              ],
+              "falsch": [
+                "Nero",
+                "Decius",
+                "Diokletian",
+                "Trajan"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirchengeschichte-ueberblick",
+      "fach": "Religion",
+      "jahrgang": "7",
+      "titel": "Kirchengeschichte im Überblick",
+      "aufgabe": "Was weißt du über die Kirchengeschichte?",
+      "kurz": "Kirchengeschichte",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Kirchengeschichte im Überblick",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Bonifatius",
+              "falsch": "Luther",
+              "falsch2": "Petrus",
+              "frage": "Wer fällte der Überlieferung nach die Donareiche?",
+              "hinweis": "Er war Missionar in Germanien."
+            },
+            {
+              "richtig": "West- und Ostkirche",
+              "falsch": "Stadt- und Landkirche",
+              "falsch2": "Nord- und Südkirche",
+              "frage": "Welche Kirchen trennten sich 1054?",
+              "hinweis": "Daraus wurden die römisch-katholische und die orthodoxe Kirche."
+            },
+            {
+              "richtig": "der Papst",
+              "falsch": "der Patriarch",
+              "falsch2": "der Kaiser",
+              "frage": "Wer leitet die römisch-katholische Kirche?",
+              "hinweis": "Er ist Bischof von Rom."
+            },
+            {
+              "richtig": "verehrte Heiligenbilder",
+              "falsch": "alte Glocken",
+              "falsch2": "Mönchskleider",
+              "frage": "Was sind Ikonen?",
+              "hinweis": "Sie spielen in den orthodoxen Kirchen eine wichtige Rolle."
+            },
+            {
+              "richtig": "95 Thesen",
+              "falsch": "zehn Gebote",
+              "falsch2": "ein Opferedikt",
+              "frage": "Was veröffentlichte Martin Luther 1517?",
+              "hinweis": "Die Thesen gelten als Beginn der Reformation."
+            },
+            {
+              "richtig": "Diakonie",
+              "falsch": "Caritas",
+              "falsch2": "Ökumene",
+              "frage": "Wie heißt das Hilfswerk der evangelischen Kirche?",
+              "hinweis": "Caritas heißt das Hilfswerk der katholischen Kirche."
+            },
+            {
+              "richtig": "Kirchen arbeiten zusammen",
+              "falsch": "Kirchen trennen sich",
+              "falsch2": "Mönche bauen Klöster",
+              "frage": "Was bedeutet Ökumene?",
+              "hinweis": "Seit 1948 gibt es den Ökumenischen Rat der Kirchen."
+            },
+            {
+              "richtig": "Bücher",
+              "falsch": "Zeitungen",
+              "falsch2": "Fahrpläne",
+              "frage": "Was schrieben Mönche im Mittelalter mit der Hand ab?",
+              "hinweis": "Viele Menschen konnten damals nicht lesen und schreiben."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Ordne die Kirchengeschichte:",
+              "teile": [
+                "Urgemeinde",
+                "Konstantinische Wende",
+                "Trennung von Ost und West",
+                "Reformation"
+              ]
+            },
+            {
+              "frage": "Ordne den Weg des Christentums:",
+              "teile": [
+                "verfolgt",
+                "erlaubt",
+                "Staatsreligion"
+              ]
+            },
+            {
+              "frage": "Ordne die Personen:",
+              "teile": [
+                "Paulus",
+                "Konstantin",
+                "Bonifatius",
+                "Luther"
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [
+            {
+              "wann": "um 30",
+              "was": "Pfingsten in Jerusalem",
+              "hinweis": "Die Urgemeinde entsteht."
+            },
+            {
+              "wann": "313",
+              "was": "Mailänder Vereinbarung",
+              "hinweis": "Alle dürfen ihre Religion frei ausüben."
+            },
+            {
+              "wann": "325",
+              "was": "Konzil von Nicäa",
+              "hinweis": "Konstantin lädt die Bischöfe ein."
+            },
+            {
+              "wann": "723",
+              "was": "Bonifatius fällt die Donareiche",
+              "hinweis": "So erzählt es die Überlieferung."
+            },
+            {
+              "wann": "1054",
+              "was": "Trennung von Ost- und Westkirche",
+              "hinweis": "Es entstehen die orthodoxe und die römisch-katholische Kirche."
+            },
+            {
+              "wann": "1517",
+              "was": "Luthers 95 Thesen",
+              "hinweis": "Die Reformation beginnt."
+            },
+            {
+              "wann": "1833",
+              "was": "Wichern gründet das Rauhe Haus",
+              "hinweis": "Das Haus in Hamburg half Kindern in Not."
+            },
+            {
+              "wann": "1897",
+              "was": "Gründung der Caritas",
+              "hinweis": "Sie ist das Hilfswerk der katholischen Kirche."
+            },
+            {
+              "wann": "1948",
+              "was": "Ökumenischer Rat der Kirchen",
+              "hinweis": "Viele Kirchen arbeiten seitdem zusammen."
+            }
+          ],
+          "raetsel": [
+            {
+              "name": "Bonifatius",
+              "hinweise": [
+                "Ich kam als Mönch von den Britischen Inseln",
+                "Ich war Missionar in Germanien",
+                "Ich fällte die Donareiche"
+              ],
+              "falsch": [
+                "Luther",
+                "Paulus",
+                "Konstantin",
+                "Benedikt"
+              ]
+            },
+            {
+              "name": "Martin Luther",
+              "hinweise": [
+                "Ich war Mönch und Professor",
+                "Ich übersetzte die Bibel ins Deutsche",
+                "Ich schrieb 95 Thesen"
+              ],
+              "falsch": [
+                "Bonifatius",
+                "Benedikt",
+                "Petrus",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Caritas",
+              "hinweise": [
+                "Mein Name bedeutet Nächstenliebe",
+                "Ich helfe Menschen in Not",
+                "Ich gehöre zur katholischen Kirche"
+              ],
+              "falsch": [
+                "Diakonie",
+                "Ökumene",
+                "Reformation",
+                "Mission"
+              ]
+            },
+            {
+              "name": "Diakonie",
+              "hinweise": [
+                "Mein Name bedeutet Dienst",
+                "Ich helfe Menschen in Not",
+                "Ich gehöre zur evangelischen Kirche"
+              ],
+              "falsch": [
+                "Caritas",
+                "Ökumene",
+                "Reformation",
+                "Mission"
+              ]
+            },
+            {
+              "name": "Kloster",
+              "hinweise": [
+                "In mir ist der Tag genau eingeteilt",
+                "Bei mir gibt es oft einen Kreuzgang",
+                "In mir leben Mönche oder Nonnen"
+              ],
+              "falsch": [
+                "Dom",
+                "Tempel",
+                "Palast",
+                "Rathaus"
+              ]
+            }
+          ]
         }
       ]
     }
