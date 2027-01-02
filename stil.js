@@ -6,7 +6,7 @@ export const SCHRANK = [
   ['Hut', [['Schopf', 0], ['Kappe', 3], ['Partyhut', 15], ['Zylinder', 40], ['Zauberhut', 65], ['Pilzhut', 90], ['Krone', 180], ['Goldener Zylinder', Infinity], ['Katzen­ohren', 8], ['Kopfhörer', 28], ['Kochmütze', 22], ['Propeller­mütze', 50], ['Wikinger­helm', 105], ['Einhorn', 140], ['Blumen­kranz', 35]]],
   ['Brille', [['Ohne', 0], ['Runde Brille', 8], ['Sonnen­brille', 35], ['Sternbrille', 80], ['Herzbrille', 48], ['Pixelbrille', 100], ['Skibrille', 130]]],
   ['Rücken', [['Ohne', 0], ['Helden­umhang', 20], ['Sternen­umhang', 55], ['Regenbogen­umhang', 115], ['Königs­mantel', 200], ['Schmetter­ling', 95], ['Ranzen', 12], ['Raketen­rucksack', 150], ['Drachen­flügel', 160]]],
-  ['Jubel', [['Drehung', 0], ['Salto', 12], ['Hampel­mann', 50], ['Rakete', 100], ['Kopf­kreisel', 75], ['Tanz', 25]]]
+  ['Jubel', [['Drehung', 0], ['Salto', 12], ['Hampel­mann', 50], ['Rakete', 100], ['Kopf­kreisel', 75], ['Tanz', 25], ['Verbeu­gung', 6], ['Flatter­flug', 18], ['Wackel­pudding', 32], ['Moonwalk', 42], ['Roboter', 58], ['Bauch­rutscher', 68], ['Break­dance', 88], ['Riesen­kronk', 125], ['Looping', 145]]]
 ];
 export const GOLDHUT = 7;
 export const offen = (art, nr, ich) => art === 2 && nr === GOLDHUT ? !!ich.gold : ich.sterne >= SCHRANK[art][1][nr][1];

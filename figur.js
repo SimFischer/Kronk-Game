@@ -1,7 +1,7 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=19';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=19';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=20';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=20';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
@@ -211,14 +211,25 @@ export function zieheAn(figur, stil) {
   v.mehr = ([0, 0, 0.55, 0.15, 0.4, 0, 0, 0.15, 0, 0, 0.15, 0, 0, 0.1, 0][hut] || 0) * HUTGROSS; // so viel höher sitzt das Namensschild
 }
 
+const klemm = x => Math.max(0, Math.min(1, x)), ROBOTER = [[1.6, 0, 0, 0, 0], [1.6, 0, 0.6, 0, 0.3], [0.4, 0, 0.6, 0.18, 0], [2.6, 0, -0.6, -0.18, -0.3], [1.6, -0.35, 0, 0, 0], [0.4, 0, -0.6, 0.18, 0.3], [2.6, 0, 0.6, -0.18, -0.3], [2.6, 0, 0, 0, 0]]; // Flügel, Nicken, Drehen, Kippen, Beine
 // Jubelpose: p läuft von 0 bis 1, y ist der Boden
 export function juble(figur, nr, p, y) {
-  const u = figur.userData, k = u.koerper, P = Math.PI, ende = p >= 1; k.rotation.set(0, 0, 0); k.position.set(0, 0, 0); u.arme(2.6); u.beine(0); figur.position.y = y;
+  const u = figur.userData, k = u.koerper, P = Math.PI, ende = p >= 1; k.rotation.set(0, 0, 0, 'XYZ'); k.position.set(0, 0, 0); k.scale.set(1, 1, 1); u.arme(2.6); u.beine(0); figur.position.y = y;
+  const sanft = x => x * x * (3 - 2 * x), t = ende ? 0 : sanft(Math.min(1, p * 6, (1 - p) * 6)), sin = n => Math.sin(p * P * n); // t blendet jede Pose ein und wieder aus
   const rolle = w => { k.rotation.x = -w; k.position.set(0, 1 - Math.cos(w), Math.sin(w)); };
   if (nr === 1) { const w = ende ? 0 : (p * 2 % 1) * P * 2; figur.position.y = y + Math.abs(Math.sin(p * P * 2)) * 1.5; rolle(w); u.beine(Math.sin(w) * 0.6); }
   else if (nr === 2) { const s = Math.abs(Math.sin(p * P * 5)); figur.position.y = y + s * 0.5; u.arme(0.3 + s * 2.5); u.beine(Math.sin(p * P * 10) * 0.6); }
   else if (nr === 3) { figur.position.y = y + Math.sin(p * P) * 3.4; k.rotation.y = ende ? 0 : p * P * 10; u.arme(p < 0.5 ? 0.1 : 2.6); }
   else if (nr === 4) { const t = Math.min(1, p * 5, (1 - p) * 5); k.rotation.order = 'YXZ'; k.position.y = 1 - Math.cos(t * P) + Math.sin(t * P) * 0.4; k.rotation.x = -t * P; k.rotation.y = ende ? 0 : p * P * 12; u.arme(1.5); u.beine(Math.sin(p * P * 12) * 0.9); } // Kopfkreisel
   else if (nr === 5) { const s = Math.sin(p * P * 8); k.rotation.z = s * 0.28; k.rotation.y = Math.sin(p * P * 4) * 0.7; figur.position.y = y + Math.abs(s) * 0.22; u.arme(1.6 + s * 1.1); u.beine(s * 0.5); } // Tanz
+  else if (nr === 6) { const n = Math.min(2, Math.floor(p * 3)), b = ende ? 0 : Math.sin((p * 3 % 1) * P); k.rotation.order = 'YXZ'; k.rotation.y = [0.7, -0.7, 0][n] * b; k.rotation.x = -b * 0.85; k.position.y = b * 0.1; u.arme(2.6 - b * 2.1); } // Verbeugung: links, rechts, Mitte
+  else if (nr === 7) { figur.position.y = y + t * (1.5 + sin(6) * 0.25); k.position.x = sin(4) * 0.75 * t; k.rotation.z = -Math.cos(p * P * 4) * 0.3 * t; k.rotation.x = -0.25 * t; u.arme(ende ? 2.6 : 1.5 + sin(26) * 1.1); u.beine(sin(13) * 0.25 * t); } // Flatterflug
+  else if (nr === 8) { const w = ende ? 0 : sin(12) * 0.34 * (1 - p * 0.75) * t; k.scale.set(1 - w * 0.6, 1 + w, 1 - w * 0.6); k.rotation.z = sin(9) * 0.14 * t; u.arme(1.4 + w * 3.5 + (1 - t) * 1.2); } // Wackelpudding
+  else if (nr === 9) { const um = sanft(klemm((p - 0.45) * 10)), x = p < 0.5 ? p * 2 : 2 - p * 2; k.rotation.y = (P / 2 - P * um) * t; k.position.x = 0.85 * sanft(x); k.rotation.z = 0; u.beine(sin(14) * 0.75 * t); u.arme(0.4 + (1 - t) * 2.2); } // Moonwalk: vorwärts laufen, rückwärts gleiten
+  else if (nr === 10) { const n = Math.floor(p * 8), r = klemm((p * 8 % 1) * 5), von = ROBOTER[n ? n - 1 : 7], nach = ROBOTER[n % 8], m = i => von[i] + (nach[i] - von[i]) * r; if (!ende) { k.rotation.set(m(1), m(2), m(3)); u.arme(m(0)); u.beine(m(4)); } } // Roboter: ruckt von Haltung zu Haltung
+  else if (nr === 11) { const a = ende ? 0 : sanft(p) * P * 4; k.rotation.order = 'YXZ'; k.rotation.x = -P / 2 * t; k.rotation.y = a; k.position.set(Math.sin(a) * t, 0.52 * t, Math.cos(a) * t); u.arme(1.7 + sin(10) * 0.5 * t + (1 - t) * 0.9); u.beine(sin(16) * 0.5 * t); } // Bauchrutscher
+  else if (nr === 12) { const a = ende ? 0 : p * P * 8; k.rotation.order = 'YXZ'; k.rotation.x = P / 2 * t; k.rotation.y = a; k.position.set(-Math.sin(a) * t, 0.55 * t, -Math.cos(a) * t); u.arme(1.6 + (1 - t)); u.beine(sin(12) * 1.1 * t); } // Breakdance auf dem Rücken
+  else if (nr === 13) { const g = 1 + t * 0.85, s = Math.abs(sin(6)); k.scale.setScalar(g); figur.position.y = y + s * 0.35 * t; k.rotation.z = sin(6) * 0.12 * t; u.beine(sin(6) * 0.6 * t); u.arme(0.9 + s * 1.7); } // Riesenkronk stampft
+  else if (nr === 14) { const d = sanft(klemm(Math.min(p, 1 - p) * 8)), w = sanft(klemm((p - 0.14) / 0.72)) * P * 2, R = 1.55; k.rotation.order = 'YXZ'; k.rotation.y = P / 2 * d; k.rotation.x = ende ? 0 : w; k.position.set(-Math.sin(w) * R, R - Math.cos(w) * R, 0); u.arme(1.5 + sin(20) * 0.5 * d + (1 - d)); } // Looping
   else { figur.position.y = y + Math.abs(Math.sin(p * P * 3)) * 0.9; k.rotation.y = ende ? 0 : p * P * 2; }
 }

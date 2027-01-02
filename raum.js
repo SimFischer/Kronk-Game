@@ -1,7 +1,7 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=19';
-import { zieheAn, juble } from './figur.js?v=19';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=20';
+import { zieheAn, juble } from './figur.js?v=20';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500;
@@ -73,7 +73,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
         if (auf) { ich.stil[art] = nr; anprobe = null; merke(); } else anprobe = { nr, text: nr === GOLDHUT && art === 2 ? 'Den goldenen Zylinder vergibt deine Lehrkraft.' : `Nur anprobiert. Dir fehlen noch ${ab - ich.sterne} Sterne.` };
         const stil = [...ich.stil]; stil[art] = nr; zieheAn(f, stil); if (art === 5) pose(nr); maleGarderobe();
       }, auf ? '' : 'zu');
-      const stil = [ich.stil[0], art ? 0 : ich.stil[1], 0, 0, 0, 0]; stil[art] = nr; b.append(bildchen(stil, ['voll', 'muster', 'kopf', 'brille', 'ruecken', 'voll'][art], auf ? '#d5ecff' : '#a9c3ea'), el('span', name), ...(auf ? [] : [el('small', ab === Infinity ? 'von der Lehrkraft' : `ab ${ab} ★`)]));
+      const stil = [ich.stil[0], art ? 0 : ich.stil[1], 0, 0, 0, 0]; stil[art] = nr; b.append(bildchen(stil, ['voll', 'muster', 'kopf', 'brille', 'ruecken', 'pose'][art], auf ? '#d5ecff' : '#a9c3ea'), el('span', name), ...(auf ? [] : [el('small', ab === Infinity ? 'von der Lehrkraft' : `ab ${ab} ★`)]));
       b.setAttribute('aria-pressed', anprobe ? anprobe.nr === nr : ich.stil[art] === nr); teile.append(b);
     });
     const hinweis = el('p', anprobe?.text || 'Zieh an deiner Figur, um sie zu drehen.', 'hinweis'); hinweis.setAttribute('role', 'status'); const fuss = el('div', '', 'fuss');

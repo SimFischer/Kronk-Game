@@ -1,8 +1,8 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn } from './figur.js?v=19';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=19';
-import { verschmelze } from './modelle.js?v=19';
+import { baueFigur, zieheAn, juble } from './figur.js?v=20';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=20';
+import { verschmelze } from './modelle.js?v=20';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -418,7 +418,8 @@ export function erstelleWelt(canvas, modelle = {}) {
   // Kleine Bilder der Figur für Kleiderschrank und Listen: kurz in eine Ecke der Spielfläche gezeichnet und abfotografiert
   const bilder = new Map(), atelier = new THREE.Scene(), linse = new THREE.PerspectiveCamera(20, 1, 0.1, 50), BILD = 168;
   atelier.add(new THREE.HemisphereLight(0xf4fbff, 0x8fb4d8, 2.3)); { const l = new THREE.DirectionalLight(0xfff2dd, 2.5); l.position.set(-3, 6, -7).multiplyScalar(-1).setY(6); atelier.add(l); }
-  const SICHT = { voll: [1.02, 2.3, 0.5], muster: [1.02, 2.1, 0.6], kopf: [1.72, 1.75, 0.45], brille: [1.5, 1.3, 0.35], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35] };
+  const SICHT = { voll: [1.02, 2.3, 0.5], muster: [1.02, 2.1, 0.6], kopf: [1.72, 1.75, 0.45], brille: [1.5, 1.3, 0.35], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35], pose: [1.2, 2.75, 0.5] };
+  const MOMENT = [[0.17, 1.95], [0.14, 2.2], [0.5, 1.6], [0.15, 2.65], [0.5, 1.2], [0.19, 1.3], [0.17, 0.9], [0.25, 2.3], [0.3, 1], [0.25, 1.15], [0.3, 1.1], [0.25, 0.7], [0.5, 0.8], [0.07, 1.45], [0.4, 2.3]]; // der schönste Augenblick jeder Jubelpose und seine Höhe
   const wartend = [];
   function portraet(stil, art = 'liste', grund = '#d5ecff') {
     const b = document.createElement('canvas'), k = [stil.join(), art, grund].join('/'), da = bilder.get(k); b.width = b.height = BILD; b.className = 'bildchen'; b.setAttribute('aria-hidden', 'true');
@@ -428,7 +429,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   function fotografiere() {
     for (let n = 0; n < 3 && wartend.length;) {
       const { b, k, stil, art, grund } = wartend.shift(); if (!b.isConnected) continue; let c = bilder.get(k); if (c) { b.getContext('2d').drawImage(c, 0, 0); continue; } n++;
-      const [y, spanne, dreh] = SICHT[art], m = baueFigur(0xffffff), q = renderer.getPixelRatio(), alt = renderer.getScissorTest(), sicht = renderer.getViewport(new THREE.Vector4()); zieheAn(m, stil); m.rotation.y = Math.PI - dreh; atelier.add(m); atelier.background = new THREE.Color(grund);
+      const [mitte, spanne, dreh] = SICHT[art], y = art === 'pose' ? MOMENT[stil[5]]?.[1] ?? mitte : mitte, m = baueFigur(0xffffff), q = renderer.getPixelRatio(), alt = renderer.getScissorTest(), sicht = renderer.getViewport(new THREE.Vector4()); zieheAn(m, stil); m.rotation.y = Math.PI - dreh; if (art === 'pose') juble(m, stil[5], MOMENT[stil[5]]?.[0] ?? 0.3, 0); atelier.add(m); atelier.background = new THREE.Color(grund);
       const d = spanne / 2 / Math.tan(Math.PI / 18); linse.position.set(0, y + d * 0.1, d); linse.lookAt(0, y, 0); renderer.setScissorTest(true); renderer.setScissor(0, 0, BILD / q, BILD / q); renderer.setViewport(0, 0, BILD / q, BILD / q); renderer.render(atelier, linse);
       c = document.createElement('canvas'); c.width = c.height = BILD; c.getContext('2d').drawImage(canvas, 0, canvas.height - BILD, BILD, BILD, 0, 0, BILD, BILD);
       renderer.setScissorTest(alt); renderer.setViewport(sicht); atelier.remove(m); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); m.userData.haut.dispose(); if (bilder.size > 160) bilder.clear(); bilder.set(k, c); b.getContext('2d').drawImage(c, 0, 0);

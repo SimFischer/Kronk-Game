@@ -4,12 +4,12 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=19';
-import { zieheAn } from './figur.js?v=19';
-import { kommasprung } from './kommasprung.js?v=19';
-import { mehrSpiele } from './spiele-mehr.js?v=19';
-import { eierjagd, GEGNER } from './eierjagd.js?v=19';
-import { rennSpiele } from './rennen.js?v=19';
+import { FARBEN } from './welt.js?v=20';
+import { zieheAn, juble } from './figur.js?v=20';
+import { kommasprung } from './kommasprung.js?v=20';
+import { mehrSpiele } from './spiele-mehr.js?v=20';
+import { eierjagd, GEGNER } from './eierjagd.js?v=20';
+import { rennSpiele } from './rennen.js?v=20';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -272,7 +272,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   // ---- Lobby: die Figur und zwei Mitspieler begrüßen die Klasse ----
   let freunde = [], schilder = [];
   function lobby() {
-    schilder.forEach(([m, x]) => m.remove(x)); schilder = []; f.visible = true;
+    schilder.forEach(([m, x]) => m.remove(x)); schilder = []; f.visible = true; f.userData.jubel = undefined;
     const g = welt.buehne(), c = document.createElement('canvas'); c.width = c.height = 1024; const k = c.getContext('2d');
     k.fillStyle = '#ffc400'; k.fillRect(0, 0, 1024, 1024); // gelbe Wand mit Wasserringen
     [[40, 26, 0.34], [90, 34, 0.2], [142, 9, 0.42], [196, 50, 0.18], [262, 12, 0.36], [322, 60, 0.16], [392, 10, 0.34], [462, 70, 0.16], [545, 14, 0.3], [640, 80, 0.16]].forEach(([r, b, a]) => { k.strokeStyle = `rgba(255,255,255,${a})`; k.lineWidth = b; k.beginPath(); k.arc(512, 512, r, 0, 7); k.stroke(); });
@@ -284,11 +284,11 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   }
   // Siegerehrung: die ersten drei stehen mit Namen auf den Podesten, die eigene Figur leiht dem Sieger ihren Platz
   function podium(sieger) {
-    lobby(); welt.zeigeMenue('podium'); [f, freunde[1], freunde[0]].forEach((m, i) => { const p = sieger[i]; m.visible = !!p; if (!p) return; zieheAn(m, p.stil); const schild = welt.namen(m, p.name, ['#b07a00', '#5a6685', '#a3541f'][i], 2.8); schild.scale.multiplyScalar(0.72); schilder.push([m, schild]); });
+    lobby(); welt.zeigeMenue('podium'); [f, freunde[1], freunde[0]].forEach((m, i) => { const p = sieger[i]; m.visible = !!p; if (!p) return; zieheAn(m, p.stil); m.userData.jubel = p.stil[5] || 0; const schild = welt.namen(m, p.name, ['#b07a00', '#5a6685', '#a3541f'][i], 2.8); schild.scale.multiplyScalar(0.72); schild.userData.y0 = schild.position.y; schilder.push([m, schild]); });
     welt.konfetti(0.6, 0);
   }
   function lobbyTakt(t) {
-    [f, ...freunde].forEach((m, i) => { if (m.userData.pose) return; const p = t * 2.1 + i * 1.7, sprung = Math.max(0, Math.sin(p)), v = m.userData; m.position.y = (v.boden || 0) + sprung * (i ? 0.45 : 0.6); v.arme(0.5 + sprung * 2.1 + Math.sin(t * 9 + i) * 0.12); v.beine(sprung * 0.5); const st = Math.max(0, -Math.sin(p)) ** 6 * 0.12; v.koerper.scale.set(1 + st, 1 - st, 1 + st); });
+    [f, ...freunde].forEach((m, i) => { if (m.userData.pose) return; if (m.userData.jubel !== undefined) { const z = (t + i * 1.6) % 4.8; const x = schilder.find(([a]) => a === m)?.[1]; if (z < 2.1) { juble(m, m.userData.jubel, Math.min(1, z / 2), m.userData.boden || 0); if (x) x.position.y = x.userData.y0 * Math.max(1, m.userData.koerper.scale.y); return; } if (x) x.position.y = x.userData.y0; m.userData.koerper.position.set(0, 0, 0); m.userData.koerper.rotation.set(0, 0, 0, 'XYZ'); } const p = t * 2.1 + i * 1.7, sprung = Math.max(0, Math.sin(p)), v = m.userData; m.position.y = (v.boden || 0) + sprung * (i ? 0.45 : 0.6); v.arme(0.5 + sprung * 2.1 + Math.sin(t * 9 + i) * 0.12); v.beine(sprung * 0.5); const st = Math.max(0, -Math.sin(p)) ** 6 * 0.12; v.koerper.scale.set(1 + st, 1 - st, 1 + st); });
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
