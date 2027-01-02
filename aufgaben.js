@@ -151,7 +151,7 @@ export function pruefeShow(show, saetze) {
   show.runden.forEach((x, i) => {
     const satz = saetze.find(s => s.id === x.thema), eigen = ['bauen', 'komma', 'jagd', 'steine', 'krone'].includes(x.spiel), n = satz ? rundenPaare(satz, x.level, x.spiel).length : 0;
     if (!satz) fehler.push(`Runde ${i + 1}: Wähle ein Thema.`);
-    else if (!n) fehler.push(`Runde ${i + 1}: Dieses Thema hat keine Aufgaben für ${SPIELE[x.spiel]}.`);
+    else if (!n) fehler.push(satz.level.every(l => !l.paare.some(p => !istLeer(p)) && !l.folgen.length && !l.kommas.length && !l.belege.length) ? `Runde ${i + 1}: „${satz.titel}“ ist noch leer. Wähle rechts ein anderes Thema.` : `Runde ${i + 1}: „${satz.titel}“ geht nicht bei ${SPIELE[x.spiel]}. Wähle ein anderes Spiel oder ein anderes Thema.`);
     else if (n < x.aufgaben && !eigen) hinweise.push(`Runde ${i + 1}: Nur ${n} Aufgaben vorhanden. Einige kommen mehrfach vor.`);
   });
   return { fehler, hinweise };

@@ -1,7 +1,17 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=17';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=18';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
+// Fingerabdruck eines Themas oder einer Show. Daran erkennt der Editor, ob jemand etwas geändert hat
+const abdruck = x => { const t = JSON.stringify(x); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+// Alles, was bis Version 17 online war. Ältere Entwürfe haben noch nicht gespeichert, worauf sie aufbauen
+const FRUEHER = new Set('1l9fin2 kwis04 hxe3uc slut08 xhesfe 154zsct 1r58cqx 71i3d1 3vs74h sxta9k 85nhke 13kpgir oel3ps 1ph80j7 1yuwmep 1ke4q0o 1m500et 2h71p3 8ymbt6 60yed1 1f8x73p 1fpz8nm 8cs2u9 19uuml2 1k8ld10 493eq6 cjpo33 uhepx8 mt33fe e9fqhz 1fvle7w 1b9ynv7 15153ud 1aw30gr a3cbey'.split(' '));
+// Führt Entwurf und Online-Stand zusammen: Eigenes bleibt, alles Unveränderte kommt frisch von der Seite
+function vereine(entwurf, online, basis) {
+  const unveraendert = x => basis ? basis[x.id] === abdruck(x) : FRUEHER.has(abdruck(x)), da = new Map(entwurf.map(x => [x.id, x]));
+  const aus = online.flatMap(o => { const d = da.get(o.id); return d ? [unveraendert(d) ? kopie(o) : d] : basis?.[o.id] ? [] : [kopie(o)]; });
+  return [...aus, ...entwurf.filter(x => !online.some(o => o.id === x.id) && !unveraendert(x))];
+}
 const kopie = x => JSON.parse(JSON.stringify(x));
 function el(tag, eigenschaften = {}, ...kinder) {
   const e = document.createElement(tag);
@@ -12,14 +22,14 @@ function el(tag, eigenschaften = {}, ...kinder) {
 const knopf = (text, onclick, className = 'schlicht', rest = {}) => el('button', { onclick, className, ...rest }, text);
 
 export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, zumSpiel, marke }) {
-  const original = JSON.stringify(sammlung);
+  const original = JSON.stringify(sammlung), basis = Object.fromEntries([...sammlung.saetze, ...sammlung.shows].map(x => [x.id, abdruck(x)]));
   let daten = kopie(sammlung), satzNr = 0, levelNr = 0, showNr = -1, probeSpiel = 'bruecke', verlauf = [], gesichert = true, kasten, stand, zurueckKnopf, linkFeld, hinweis;
   const ort = { seite: 'klassen', klasse: null, fach: '', schritt: 0 }, aufgeklappt = new Set(); // wo man im Editor gerade ist
   const offen = new WeakSet(); // Zeilen mit aufgeklappter Frage
   try { const e = localStorage.getItem(ENTWURF); if (e) { const roh = JSON.parse(e), d = normalisiere(roh); if (d.saetze.length) {
     d.saetze.forEach(s => { const o = sammlung.saetze.find(x => x.id === s.id); s.fach ||= o?.fach || ''; s.jahrgang ||= o?.jahrgang || ''; }); // ältere Entwürfe ergänzen
     roh.saetze?.forEach?.((s, i) => { if (s?.versteckt === undefined && d.saetze[i] && !sammlung.saetze.some(x => x.id === d.saetze[i].id)) d.saetze[i].versteckt = true; }); // Neues bleibt versteckt, bis es jemand freischaltet
-    if (!roh.shows) { d.shows = kopie(sammlung.shows); d.saetze.push(...kopie(sammlung.saetze.filter(s => !d.saetze.some(x => x.id === s.id)))); } // Entwurf aus der Zeit vor den Shows
+    d.saetze = vereine(d.saetze, sammlung.saetze, roh.basis); d.shows = vereine(d.shows, sammlung.shows, roh.basis);
     daten = { ...(sammlung.lehrercode ? { lehrercode: sammlung.lehrercode } : {}), ...d };
   } } } catch { /* kein Entwurf lesbar */ }
 
@@ -30,7 +40,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   const sauber = () => normalisiere(daten);
   function sichere() {
     const jetzt = JSON.stringify(sauber());
-    try { if (jetzt === original) localStorage.removeItem(ENTWURF); else localStorage.setItem(ENTWURF, jetzt); gesichert = true; } catch { gesichert = false; }
+    try { if (jetzt === original) localStorage.removeItem(ENTWURF); else localStorage.setItem(ENTWURF, JSON.stringify({ ...JSON.parse(jetzt), basis })); gesichert = true; } catch { gesichert = false; }
     zeigeStand(jetzt !== original);
   }
   const merke = (vorher = JSON.stringify(daten)) => { if (verlauf.at(-1) !== vorher) verlauf.push(vorher); if (verlauf.length > 60) verlauf.shift(); if (zurueckKnopf) zurueckKnopf.disabled = false; };
@@ -129,9 +139,10 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
     t.focus();
   }
 
+  const taugt = (t, l, spiel) => rundenPaare(t, l, spiel).length > 0;
   function neueShowAnlegen() {
-    vergib(); const da = daten.saetze.filter(hierher);
-    aendere(() => { daten.shows.push(neueShow({ fach: neuesFach(), jahrgang: (ort.klasse ? stufenText([ort.klasse]) : ''), titel: 'Neue Show', versteckt: true, runden: Object.keys(SPIELE).slice(0, 4).map((spiel, i) => ({ spiel, thema: da[i % da.length].id })) })); showNr = daten.shows.length - 1; ort.seite = 'show'; ort.schritt = 0; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
+    vergib(); const da = daten.saetze.filter(hierher), sicht = [...da.filter(t => !t.versteckt), ...da.filter(t => t.versteckt)], fuer = (spiel, i) => { const p = sicht.filter(t => taugt(t, 0, spiel)), w = p.some(t => !t.versteckt) ? p.filter(t => !t.versteckt) : p; return (w[i % w.length] || sicht[0]).id; };
+    aendere(() => { daten.shows.push(neueShow({ fach: neuesFach(), jahrgang: (ort.klasse ? stufenText([ort.klasse]) : ''), titel: 'Neue Show', versteckt: true, runden: Object.keys(SPIELE).slice(0, 4).map((spiel, i) => ({ spiel, thema: fuer(spiel, i) })) })); showNr = daten.shows.length - 1; ort.seite = 'show'; ort.schritt = 0; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
   }
   // ---- Mit KI: Auftrag kopieren, Antwort einfügen ----
   const ki = { fach: '', klasse: '', thema: '', wunsch: '', teile: 4 };
@@ -293,14 +304,17 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   // ---- Eine Show in drei Schritten ----
   const showSchritte = s => [
     ['Runden', () => {
-      const wahl = (x, k, name, liste) => el('select', { 'aria-label': name, onchange: e => aendere(() => { if (k === 'thema') { const [id, l] = e.target.value.split('|'); x.thema = id; x.level = +l; } else x[k] = e.target.value; }) }, ...liste.map(([wert, text, an]) => el('option', { value: wert, selected: an }, text)));
+      const wahl = (x, k, name, liste) => el('select', { 'aria-label': name, onchange: e => aendere(() => { if (k === 'thema') { const [id, l] = e.target.value.split('|'); x.thema = id; x.level = +l; } else x[k] = e.target.value; }) }, ...liste.map(w => w.gruppe ? el('optgroup', { label: w.gruppe }, ...w.liste.map(punkt)) : punkt(w))), punkt = ([wert, text, an, aus]) => el('option', { value: wert, selected: !!an, disabled: !!aus && !an }, text);
       const tausche = (i, j) => aendere(() => { [s.runden[i], s.runden[j]] = [s.runden[j], s.runden[i]]; }), ks = klassen(s);
-      const passt = (t, x) => t.id === x.thema || fachVon(t) === fachVon(s) && (!ks.length || !klassen(t).length || klassen(t).some(k => ks.includes(k))); // nur Themen dieser Klasse und dieses Fachs
-      return [kopfzeile('Welche Spiele kommen nacheinander?', 'Der Kronenturm passt gut als Finale: Er mischt die Aufgaben aller Runden.'),
+      const eigene = t => !ks.length || !klassen(t).length || klassen(t).some(k => ks.includes(k));
+      // Alle Themen des Fachs, zuerst die der eigenen Klasse. Was nicht zum Spiel passt, ist blass
+      const punkte = (t, x) => [[0, t.titel || 'Ohne Titel'], ...(t.level.length > 1 ? t.level.map((l, j) => [j + 1, `${t.titel}: ${l.name}`]) : [])].map(([l, name]) => { const gut = taugt(t, l, x.spiel); return [`${t.id}|${l}`, name + (gut ? '' : taugt(t, l, '') || ['bauen', 'komma', 'jagd'].some(k => taugt(t, l, k)) ? ` (geht nicht bei ${SPIELE[x.spiel]})` : ' (noch leer)'), t.id === x.thema && x.level === l, !gut]; });
+      const themen = x => { const da = daten.saetze.filter(t => t.id === x.thema || fachVon(t) === fachVon(s)), g = (gruppe, l) => l.length ? [{ gruppe, liste: l.flatMap(t => punkte(t, x)) }] : []; return [...g(ks.length ? ks.map(klassenName).join(', ') : 'Themen', da.filter(eigene)), ...g('Andere Klassen', da.filter(t => !eigene(t)))]; };
+      return [kopfzeile('Welche Spiele kommen nacheinander?', 'Wähle für jede Runde links das Spiel und rechts das Thema. Der Kronenturm passt gut als Finale: Er mischt die Aufgaben aller Runden.'),
         el('section', { className: 'kasten' }, feld('Name der Show', '', eingabe(s, 'titel', { id: 'e-stitel', nachher: () => { benenne(s); beschrifte(s); } }))),
         ...s.runden.map((x, i) => el('div', { className: 'runde' }, el('span', { className: 'nr' }, String(i + 1)), marke(x.spiel),
           wahl(x, 'spiel', `Runde ${i + 1}: Spiel`, Object.entries(SPIELE).map(([k, n]) => [k, n, k === x.spiel])),
-          wahl(x, 'thema', `Runde ${i + 1}: Thema`, [...(daten.saetze.some(t => t.id === x.thema) ? [] : [['|0', 'Thema wählen', true]]), ...daten.saetze.filter(t => passt(t, x)).flatMap(t => [[`${t.id}|0`, t.titel || 'Ohne Titel', t.id === x.thema && !x.level], ...(t.level.length > 1 ? t.level.map((l, j) => [`${t.id}|${j + 1}`, `${t.titel}: ${l.name}`, t.id === x.thema && x.level === j + 1]) : [])])]),
+          wahl(x, 'thema', `Runde ${i + 1}: Thema`, [...(daten.saetze.some(t => t.id === x.thema) ? [] : [['|0', 'Thema wählen', true]]), ...themen(x)]),
           el('label', { className: 'anzahl' }, 'Aufgaben', eingabe(x, 'aufgaben', { type: 'number', min: 1, max: 20, step: 1, inputMode: 'numeric' })),
           knopf('↑', () => tausche(i, i - 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach oben`, disabled: !i }), knopf('↓', () => tausche(i, i + 1), 'schlicht', { 'aria-label': `Runde ${i + 1} nach unten`, disabled: i === s.runden.length - 1 }),
           knopf('×', () => aendere(() => s.runden.splice(i, 1)), 'schlicht', { 'aria-label': `Runde ${i + 1} löschen` }))),

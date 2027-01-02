@@ -1,7 +1,7 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=17';
-import { zieheAn, juble } from './figur.js?v=17';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=18';
+import { zieheAn, juble } from './figur.js?v=18';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500;

@@ -282,7 +282,8 @@
           "level": 0,
           "aufgaben": 6
         }
-      ]
+      ],
+      "versteckt": true
     }
   ],
   "saetze": [
@@ -2626,7 +2627,8 @@
             }
           ]
         }
-      ]
+      ],
+      "versteckt": true
     }
   ]
 }
