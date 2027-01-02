@@ -266,22 +266,23 @@ body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
 @media (orientation: landscape) and (max-height: 520px) { #meldung, body:has(#springen:not([hidden])) #meldung { position: fixed; top: var(--oben, 90px); bottom: auto; font-size: 17px; padding: 5px 18px; } }
 #meldung, #frage { text-wrap: balance; }
 /* Bei vielen Shows nennt schon der markierte Knopf den Titel */
+@media (orientation: landscape) { #pult.mehrere { min-height: 0; max-height: 100%; overflow-y: auto; } }
 #pult.mehrere h2 { display: none; }
 @media (max-width: 600px) {
-  #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 12px 0; }
-  #pult.mehrere > .chips button { font-size: 14px; padding: 9px 4px; white-space: nowrap; }
+  #pult.mehrere > .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px 12px 0; }
+  #pult.mehrere > .chips button { font-size: 14px; padding: 9px 4px; white-space: normal; }
   #start:has(#pult.mehrere) { grid-template-rows: auto minmax(200px, 1fr) auto auto auto; }
 }
 @media (max-width: 600px) and (orientation: portrait) { #pult.mehrere .strecke { display: none; } #pult.mehrere > .chips { padding-bottom: 14px; } }
 @media (orientation: landscape) and (max-height: 520px) {
-  #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 10px 0; }
-  #pult.mehrere > .chips button { font-size: 13px; min-height: 40px; padding: 2px 4px; white-space: nowrap; }
+  #pult.mehrere > .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 10px 10px 0; }
+  #pult.mehrere > .chips button { font-size: 13px; min-height: 40px; padding: 2px 4px; white-space: normal; }
 }
-#pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
-#pult.mehrere > .chips button { font-size: 13px; padding: 4px; white-space: nowrap; }
-#pult.mehrere > .chips button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+#pult.mehrere > .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px 8px; }
+#pult.mehrere > .chips button { font-size: 13px; min-width: 0; min-height: 52px; padding: 8px 10px; white-space: normal; overflow-wrap: anywhere; hyphens: manual; line-height: 1.25; text-wrap: balance; }
 @media (max-width: 600px), (max-height: 520px) { #pult.mehrere > .chips { gap: 6px; } #pult.mehrere > .chips button { font-size: 13px; } }
 @media (orientation: landscape) and (max-height: 520px) { #pult.mehrere .strecke { display: none; } #pult.mehrere > .chips { padding-bottom: 12px; } }
+@media (orientation: portrait) { #start:has(#pult.mehrere) { grid-template-rows: max-content minmax(200px, 1fr) max-content max-content max-content; } }
 /* Große Shows mit mehr als sechs Runden */
 .runden.viele { gap: 6px; margin: 10px 0; } .runden.viele li { font-size: 13px; } .runden.viele strong { font-size: 15px; } .runden.viele .marke { width: 42px; height: 42px; margin-bottom: 4px; padding: 2px; border-width: 3px; border-radius: 10px; }
 @media (min-width: 601px) { .runden.viele { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
