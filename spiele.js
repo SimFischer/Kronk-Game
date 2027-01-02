@@ -4,12 +4,12 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=14';
-import { zieheAn } from './figur.js?v=14';
-import { kommasprung } from './kommasprung.js?v=14';
-import { mehrSpiele } from './spiele-mehr.js?v=14';
-import { eierjagd, GEGNER } from './eierjagd.js?v=14';
-import { rennSpiele } from './rennen.js?v=14';
+import { FARBEN } from './welt.js?v=15';
+import { zieheAn } from './figur.js?v=15';
+import { kommasprung } from './kommasprung.js?v=15';
+import { mehrSpiele } from './spiele-mehr.js?v=15';
+import { eierjagd, GEGNER } from './eierjagd.js?v=15';
+import { rennSpiele } from './rennen.js?v=15';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
