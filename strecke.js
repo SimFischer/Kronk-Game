@@ -1,6 +1,6 @@
 // Live-Strecke fürs Smartboard: Alle Figuren der Klasse laufen von links nach rechts durch die Runden der Show.
 import * as THREE from './vendor/three.module.js';
-import { juble } from './figur.js?v=21';
+import { juble } from './figur.js?v=22';
 
 const SCHRIFT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif';
 const klemme = (x, a, b) => Math.max(a, Math.min(b, x)), Y = 16, LANG = 38, LINKS = -17; // hoch über der Lagune, damit keine Insel im Weg steht
