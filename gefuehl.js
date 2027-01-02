@@ -1,7 +1,7 @@
 // Gefühle: eine Schicht über den Bewegungen der Spiele. Sie ändert nur die Gruppe „seele“ und die Augen,
 // nie den Ort der Figur oder den Ablauf. Deshalb kostet kein Gefühl Spielzeit.
 import * as THREE from './vendor/three.module.js';
-import { gesicht, AUGE } from './kronk.js?v=32';
+import { gesicht, AUGE } from './kronk.js?v=33';
 
 const weich = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 // Rein und wieder raus: 0 am Anfang und am Ende, dazwischen 1

@@ -1,7 +1,15 @@
 // Lädt die kompakten 3D-Modelle (gebaut mit werkzeuge/modelle-bauen.mjs)
 import * as THREE from './vendor/three.module.js';
+// Lädt eine Datei und versucht es bei Überlastung (429) oder wackeligem WLAN noch ein paarmal, jedes Gerät zu einem anderen Zeitpunkt
+export async function hole(url, wie) {
+  for (let n = 1; ; n++) {
+    let a = null, f; try { a = await fetch(url, wie); } catch (x) { f = x; }
+    if (a?.ok) return a; if (n > 4 || a && a.status !== 429 && a.status < 500) throw f || new Error(`${url}: ${a.status}`);
+    await new Promise(r => setTimeout(r, (1 + Math.random()) * 900 * n));
+  }
+}
 export async function ladeModelle(basis, version = '') {
-  const [v, b] = await Promise.all(['modelle.json', 'modelle.bin'].map(async f => { const a = await fetch(basis + f + version); if (!a.ok) throw new Error(f); return f.endsWith('json') ? a.json() : a.arrayBuffer(); }));
+  const [v, b] = await Promise.all(['modelle.json', 'modelle.bin'].map(async f => { const a = await hole(basis + f + version); return f.endsWith('json') ? a.json() : a.arrayBuffer(); }));
   const geos = {};
   for (const [name, m] of Object.entries(v)) {
     const g = new THREE.BufferGeometry(), p = new Int16Array(b, m.v, m.n * 8), q = new Int8Array(b, m.v, m.n * 16), f = new Uint8Array(b, m.v, m.n * 16);

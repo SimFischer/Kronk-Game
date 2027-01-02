@@ -1,10 +1,10 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=32';
-import { erstelleGefuehle } from './gefuehl.js?v=32';
-import { hautzeit } from './oberflaechen.js?v=32';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=32';
-import { verschmelze } from './modelle.js?v=32';
+import { baueFigur, zieheAn, juble } from './figur.js?v=33';
+import { erstelleGefuehle } from './gefuehl.js?v=33';
+import { hautzeit } from './oberflaechen.js?v=33';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=33';
+import { verschmelze } from './modelle.js?v=33';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -381,7 +381,7 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   // ---- Kamera und Bild ----
   const blick = new THREE.Vector3(0, 0, -6), ort = new THREE.Vector3(0, 7, 9);
-  let rueck = 1, menue = true, schaerfe = 2, langsam = 0, oben = 0, unten = 0, schub = 0;
+  let rueck = 1, menue = true, schaerfe = 2, langsam = 0, zaeh = 0, oben = 0, unten = 0, schub = 0;
   function groesse() {
     const b = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, schaerfe)); renderer.setSize(b, h, false);
@@ -395,8 +395,9 @@ export function erstelleWelt(canvas, modelle = {}) {
     gefuehle.takt(dt, t, spielt); hautzeit.value = t % 3600;
     if (wartend.length) fotografiere();
     // Ruckelt es länger (unter etwa 35 Bilder/s), wird die Auflösung schrittweise gesenkt
-    if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);
-    if (langsam > 45 && schaerfe > 1) { schaerfe -= 0.25; langsam = 0; groesse(); }
+    langsam = dt > 0.028 ? langsam + (dt > 0.05 ? 3 : 1) : Math.max(0, langsam - 1);
+    if (langsam > 45 && schaerfe > 1) { schaerfe = Math.max(1, schaerfe - (dt > 0.05 ? 0.5 : 0.25)); langsam = 0; groesse(); }
+    zaeh = schaerfe > 1 || dt < 0.045 ? Math.max(0, zaeh - 1) : zaeh + 1; if (zaeh > 60 && sonne.castShadow) sonne.castShadow = false; // letzte Stufe für sehr alte Geräte: keine Schatten
     const f = figur.position, weich = 1 - Math.exp(-dt * 5);
     let zielOrt, zielBlick;
     if (feier) { zielOrt = new THREE.Vector3(1.2, feier.y + 3 * rueck, feier.z + 11.5 * rueck); zielBlick = new THREE.Vector3(0, feier.y + 3.9, feier.z - 1.5); }

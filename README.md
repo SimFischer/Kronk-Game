@@ -80,6 +80,8 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `gefuehl.js` | Gefühle der Figuren: Angst, Schreck, Abschütteln, Freude |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
 | `oberflaechen.js` | Besondere Farben wie Lava, Eiskristall, Galaxie und Neon |
+| `paket.js`, `drei.js` | Gebündelte Fassung, die die Seite lädt. Erzeugt mit `werkzeuge/paket.mjs`, nicht von Hand ändern |
+| `sw.js` | Zwischenspeicher auf dem Gerät |
 | `zubehoer.js` | Weitere Hüte, Brillen und Rückenteile |
 | `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
 | `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum. Nachgebaut nach den Zeichnungen eines Kollegen, Verwendung mit seiner Erlaubnis |
@@ -90,6 +92,8 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `modelle.js`, `modelle/` | 3D-Modelle in einer kompakten Datei |
 | `werkzeuge/` | Umwandlung der Modelle; Auswahl in `modelle.json` |
 | `vendor/` | Three.js ([MIT-Lizenz](vendor/three-LICENSE.txt)) |
+
+**Nach jeder Änderung an einer `.js`-Datei:** Nummer hinter `?v=` überall um eins erhöhen und `node --expose-internals werkzeuge/paket.mjs` ausführen. Sonst läuft weiter das alte Paket. Für neue Aufgaben (`inhalte/aufgaben.json`) ist das nicht nötig. Mit `?quelle` in der Adresse lädt die Seite die einzelnen Dateien.
 
 ## 3D-Modelle
 

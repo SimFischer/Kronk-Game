@@ -5,9 +5,8 @@
 <title>Kronk Game</title>
 <meta name="claude:search" content="3D-Lernspiel für den Unterricht im Stil einer Hindernis-Spielshow. Elf Minispiele laufen als Show mit Gesamtzeit hintereinander: Glasbrücke, Türenlauf, Dünnes Eis, Sprungturm, Rotes Licht, Rollende Kugeln, Irrgarten, Brückenbauer, Kommasprung, Eierjagd und Kronenturm. Nur die richtige Antwort trägt, öffnet oder katapultiert weiter. Deutsch: Grammatik für Klasse 5, Kommasetzung, das und dass, Rechtschreibung, Stilmittel und Literaturepochen für die Oberstufe; Lehrkräfte legen im Editor eigene Themen an, auch mit einem KI-Prompt. Quiz, Minigame, Wettbewerb.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="style.css?v=32">
-<link rel="stylesheet" href="raum.css?v=32">
-<link rel="stylesheet" href="editor.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="raum.css?v=33">
 </head>
 <body>
 <canvas id="welt" aria-hidden="true"></canvas>
@@ -65,6 +64,23 @@
   </div>
 </section>
 
-<script type="module" src="spiel.js?v=32"></script>
+<script type="module">
+// Holt zuerst alle Dateien und startet dann. Lehnt GitHub ab (zu viele Geräte auf einmal) oder wackelt das WLAN, versucht es jedes Gerät nach einer zufälligen Pause noch einmal
+const dateien = './spiel.js?v=33', paket = './paket.js?p=33', drei = './drei.js?p=1aee76bd', nr = s => s.split('=')[1];
+const gut = nr(paket) === nr(dateien) && !/quelle/.test(location.search); // sonst laufen die einzelnen Dateien statt des Pakets
+const text = t => { document.getElementById('untertitel').textContent = t; };
+async function hole(url) {
+  for (let n = 1; ; n++) {
+    try { const a = await fetch(url); if (a.ok) return await a.blob(); if (a.status === 404) throw 0; } catch (f) { if (f === 0 || n > 9) throw new Error(url); }
+    if (n > 9) throw new Error(url);
+    if (n > 1) text('Gerade laden viele Geräte. Gleich geht es weiter …'); await new Promise(r => setTimeout(r, (1 + Math.random()) * 1000 * Math.min(n, 5)));
+  }
+}
+const stil = l => l.sheet?.cssRules.length ? 0 : hole(l.href).then(() => new Promise(f => { const neu = l.cloneNode(); neu.onload = neu.onerror = f; l.replaceWith(neu); }));
+try {
+  await Promise.all([...[...document.querySelectorAll('link[rel=stylesheet]')].map(stil), ...(gut ? [paket, drei].map(hole) : [])]);
+  text('Die Lernshow'); await import(gut ? paket : dateien);
+} catch (f) { console.error(f); text('Das Spiel lässt sich gerade nicht laden. Lade die Seite in einer Minute neu.'); }
+</script>
 </body>
 </html>

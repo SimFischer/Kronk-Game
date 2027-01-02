@@ -1,8 +1,8 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, imSchrank, erneuere, hatMuster, nickname, wuerfle } from './stil.js?v=32';
-import { zieheAn, juble } from './figur.js?v=32';
-import { SPIELE } from './aufgaben.js?v=32';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, imSchrank, erneuere, hatMuster, nickname, wuerfle } from './stil.js?v=33';
+import { zieheAn, juble } from './figur.js?v=33';
+import { SPIELE } from './aufgaben.js?v=33';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500, VORN = 5; // VORN: so viele zeigt das Smartboard, wenn nur die Vordersten zu sehen sein sollen
@@ -178,7 +178,8 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
       if (x.message === 'RAUM_FEHLT') { s = null; merkeRaum(); zeigeMenue(); return dialog('Raum geschlossen', [el('p', 'Die Lehrkraft hat den Raum geschlossen.')], [['Zum Menü', () => {}]]); }
       if (stand) $('raum').querySelector('.netz')?.removeAttribute('hidden'); else { const b = el('div', '', 'verbinde tafel'); b.append(el('p', meldung(x)), knopf('Menü', zeigeMenue, 'schlicht')); $('raum').replaceChildren(b); }
     }
-    uhr = setTimeout(frage, s?.leitung && stand?.status === 'laeuft' ? 1500 : TAKT);
+    // Wer fertig ist und nur die Bestenliste sieht, fragt seltener. Der Zufall verhindert, dass alle Geräte im selben Moment fragen
+    uhr = setTimeout(frage, (stand?.status !== 'laeuft' ? TAKT : s?.leitung ? 1500 : 4000) * (0.85 + Math.random() * 0.3));
   }
   // Gemeinsamer Countdown: Der Server nennt die Sekunden bis zum Start, danach zählt jedes Gerät selbst
   function zaehle(bis) {

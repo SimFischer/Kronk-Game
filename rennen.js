@@ -3,8 +3,8 @@
 //   starte(aufgaben, vorfuehrung)  legt los; in der Vorführung steuert der Computer auch die eigene Figur
 //   takt(dt, q, melde)             meldet { art: 'frage' | 'weiter' | 'falsch' | 'hinweis' | 'ziel', ... }
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=32';
-import { kronenturm } from './kronenturm.js?v=32';
+import { FARBEN } from './welt.js?v=33';
+
 
 export const zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
 const BOTFARBEN = [0xff5d9a, 0xffc81f, 0x1fc4bd, 0x7a4ad8, 0x35c987, 0x2f9df0, 0xe0304f, 0xb7e04a, 0xff9ad0, 0x5b6bff, 0x9fe8ff];
@@ -166,7 +166,6 @@ export function rennSpiele({ welt, bewege, stelle }) {
   return {
     tueren: { baue: tueren, plaetze: 3, frei: true, rennen: true, probe: () => probeTore(3, true), tipp: 'Ziehe mit dem Finger, um zu laufen', sturz: 'Rumms!', schritte: ['Ziehe mit dem Finger über den Bildschirm. So läufst du frei herum.', 'Lies unten die Frage und renn durch die Tür mit der richtigen Antwort.', 'An falschen Türen prallst du ab. Die ersten 7 kommen ohne Strafe weiter.'] },
     steine: { baue: steine, plaetze: 3, frei: true, rennen: true, probe: () => ({ gut: ei(['Hund', 'Katze', 'Igel', 'Maus'], 'Tiere'), schlecht: ei(['rot', 'blau', 'gelb', 'grün'], 'Farben'), richtig: 'Tiere' }), tipp: 'Ziehe nach links und rechts', sturz: 'Überrollt!', schritte: ['Du rennst von allein bergauf. Ziehe mit dem Finger nach links oder rechts.', 'Unten steht, was du sammelst. Lauf in richtige Kugeln hinein, dann wirst du schneller.', 'Weich den falschen Kugeln aus, sonst überrollen sie dich.'] },
-    irrgarten: { baue: irrgarten, plaetze: 3, frei: true, rennen: true, probe: () => probeTore(3, true), tipp: 'Ziehe mit dem Finger, um zu laufen', sturz: 'Sackgasse!', schritte: ['Ziehe mit dem Finger über den Bildschirm. So läufst du durch die Gänge.', 'Nur der Weg mit der richtigen Antwort führt weiter. Die anderen sind Sackgassen.', 'Beeil dich: Hinter dir steigt das Wasser, und nur die ersten 8 kommen ohne Strafe weiter.'] },
-    krone: kronenturm({ welt, bewege, stelle })
+    irrgarten: { baue: irrgarten, plaetze: 3, frei: true, rennen: true, probe: () => probeTore(3, true), tipp: 'Ziehe mit dem Finger, um zu laufen', sturz: 'Sackgasse!', schritte: ['Ziehe mit dem Finger über den Bildschirm. So läufst du durch die Gänge.', 'Nur der Weg mit der richtigen Antwort führt weiter. Die anderen sind Sackgassen.', 'Beeil dich: Hinter dir steigt das Wasser, und nur die ersten 8 kommen ohne Strafe weiter.'] }
   };
 }

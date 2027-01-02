@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=32';
-import { erstelleSpiele } from './spiele.js?v=32';
-import { NESTFARBEN } from './eierjagd.js?v=32';
-import { erstelleRaum } from './raum.js?v=32';
-import { juble } from './figur.js?v=32';
-import { ladeModelle } from './modelle.js?v=32';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=32';
+import { erstelleWelt } from './welt.js?v=33';
+import { erstelleSpiele } from './spiele.js?v=33';
+import { NESTFARBEN } from './eierjagd.js?v=33';
+import { erstelleRaum } from './raum.js?v=33';
+import { juble } from './figur.js?v=33';
+import { ladeModelle, hole } from './modelle.js?v=33';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=33';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -411,7 +411,8 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=32');
+    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=33', onload: f, onerror: f }); document.head.append(l); });
+    const { erstelleEditor } = await import('./editor.js?v=33');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -454,10 +455,15 @@ $('zurueck').onclick = zeigeMenue; $('springen').addEventListener('pointerdown',
 const raender = new ResizeObserver(() => { const u = $('aufgabe').offsetHeight && $('unten').offsetHeight; welt?.rand(u ? $('kopf').getBoundingClientRect().bottom : 0, u ? u + 18 : 0); document.documentElement.style.setProperty('--unten', u + 'px'); document.documentElement.style.setProperty('--oben', $('kopf').getBoundingClientRect().bottom + 12 + 'px'); }); ['unten', 'kopf'].forEach(x => raender.observe($(x)));
 $('klassenwahl').onclick = waehleKlasse; $('figurknopf').onclick = () => raum.zeigeGarderobe(); $('raumknopf').onclick = () => raum.frageRaum(); $('uebenknopf').onclick = () => zeigeUeben(); $('showknopf').onclick = zeigeMenue;
 
+// Nach dem Start merkt sich das Gerät alle Dateien (sw.js), damit beim nächsten Mal fast nichts mehr übertragen wird
+async function merkeDateien() {
+  try { await navigator.serviceWorker.register('sw.js'); const w = (await navigator.serviceWorker.ready).active; w.postMessage({ dateien: [location.href.split(/[?#]/)[0], ...performance.getEntriesByType('resource').map(x => x.name)] }); } catch { /* ohne Zwischenspeicher geht es auch */ }
+}
+
 // ---- Bildschleife ----
 let letzte = 0; const vorherige = l => l.programm.ergebnisse.reduce((a, e, i) => a + (i < l.nr ? e.stuerze : 0), 0);
 function bild(ms) {
-  requestAnimationFrame(bild);
+  requestAnimationFrame(bild); if (ms - letzte < 10) return; // Bildschirme mit 120 Bildern pro Sekunde zeigen jedes zweite, das schont den Akku
   const echt = Math.min((ms - letzte) / 1000, 1), dt = Math.min(echt, 0.1); letzte = ms; // Uhr in Echtzeit, Bewegung begrenzt
   for (const b of [...bewegungen]) {
     if (!bewegungen.includes(b)) continue;
@@ -489,7 +495,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=32').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([hole(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?m=1').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); // m: nur erhöhen, wenn sich die Modelle ändern
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();
@@ -497,6 +503,7 @@ try {
   spiele = erstelleSpiele({ welt, bewege, warte, melde: (...x) => lauf && melde(...x) });
   raum = erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klassen, rundenVon, welt, spiele, bewege, starteShow, zeigeMenue, leere: () => { bewegungen = []; } });
   zeigeMenue(); folgeAdresse(); if (!location.hash && raum.imRaum()) raum.zeigeRaum(); addEventListener('hashchange', folgeAdresse); requestAnimationFrame(bild);
+  merkeDateien();
 } catch (f) {
   console.error(f);
   $('untertitel').textContent = inhalt ? 'Dieses Gerät kann die 3D-Ansicht nicht starten.' : 'Die Aufgaben konnten nicht geladen werden. Prüfe die Datei ' + INHALT + '.';

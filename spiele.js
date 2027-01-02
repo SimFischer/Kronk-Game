@@ -4,13 +4,14 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=32';
-import { zieheAn, juble } from './figur.js?v=32';
-import { kommasprung } from './kommasprung.js?v=32';
-import { mehrSpiele } from './spiele-mehr.js?v=32';
-import { erstelleStrecke } from './strecke.js?v=32';
-import { eierjagd, GEGNER } from './eierjagd.js?v=32';
-import { rennSpiele } from './rennen.js?v=32';
+import { FARBEN } from './welt.js?v=33';
+import { zieheAn, juble } from './figur.js?v=33';
+import { kommasprung } from './kommasprung.js?v=33';
+import { mehrSpiele } from './spiele-mehr.js?v=33';
+import { erstelleStrecke } from './strecke.js?v=33';
+import { eierjagd, GEGNER } from './eierjagd.js?v=33';
+import { rennSpiele } from './rennen.js?v=33';
+import { kronenturm } from './kronenturm.js?v=33';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -302,7 +303,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   }
   // tipp: Anleitung; plaetze: höchste Zahl an Antworten; frist: Sekunden bis zum Absturz nach der Lesezeit
   return {
-    stelle, bahn, zeigeStrecke, lobby, podium, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), ...kommasprung({ welt, bewege, warte, stelle, springe, renne, falle, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
+    stelle, bahn, zeigeStrecke, lobby, podium, lobbyTakt, ...mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }), ...kommasprung({ welt, bewege, warte, stelle, springe, renne, falle, mitte, wettlauf, GEGNER }), jagd: eierjagd({ welt, bewege, stelle }), krone: kronenturm({ welt, bewege, stelle }), ...rennSpiele({ welt, bewege, stelle }),
     bruecke: { baue: bruecke, plaetze: 2, tipp: 'Tippe auf die Glasplatte, die trägt', schritte: ['Lies unten die Frage und tippe auf die Glasplatte mit der richtigen Antwort.', 'Falsche Platten brechen. Dann geht es am letzten Checkpoint weiter.', 'Neben dir hüpfen drei Gegner. Wer ist zuerst drüben?'], sturz: 'Platsch!' },
     inseln: { baue: inseln, plaetze: 6, frist: 12, tipp: 'Lauf auf eine richtige Scholle', schritte: ['Tippe auf eine Scholle, dann läufst du hin.', 'Bleib auf einer Scholle mit einer richtigen Antwort stehen. Nur sie hält.', 'Beeil dich: Das Eis bricht von außen nach innen. Die anderen stehen nicht immer richtig!'], sturz: 'Platsch!' },
     turm: { baue: turm, plaetze: 2, tipp: 'Tippe auf das richtige Trampolin', schritte: ['Lies unten die Frage. Das richtige Trampolin katapultiert dich ein Stockwerk höher.', 'Das falsche reißt, und du fällst ein Stockwerk tiefer.', 'Drei Gegner springen mit. Wer ist zuerst oben?'], sturz: 'Abgestürzt!' }
