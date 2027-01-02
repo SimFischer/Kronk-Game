@@ -747,7 +747,7 @@
         },
         {
           "spiel": "schleuse",
-          "thema": "synoptiker",
+          "thema": "woher-stammt-der-text",
           "level": 0,
           "aufgaben": 6
         },
@@ -6322,9 +6322,9 @@
             {
               "name": "Matthäus",
               "hinweise": [
-                "Meine Gemeinde war überwiegend judenchristlich",
+                "Ich nutzte Markus und die Logienquelle Q",
                 "Mir ist wichtig, dass Jesus die Schrift erfüllt",
-                "Bei mir steht die Bergpredigt"
+                "Meine Gemeinde war überwiegend judenchristlich"
               ],
               "falsch": [
                 "Markus",
@@ -6336,9 +6336,9 @@
             {
               "name": "Lukas",
               "hinweise": [
+                "Ich nutzte Markus und die Logienquelle Q",
                 "Meine Leserschaft war griechisch gebildet",
-                "Mir liegen Arme und Ausgegrenzte am Herzen",
-                "Nur bei mir steht der barmherzige Samariter"
+                "Mir liegen Arme und Ausgegrenzte am Herzen"
               ],
               "falsch": [
                 "Markus",
@@ -6412,11 +6412,18 @@
               "hinweis": "Gemeinsamer Stoff ohne Markus wird auf Q zurückgeführt."
             },
             {
+              "richtig": "aus Markus",
+              "falsch": "aus Q",
+              "falsch2": "aus Johannes",
+              "frage": "Ein Text steht bei allen drei Synoptikern. Woher stammt er wohl?",
+              "hinweis": "Matthäus und Lukas haben ihn dann von Markus übernommen."
+            },
+            {
               "richtig": "Sondergut",
               "falsch": "Logienquelle",
               "falsch2": "Urevangelium",
               "frage": "Ein Text steht nur bei Lukas. Was ist das?",
-              "hinweis": "Dazu gehört der zwölfjährige Jesus im Tempel."
+              "hinweis": "So heißt Stoff, den nur ein Evangelist hat."
             },
             {
               "richtig": "zwei",
@@ -6492,96 +6499,34 @@
               "hinweis": "Sondergut steht jeweils nur bei einem der beiden."
             },
             {
-              "was": "Schrieb für eine judenchristliche Gemeinde",
-              "becken": [
-                "Matthäus"
-              ],
-              "hinweis": "Deshalb ist ihm wichtig, dass Jesus die Schrift erfüllt."
-            },
-            {
-              "was": "Kritisiert besonders deutlich den Reichtum",
-              "becken": [
-                "Lukas"
-              ],
-              "hinweis": "Arme und Ausgegrenzte stehen bei ihm im Mittelpunkt."
-            },
-            {
-              "was": "Erzählt vom leeren Grab",
-              "becken": [
-                "Matthäus",
-                "Markus",
-                "Lukas"
-              ],
-              "hinweis": "Alle drei erzählen davon, aber mit Unterschieden."
-            },
-            {
-              "was": "Maria Magdalena geht zum Grab",
-              "becken": [
-                "Matthäus",
-                "Markus",
-                "Lukas"
-              ],
-              "hinweis": "Sie wird in allen drei Texten genannt."
-            },
-            {
-              "was": "Im Grab sitzt ein Jüngling",
+              "was": "Im leeren Grab sitzt ein Jüngling",
               "becken": [
                 "Markus"
               ],
-              "hinweis": "Matthäus schreibt von einem Engel, Lukas von zwei Männern."
+              "hinweis": "Das sieht man im synoptischen Vergleich: Matthäus schreibt von einem Engel, Lukas von zwei Männern."
             },
             {
-              "was": "Am Grab treten zwei Männer auf",
-              "becken": [
-                "Lukas"
-              ],
-              "hinweis": "Ihre Kleider glänzen."
-            },
-            {
-              "was": "Ein Erdbeben erschüttert das Grab",
-              "becken": [
-                "Matthäus"
-              ],
-              "hinweis": "Ein Engel wälzt den Stein weg."
-            },
-            {
-              "was": "Die Frauen bringen Öle zum Grab",
-              "becken": [
-                "Markus",
-                "Lukas"
-              ],
-              "hinweis": "Bei Matthäus wollen sie nach dem Grab sehen."
-            },
-            {
-              "was": "Kündigt ein Wiedersehen in Galiläa an",
-              "becken": [
-                "Matthäus",
-                "Markus"
-              ],
-              "hinweis": "Lukas erinnert an Worte, die Jesus früher in Galiläa sagte."
-            },
-            {
-              "was": "Die Frauen sagen niemandem etwas",
+              "was": "Ist kürzer als die beiden anderen",
               "becken": [
                 "Markus"
               ],
-              "hinweis": "So endet Markus 16,8."
+              "hinweis": "Auch das spricht für die Markuspriorität."
             },
             {
-              "was": "Erzählt von der Geburt Jesu",
+              "was": "Entstand nach dem Markusevangelium",
               "becken": [
                 "Matthäus",
                 "Lukas"
               ],
-              "hinweis": "Markus beginnt mit Johannes dem Täufer."
+              "hinweis": "Beide kannten Markus schon."
             },
             {
-              "was": "Enthält das Vaterunser",
+              "was": "Hat Stoff, der sonst nirgends steht",
               "becken": [
                 "Matthäus",
                 "Lukas"
               ],
-              "hinweis": "Es wird der Logienquelle Q zugerechnet."
+              "hinweis": "Das nennt man Sondergut."
             }
           ]
         }
@@ -6605,6 +6550,27 @@
           "reihen": 5,
           "zeitlimit": 0,
           "paare": [
+            {
+              "richtig": "Textkritik",
+              "falsch": "Formgeschichte",
+              "falsch2": "Traditionsgeschichte",
+              "frage": "Zwei Handschriften weichen voneinander ab. Welcher Schritt hilft?",
+              "hinweis": "Sie sucht den ältesten Wortlaut."
+            },
+            {
+              "richtig": "Redaktionsgeschichte",
+              "falsch": "Textkritik",
+              "falsch2": "Formgeschichte",
+              "frage": "Matthäus ändert einen Satz von Markus. Welcher Schritt fragt, warum?",
+              "hinweis": "Die Änderung verrät etwas über die Absicht des Evangelisten."
+            },
+            {
+              "richtig": "Literarkritik",
+              "falsch": "Textkritik",
+              "falsch2": "Formgeschichte",
+              "frage": "Ein Text steht fast gleich bei Matthäus und Lukas. Welcher Schritt erklärt das?",
+              "hinweis": "Sie sucht nach gemeinsamen schriftlichen Quellen."
+            },
             {
               "richtig": "Formgeschichte",
               "falsch": "Textkritik",
@@ -6681,7 +6647,48 @@
               ]
             }
           ],
-          "belege": [],
+          "belege": [
+            {
+              "frage": "Textkritik",
+              "passend": [
+                "Handschriften vergleichen",
+                "Den ältesten Wortlaut suchen",
+                "Abschreibfehler erkennen",
+                "Abweichende Lesarten prüfen"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Literarkritik",
+              "passend": [
+                "Schriftliche Quellen suchen",
+                "Zwei-Quellen-Theorie",
+                "Logienquelle Q erschließen",
+                "Abhängigkeit der Texte klären"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Formgeschichte",
+              "passend": [
+                "Textsorte bestimmen",
+                "Nach dem Sitz im Leben fragen",
+                "Gleichnis oder Wundererzählung?",
+                "Merkmale einer Gattung finden"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Redaktionsgeschichte",
+              "passend": [
+                "Absicht des Evangelisten",
+                "Evangelist als Theologe",
+                "Änderungen an der Vorlage deuten",
+                "Auswahl und Kürzungen erklären"
+              ],
+              "unpassend": []
+            }
+          ],
           "kommas": [],
           "zeiten": [],
           "raetsel": [],
@@ -6821,6 +6828,109 @@
             {
               "text": "Die Evangelien sind keine {Biografien/Glaubenszeugnisse} im heutigen Sinn, sondern {Glaubenszeugnisse/Biografien}.",
               "hinweis": "Sie wollen verkündigen."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "woher-stammt-der-text",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Woher stammt der Text?",
+      "aufgabe": "Woher stammt der Text?",
+      "kurz": "Woher?",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Woher stammt der Text?",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "vergleiche": [
+            {
+              "was": "Steht bei allen drei Synoptikern",
+              "becken": [
+                "Markus"
+              ],
+              "hinweis": "Matthäus und Lukas haben es wohl von Markus übernommen."
+            },
+            {
+              "was": "Steht nur bei Matthäus und Lukas",
+              "becken": [
+                "Logienquelle Q"
+              ],
+              "hinweis": "Markus kann nicht die Vorlage sein. Deshalb nimmt man Q an."
+            },
+            {
+              "was": "Steht nur bei Lukas",
+              "becken": [
+                "Sondergut"
+              ],
+              "hinweis": "So heißt Stoff, den nur ein Evangelist hat."
+            },
+            {
+              "was": "Steht nur bei Matthäus",
+              "becken": [
+                "Sondergut"
+              ],
+              "hinweis": "So heißt Stoff, den nur ein Evangelist hat."
+            },
+            {
+              "was": "Daraus entstand das Matthäusevangelium",
+              "becken": [
+                "Markus",
+                "Logienquelle Q",
+                "Sondergut"
+              ],
+              "hinweis": "Matthäus verbindet beide Quellen mit eigenem Stoff."
+            },
+            {
+              "was": "Daraus entstand das Lukasevangelium",
+              "becken": [
+                "Markus",
+                "Logienquelle Q",
+                "Sondergut"
+              ],
+              "hinweis": "Lukas verbindet beide Quellen mit eigenem Stoff."
+            },
+            {
+              "was": "Kannten Matthäus und Lukas beide",
+              "becken": [
+                "Markus",
+                "Logienquelle Q"
+              ],
+              "hinweis": "Das sind die zwei Quellen der Zwei-Quellen-Theorie."
+            },
+            {
+              "was": "Ist das älteste Evangelium",
+              "becken": [
+                "Markus"
+              ],
+              "hinweis": "Das nennt man Markuspriorität."
+            },
+            {
+              "was": "Ist verloren und nur erschlossen",
+              "becken": [
+                "Logienquelle Q"
+              ],
+              "hinweis": "Man erschließt Q aus den Gemeinsamkeiten von Matthäus und Lukas."
+            },
+            {
+              "was": "Enthielt vor allem Worte Jesu",
+              "becken": [
+                "Logienquelle Q"
+              ],
+              "hinweis": "„Logia“ heißt Worte oder Sprüche."
             }
           ]
         }

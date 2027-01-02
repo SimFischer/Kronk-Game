@@ -1,10 +1,11 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=36';
-import { erstelleGefuehle } from './gefuehl.js?v=36';
-import { hautzeit } from './oberflaechen.js?v=36';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=36';
-import { verschmelze } from './modelle.js?v=36';
+import { baueFigur, zieheAn, juble } from './figur.js?v=37';
+import { teileWort } from './aufgaben.js?v=37';
+import { erstelleGefuehle } from './gefuehl.js?v=37';
+import { hautzeit } from './oberflaechen.js?v=37';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=37';
+import { verschmelze } from './modelle.js?v=37';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -197,9 +198,13 @@ export function erstelleWelt(canvas, modelle = {}) {
   // Schrift ohne Kasten, die direkt auf einem Gegenstand liegt. px() nennt die größte passende Schriftgröße, damit gleich() alle Antworten gleich groß macht
   const SCHRIFT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif', messer = document.createElement('canvas').getContext('2d');
   function umbruch(text, breit, hoch, zeilenMax = 3) {
-    const w = text.split(' '); let best = { px: 0, zeilen: [text] };
+    const w = text.split(' '), ganz = ordne(w, text, breit, hoch, zeilenMax), t = w.flatMap(x => { const t = teileWort(x); return t ? [t[0] + '-\u00ad', t[1]] : [x]; }); if (t.length === w.length) return ganz;
+    const geteilt = ordne(t, text, breit, hoch, zeilenMax); return geteilt.px > ganz.px * 1.25 ? geteilt : ganz; // nur trennen, wenn die Schrift dadurch deutlich größer wird
+  }
+  function ordne(w, text, breit, hoch, zeilenMax) {
+    let best = { px: 0, zeilen: [text] };
     for (let n = 1; n <= Math.min(zeilenMax, w.length); n++) {
-      const ziel = text.length / n, zeilen = [w[0]]; w.slice(1).forEach(x => { const a = zeilen.at(-1); if (zeilen.length < n && (a + ' ' + x).length > ziel + 1) zeilen.push(x); else zeilen[zeilen.length - 1] = a + ' ' + x; });
+      const ziel = text.length / n, zeilen = [w[0]]; w.slice(1).forEach(x => { const a = zeilen.at(-1); if (zeilen.length < n && (a + ' ' + x).length > ziel + 1) zeilen.push(x); else zeilen[zeilen.length - 1] = a.endsWith('\u00ad') ? a.slice(0, -2) + x : a + ' ' + x; });
       messer.font = `900 100px ${SCHRIFT}`; const px = Math.min(190, breit / Math.max(...zeilen.map(z => messer.measureText(z).width)) * 100, hoch / zeilen.length / 1.06); if (px > best.px) best = { px, zeilen };
     }
     return best;

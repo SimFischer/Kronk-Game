@@ -2,7 +2,7 @@
 //   o.leiste, o.neu      Zeitsprung: Ereignisse, die schon liegen, und das neue. Die Antworten sind die Lücken von früh bis spät
 //   o.hinweise, o.zeigt  Nebelinsel: Hinweise von schwer bis leicht. zeigt(nr) meldet, welcher gerade dran ist
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=36';
+import { FARBEN } from './welt.js?v=37';
 
 export function wissensSpiele({ welt, bewege, warte, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt, quer = () => welt.seite() > 1, flach = () => welt.seite() > 1.75, FELD = [0xff5d73, 0x2f9df0, 0xffb02e, 0x35b56a];
@@ -86,8 +86,8 @@ export function wissensSpiele({ welt, bewege, warte, stelle, springe, renne, fal
         const a = { g: new THREE.Group(), dx, dz, k }, teil = Math.PI * 2 / m, mitteW = Math.atan2(dx, dz), stoff = welt.stoff(FELD[k], 0.6); a.stoff = stoff;
         const form = new THREE.CylinderGeometry(R, R * 0.97, 0.5, Math.ceil(56 / m), 1, false, mitteW - teil / 2, teil); netz(form, stoff, 0, -0.25, 0, a.g).castShadow = false; netz(new THREE.CylinderGeometry(R * 0.95, R * 0.6, 0.9, Math.ceil(40 / m), 1, false, mitteW - teil / 2, teil), welt.stoff(0x5a33b0, 0.7), 0, -0.95, 0, a.g);
         [-1, 1].forEach(r => { const w = mitteW + r * teil / 2, l = netz(new THREE.BoxGeometry(0.12, 0.06, R - NABE), welt.M.weiss, Math.sin(w) * (R + NABE) / 2, 0.01, Math.cos(w) * (R + NABE) / 2, a.g); l.rotation.y = w; l.castShadow = false; });
-        const [b, h, x, z] = m === 2 ? [4.3, 2.3, dx * 2.85, -1.9] : m === 3 ? (k ? [4.2, 1.4, dx * 2.9, 0.9] : [6, 1.4, 0, -4]) : [4, 1.4, dx * 3.3, k < 2 ? -3.3 : 1];
-        a.sch = liege(welt.aufschrift(b, h, { farbe: '#ffffff', rand: '#14205c' }), x, 0.03, z); a.ort = m === 2 ? [dx * 2.9, 1.5] : m === 3 ? (k ? [dx * 3, 2.9] : [0, -2.1]) : [dx * 3.9, k < 2 ? -1.6 : 2.7]; a.g.add(a.sch); insel.add(a.g); return a;
+        const [b, h, x, z] = m === 2 ? [4.3, 2.3, dx * 2.85, -1.9] : m === 3 ? (k ? [4.2, 1.4, dx * 2.9, 0.9] : [6, 1.4, 0, -4]) : k < 2 ? [4.1, 1.7, dx * 3.75, -2.5] : [3.9, 1.7, dx * 3.2, 2.9];
+        a.sch = liege(welt.aufschrift(b, h, { farbe: '#ffffff', rand: '#14205c' }), x, 0.03, z); a.ort = m === 2 ? [dx * 2.9, 1.5] : m === 3 ? (k ? [dx * 3, 2.9] : [0, -2.1]) : [dx * 3.9, k < 2 ? -4.1 : 1.2]; a.g.add(a.sch); insel.add(a.g); return a;
       });
       welt.gleich(felder.map((a, k) => [a.sch, texte[k]]));
     }

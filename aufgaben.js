@@ -305,3 +305,16 @@ async function pruefwert(code, salz) {
 }
 export async function neuerCode(code) { const salz = alsHex(crypto.getRandomValues(new Uint8Array(16))); return { v: 2, salz, hash: await pruefwert(code, salz) }; }
 export const codeStimmt = async (code, c) => await pruefwert(code, c.salz) === c.hash;
+
+// ---- Lange Wörter ----
+// Teilt ein langes Wort an einer Wortfuge oder, wenn keine bekannt ist, nahe der Mitte zwischen zwei Silben. Liefert [vorn, hinten] oder null
+const FUGEN = /^(.{4,}?)(evangelium|geschichte|geschichtlich|kritik|religion|jahrhundert|revolution|verfassung|regierung|gesellschaft|gemeinde|bewegung|erklärung|entwicklung|verfolgung|überlieferung|sammlung|schreibung|christlich|strahlung|epoche|abenteuer|kleider|briefe|prediger|priester|schreiber|schau|pronomen|bestimmung|adverbiale|objekt|gruppe|artikel|sprache|priorität)([a-zäöü]{0,2})$/i;
+export function teileWort(wort) {
+  const kern = wort.replace(/[^A-Za-zÄÖÜäöüß]+$/, ''), rest = wort.slice(kern.length); if (kern.length < 12 || !/^[A-Za-zÄÖÜäöüß]+$/.test(kern)) return null;
+  const f = FUGEN.exec(kern); if (f) return [f[1], f[2] + f[3] + rest];
+  const silbe = /[a-zäöüß](?=(?:schr|sch|str|st|sp|ch|ph|th|qu|[bfgkp][lr]|[dt]r|[b-df-hj-np-tv-zß])[aeiouyäöü])/gi; let best = 0, t;
+  while ((t = silbe.exec(kern))) { const i = t.index + 1; if (i > 3 && kern.length - i > 3 && !/[sc]$/i.test(kern.slice(0, i)) && !/(?:(?:ch|[bdfgkpt])r|[bfgkp]l)$/i.test(kern.slice(0, i + 1)) && Math.abs(i - kern.length / 2) < Math.abs(best - kern.length / 2)) best = i; }
+  return best ? [kern.slice(0, best), kern.slice(best) + rest] : null;
+}
+// Für Texte auf der Seite: unsichtbare Trennstellen, damit ein langes Wort auf dem Handy sauber umbricht
+export const weicheTrennung = text => String(text ?? '').split(' ').map(w => teileWort(w)?.join('\u00ad') || w).join(' ');

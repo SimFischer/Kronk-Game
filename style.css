@@ -170,7 +170,7 @@ button.schlicht { --f: var(--blau); }
 #dialog.unten .karte { margin-bottom: 8px; padding-top: 18px; padding-bottom: 20px; width: min(780px, 100%); animation: hoch .35s cubic-bezier(.2, 1.3, .4, 1) both; }
 @keyframes hoch { from { transform: translateY(70%); opacity: 0; } }
 #dialog.unten h2 { display: none; }
-.paarung .wort { hyphens: auto; overflow-wrap: anywhere; } .paarung p { margin: 0; align-self: center; } .paarung .loesungstext { grid-column: 1 / -1; font-weight: 900; font-size: 1.15em; }
+.paarung .wort { hyphens: manual; overflow-wrap: anywhere; } .paarung p { margin: 0; align-self: center; } .paarung .loesungstext { grid-column: 1 / -1; font-weight: 900; font-size: 1.15em; }
 .paarung { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 14px; }
 .wort { position: relative; border-radius: 10px; padding: 12px 16px; margin: 8px 0; color: var(--tinte); background: #ffc4d6; }
 .wort.gut { background: #b9f5d3; }
@@ -254,17 +254,17 @@ button.schlicht { --f: var(--blau); }
 #stand[hidden], #knueppel[hidden] { display: none; }
 #knueppel { position: fixed; z-index: 2; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; background: rgba(23, 24, 46, .35); border: 4px solid rgba(255, 255, 255, .75); pointer-events: none; }
 #knueppel i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; background: var(--gelb); border: 4px solid var(--weiss); }
-@media (orientation: portrait) { #stand { top: var(--unter, 160px); left: 0; right: 0; display: flex; justify-content: center; } }
+@media (orientation: portrait), (min-height: 521px) { #stand { top: var(--unter, 160px); left: 0; right: 0; display: flex; justify-content: center; } }
 @media (orientation: landscape) and (max-height: 520px) { #unten { bottom: 8px; } #aufgabe { padding: 6px 20px 8px; max-width: min(720px, calc(100% - 200px)); } #frage { font-size: 20px; } #auftrag { font-size: 14px; margin: 0; } #kopf { margin-top: 10px; padding: 10px 14px 7px; } #springen { min-height: 70px; bottom: 20px; } #stand { top: calc(66px + env(safe-area-inset-top, 0px)); gap: 3px; } #stand li { font-size: 13px; } #frage .nester { font-size: 14px; } }
 @media (max-width: 600px) { #stand { left: 0; right: 0; display: flex; justify-content: center; } #stand li { font-size: 13px; padding: 2px 8px 2px 5px; gap: 5px; } #stand li b { padding-left: 0; } }
 .werte:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .werte:has(> :nth-child(3)) strong { font-size: clamp(24px, 4.6vw, 36px); }
 .runden strong { white-space: pre-line; line-height: 1.15; }
-body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
+body:has(#springen:not([hidden])) #meldung:not(.oben) { bottom: calc(100% + 122px); }
 /* Hinweise stehen oben, wo sie sonst Bretter oder die eigene Figur verdecken würden */
 #meldung.oben { position: fixed; top: var(--oben, 120px); bottom: auto; }
 #platz .quote { margin-left: 12px; }
 @media (max-width: 600px) { #platz .quote { display: block; margin: 0; } }
-@media (orientation: landscape) and (max-height: 520px) { #meldung, body:has(#springen:not([hidden])) #meldung { position: fixed; top: var(--oben, 90px); bottom: auto; font-size: 17px; padding: 5px 18px; } }
+@media (orientation: landscape) and (max-height: 520px) { body:has(#springen:not([hidden])) #aufgabe { max-width: calc(100% - 360px); } #meldung, body:has(#springen:not([hidden])) #meldung { position: fixed; top: var(--oben, 90px); bottom: auto; font-size: 17px; padding: 5px 18px; } }
 #meldung, #frage { text-wrap: balance; }
 /* Große Shows mit mehr als sechs Runden */
 .runden.viele { gap: 6px; margin: 10px 0; } .runden.viele li { font-size: 13px; } .runden.viele strong { font-size: 15px; } .runden.viele .marke { width: 42px; height: 42px; margin-bottom: 4px; padding: 2px; border-width: 3px; border-radius: 10px; }

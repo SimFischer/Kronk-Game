@@ -1,8 +1,8 @@
 // Kronenturm, das Finale: Der Weg windet sich außen um den Turm nach oben. Springen, ausweichen und an jedem Tor eine andere Aufgabe lösen.
 // Gerechnet wird auf einer geraden Bahn: s = Weg nach vorn, v = quer, h = Höhe über dem Boden. ort() wickelt sie um den Turm.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=36';
-import { zufall, klemme, renngruppe } from './rennen.js?v=36';
+import { FARBEN } from './welt.js?v=37';
+import { zufall, klemme, renngruppe } from './rennen.js?v=37';
 
 const RM = 17, BREIT = 7.4, STEIG = 0.11, MZ = 42, ETAGE = 40, V = BREIT / 2 - 0.55, FELDER = [0x1b6fe0, 0xe0304f, 0x1f9d57];
 // Lange Fachwörter bekommen eine Trennstelle, damit sie groß aufs Schild passen
@@ -37,7 +37,7 @@ export function kronenturm({ welt, bewege, stelle }) {
     const krone = ks.netz(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.15, emissive: 0x7a4a00, emissiveIntensity: 0.35, side: THREE.DoubleSide })), SK = ende + 9, seil = netz(new THREE.CylinderGeometry(0.05, 0.05, 7, 6).translate(0, 3.5, 0), welt.M.weiss, 0, 0, 0, g); krone.scale.setScalar(1.7); krone.castShadow = true; g.add(krone);
     stelle(0, 0, 0); const R = renngruppe({ welt, g, bots: 7, start: i => [0, 0] }), { ich, spieler } = R; let lenk = [0, 0], auf = [], selbst = false, an = false, zeit = 0, raetsel = null, ersteAnkunft = 0, ichOben = Infinity, melde = () => {}, gewonnen = false;
     spieler.forEach((p, i) => Object.assign(p, { s: i ? -2.5 - (i > 4 ? 2 : 0) : 0, v: i ? ((i - 1) % 4 - 1.5) * 1.7 : 0, h: 0, vs: 0, vv: 0, vh: 0, luft: false, check: -2, tor: 0, wirf: 0, betaeubt: 0, mut: 0 }));
-    welt.setzeKamera(() => { const d = welt.weite(4.4, 9.5), o = punkt(ich.s - d * 0.86, ich.v * 0.4, 2 + d * 0.52), b = punkt(ich.s + 4.5, ich.v * 0.25, 1.1); return [...o, ...b]; });
+    welt.setzeKamera(() => { const hoch = welt.seite() < 0.8, d = welt.weite(4.4, 9.5), o = punkt(ich.s - d * 0.86, ich.v * 0.4 + (hoch ? 1.2 : 0.6), 2 + d * (hoch ? 0.5 : 0.52)), b = punkt(ich.s + (hoch ? 3.2 : 3.8), ich.v * 0.25 - (hoch ? 0.9 : 0.3), hoch ? 0.1 : 0.5); return [...o, ...b]; });
     const springe = p => { if (!p.luft && p.h <= 0 && p.wirf <= 0 && p.betaeubt <= 0) { p.vh = 7.6; p.luft = true; if (p.ich) welt.staub(...(([x, y, z]) => [x, z, y])(punkt(p.s, p.v, 0))); } };
     const wirf = (p, nachS, dauer = 0.8) => { if (p.wirf > 0) return; Object.assign(p, { wirf: dauer, wd: dauer, ws: p.s, wz: nachS, luft: false, vh: 0, vs: 0, vv: 0 }); if (p.ich) welt.erschuettere(0.35); };
     // ---- Aufgaben an den Toren ----
@@ -90,7 +90,7 @@ export function kronenturm({ welt, bewege, stelle }) {
         faust.forEach(x => { const t = (zeit * 0.42 + x.i * 0.37) % 1, v = t < 0.16 ? -5.4 + t / 0.16 * 5.6 : t < 0.36 ? 0.2 : t < 0.6 ? 0.2 - (t - 0.36) / 0.24 * 5.6 : -5.4 + (t > 0.88 ? 0.5 : 0); x.v = v; setze(x.m, x.s, v, 1.05); spieler.forEach(p => { if (p.wirf <= 0 && p.betaeubt <= 0 && Math.abs(x.s - p.s) < 1.15 && p.v < v + 1.3 && t < 0.5 && p.h < 1.7) wirf(p, p.s - 3.5); }); });
         tore.forEach(t => { const y = t.offen || zeit < t.bis ? 1 : 0; t.auf += (y - t.auf) * Math.min(1, dt * 11); t.blatt.position.y = -4.3 * t.auf; t.blatt.visible = t.auf < 0.97; }); tore.forEach((t, i) => { const weg = ich.s - torS(i); t.t.visible = weg < 0.3 || weg > 16; }); // dicht hinter dir würde das Tor die Sicht versperren
         raetsel?.bloecke.forEach((b, i) => { if (b.lage === 'getragen') { setze(b.g, ich.s, ich.v, ich.h + 1.95); } else if (b.lage === 'fertig') setze(b.g, b.s, b.v, 0.1); else if (b.lage === 'frei') setze(b.g, b.s, b.v, 0.12 + Math.sin(zeit * 3 + i) * 0.1); });
-        welt.zeigeDu(!raetsel?.traegt); /* der Block über dem Kopf zeigt schon, wer du bist */ const kv = kroneV(); setze(krone, SK, kv, 2.45); krone.rotation.y = zeit * 1.5; { const [x, y, z] = punkt(SK, kv, 2.9); seil.position.set(x, y, z); seil.rotation.set(0, SK / RM, kv * 0.12); }
+        welt.zeigeDu(!raetsel || !raetsel.traegt && ich.s < an0(raetsel.i) + 17); /* der Block über dem Kopf zeigt schon, wer du bist */ const kv = kroneV(); setze(krone, SK, kv, 2.45); krone.rotation.y = zeit * 1.5; { const [x, y, z] = punkt(SK, kv, 2.9); seil.position.set(x, y, z); seil.rotation.set(0, SK / RM, kv * 0.12); }
         spieler.forEach(p => { setze(p.m, p.s, p.v, p.h); p.m.rotation.y = p.s / RM + p.blick; p.strecke = p.s; });
         for (const p of spieler) if (p.tor >= n && p.luft && p.h > 0.55 && Math.abs(p.s - SK) < 1.3 && Math.abs(p.v - kv) < 1.15 && !selbst && (p.ich || p.fast)) { an = false; gewonnen = p.ich; ich.platz = p.ich ? 1 : Math.max(2, 1 + spieler.filter(x => !x.ich && x.s > ich.s).length); melde({ art: 'ziel', platz: ich.platz, verpasst: !p.ich }); return; }
       },

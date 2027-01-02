@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=36';
-import { erstelleSpiele } from './spiele.js?v=36';
-import { NESTFARBEN } from './eierjagd.js?v=36';
-import { erstelleRaum } from './raum.js?v=36';
-import { juble } from './figur.js?v=36';
-import { ladeModelle, hole } from './modelle.js?v=36';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, textWorte, SPIELE } from './aufgaben.js?v=36';
+import { erstelleWelt } from './welt.js?v=37';
+import { erstelleSpiele } from './spiele.js?v=37';
+import { NESTFARBEN } from './eierjagd.js?v=37';
+import { erstelleRaum } from './raum.js?v=37';
+import { juble } from './figur.js?v=37';
+import { ladeModelle, hole } from './modelle.js?v=37';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, weicheTrennung, kommaWorte, textWorte, SPIELE } from './aufgaben.js?v=37';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ function dialog(titel, teile, knoepfe, art = '') {
   $('dialog').hidden = false; $('dknoepfe').firstChild.focus({ preventScroll: true });
 }
 function wortkasten(wort, loesung, erklaerung, gut) {
-  const d = el('div', '', gut ? 'wort gut' : 'wort'); d.append(el('strong', loesung ? `${wort} → ${loesung}` : wort, wort.length > 28 ? 'lang' : '')); if (erklaerung) d.append(el('span', erklaerung)); return d;
+  const d = el('div', '', gut ? 'wort gut' : 'wort'); d.append(el('strong', weicheTrennung(loesung ? `${wort} → ${loesung}` : wort), wort.length + (loesung || '').length > 28 ? 'lang' : '')); if (erklaerung) d.append(el('span', erklaerung)); return d;
 }
 // ---- Auswahl: Fach, Klasse, dann ganze Show oder ein einzelnes Spiel. Die letzte Wahl merkt sich das Gerät ----
 const WAHL = 'glasbruecke:wahl';
@@ -213,7 +213,7 @@ function probeAufgabe(spiel, art, i, ok) {
 const demoBrett = { paare: [['Hund', 'bellt'], ['Katze', 'miaut'], ['Kuh', 'muht']].map(([frage, richtig]) => ({ frage, richtig })), links: ['Hund', 'Katze', 'Kuh'], rechts: ['miaut', 'bellt', 'wiehert', 'muht'] };
 async function beginne(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel];
-  demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', runde.spiel === 'bauen'); $('antworten').classList.toggle('immer', !!art.komma || ['nebel', 'schleuse', 'fehler'].includes(runde.spiel)); $('antworten').classList.toggle('neben', ['nebel', 'schleuse'].includes(runde.spiel));
+  demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', ['bauen', 'krone'].includes(runde.spiel)); $('antworten').classList.toggle('immer', !!art.komma || ['nebel', 'schleuse', 'fehler'].includes(runde.spiel)); $('antworten').classList.toggle('neben', ['nebel', 'schleuse'].includes(runde.spiel));
   welt.setzeKlasse(programm.klasse?.gegner(nr) || null, nr);
   const plaetze = art.plaetze > 3 ? art.plaetze : art.plaetze === 3 && runde.paare.some(p => p.falsch2) ? 3 : 2;
   let leiste = null; if (runde.spiel === 'zeit') { const jahre = new Set(), wahl = frisch(runde.paare).reverse().filter(p => !jahre.has(p.zahl) && jahre.add(p.zahl)).slice(0, runde.anzahl + 1); runde.anzahl = wahl.length - 1; leiste = { da: [wahl[0]], offen: wahl.slice(1) }; }
@@ -226,7 +226,7 @@ async function beginne(programm, nr) {
   $('runde').textContent = programm.show ? `Runde ${nr + 1} von ${programm.runden.length}: ${SPIELE[runde.spiel]}` : SPIELE[runde.spiel]; $('auftrag').textContent = ''; $('frage').textContent = vorfrage(runde) || runde.satz.kurz || runde.satz.aufgabe; $('platz').hidden = true;
   document.activeElement?.blur?.();
   for (const x of programm.show ? ['3', '2', '1'] : []) { rufe(x, 0.7); await warte(0.6); }
-  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else if (art.rennen) starteRennen(); else zeigeAufgabe(); $('springen').hidden = !lauf.bild.springe; if (!['paar', 'fehler'].includes(runde.spiel) || !matchMedia('(orientation: landscape) and (max-height: 520px)').matches) melde(art.tipp, 3); // auf dem Handy im Querformat läge der Tipp über den Wörtern
+  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else if (art.rennen) starteRennen(); else zeigeAufgabe(); $('springen').hidden = !lauf.bild.springe; if (!['paar', 'fehler', 'nebel'].includes(runde.spiel) || !matchMedia('(orientation: landscape) and (max-height: 520px)').matches) melde(art.tipp, 3); // auf dem Handy im Querformat läge der Tipp über den Wörtern
 }
 // ---- Eierjagd: läuft ohne einzelne Fragen durch, bis genug Eier im richtigen Nest liegen ----
 function starteJagd() {
@@ -345,7 +345,7 @@ function kommaEreignis(e) {
 }
 // Wissensspiele: Lücken der Zeitleiste, Felder der Kippinsel oder Tore mit Namen im Nebel
 function wissensfrage(l, p) {
-  if (l.leiste) { const da = l.leiste.da, k = da.filter(x => x.zahl < p.zahl).length; return Object.assign(Array.from({ length: da.length + 1 }, (_, j) => ({ text: !j ? `vor ${da[0].richtig}` : j === da.length ? `nach ${da.at(-1).richtig}` : `zwischen ${da[j - 1].richtig} und ${da[j].richtig}`, gut: j === k })), { wort: 'Lücke', auftrag: 'Wann war das?', leiste: da.map(x => ({ was: x.frage, wann: x.richtig })), neu: { was: p.frage, wann: p.richtig } }); }
+  if (l.leiste) { const da = l.leiste.da, j_ = x => x.richtig.replace(/^um /, ''), k = da.filter(x => x.zahl < p.zahl).length; return Object.assign(Array.from({ length: da.length + 1 }, (_, j) => ({ text: !j ? `vor ${j_(da[0])}` : j === da.length ? `nach ${j_(da.at(-1))}` : `zwischen ${j_(da[j - 1])} und ${j_(da[j])}`, gut: j === k })), { wort: 'Lücke', auftrag: 'Wann war das?', leiste: da.map(x => ({ was: x.frage, wann: x.richtig })), neu: { was: p.frage, wann: p.richtig } }); }
   if (p.gehoert) { const b = el('button', 'Wasser marsch!', ''); b.type = 'button'; b.onclick = () => { if (lauf === l && l.phase === 'waehlen' && !l.bild.los()) melde('Öffne erst eine Schleuse', 1.6); }; return Object.assign(p.felder.map(text => ({ text, gut: p.gehoert.includes(text) })), { wort: 'Becken', auftrag: p.auftrag, knopf: b }); }
   if (l.brett) return Object.assign([...l.brett.links, ...l.brett.rechts].map(text => ({ text })), { wort: 'Scholle', aussage: 'Was gehört zusammen?', auftrag: l.satz.kurz || l.satz.titel, brett: l.brett, gewaehlt: t => { $('frage').textContent = `„${t}“ gehört zu …`; } });
   if (p.worte) return Object.assign(p.worte.map(w => ({ text: w.zeigt })), { wort: 'Wort', worte: p.worte, aussage: p.worte.filter(w => w.falsch).length > 1 ? `Finde ${p.worte.filter(w => w.falsch).length} Fehler` : 'Finde den Fehler', auftrag: l.satz.titel, rest: n => { $('frage').textContent = n > 1 ? `Finde ${n} Fehler` : n ? 'Finde den Fehler' : 'Alles richtig!'; },
@@ -451,8 +451,8 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=36', onload: f, onerror: f }); document.head.append(l); });
-    const { erstelleEditor } = await import('./editor.js?v=36');
+    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=37', onload: f, onerror: f }); document.head.append(l); });
+    const { erstelleEditor } = await import('./editor.js?v=37');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },

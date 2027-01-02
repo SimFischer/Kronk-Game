@@ -37,14 +37,14 @@ export function mehrWissen({ welt, bewege, warte, stelle, springe, renne, falle,
         b.tor = netz(new THREE.BoxGeometry(o + 0.1, 1.75, 0.3), welt.stoff(farbe, 0.5), 0, 0.85, MAUER + 0.32, b.g); b.hinten = netz(new THREE.BoxGeometry(o, 1.3, 0.2), wasser, 0, 0.6, MAUER - 0.1, b.g); b.hinten.castShadow = false;
         b.strahl = netz(new THREE.CylinderGeometry(1, 1, o * 0.92, 18, 1, false, 0, Math.PI / 2).rotateZ(Math.PI / 2), wasser, 0, -1.2, MAUER + 0.4, b.g); b.strahl.visible = b.strahl.castShadow = false; b.gischt = netz(new THREE.SphereGeometry(0.5, 14, 8), schaum, 0, -0.4, MAUER + 2.1, b.g); b.gischt.visible = b.gischt.castShadow = false;
         b.nass = netz(new THREE.BoxGeometry(w - 0.5, 1, TIEF - 0.3), wasser, 0, -1.2, BZ, b.g); b.nass.castShadow = false; b.nass.receiveShadow = true;
-        b.sch = welt.aufschrift(w - 0.1, 1.15, { farbe: '#ffffff', grund: '#1b3f9c' }); b.sch.position.set(0, 0.5, BZ + TIEF / 2 - 0.05); b.sch.rotation.x = -0.75; b.g.add(b.sch);
+        b.sch = welt.aufschrift(w - 0.1, 1.15, { farbe: '#ffffff', grund: '#1b3f9c' }); b.sch.position.set(0, Q ? 0.5 : 0.8, BZ + TIEF / 2 - (Q ? 0.05 : 0.3)); b.sch.rotation.x = -0.75; b.g.add(b.sch);
         b.ring = netz(new THREE.BoxGeometry(w + 0.1, 0.14, TIEF + 0.1), new THREE.MeshBasicMaterial({ color: 0x35e07f }), 0, -1.38, BZ, b.g); b.ring.visible = b.ring.castShadow = false;
         Object.assign(b, flaeche(B, 4.4, TIEF + 5, 0, 0.3, -0.9, b.g)); g.add(b.g); plopp(b.g, k * 0.08); return b;
       }); welt.gleich(becken.map(b => [b.sch, b.text]));
     }
     const schalte = (b, auf = !b.auf) => { b.auf = auf; ziel = b.x; };
     const gewaehlt = () => becken.filter(b => b.auf), melde = () => { const w = gewaehlt(); if (!aktiv || !w.length) return false; fertig = { gut: w.length === soll.length && w.every(b => soll.includes(b.k)), text: w.map(b => b.text).join(', ') }; return true; };
-    stelle(0, 0, WEG + 0.25);
+    stelle(0, 0, WEG + 0.75);
     welt.setzeKamera(() => { const d = welt.weite(BREIT / 2 + (Q ? 1.6 : 0.5), flach() ? 15 : 13.5); return [0, d * 0.72, BZ + 0.6 + d * 0.66, 0, 0, BZ + (Q ? -0.2 : -0.6)]; });
     return {
       treffer: [], ziel: { y: 0, z: zielZ }, rang: W.rang, becken: () => becken,
@@ -75,10 +75,10 @@ export function mehrWissen({ welt, bewege, warte, stelle, springe, renne, falle,
         soll.forEach(k => { becken[k].ring.visible = true; becken[k].sch.setze(becken[k].text, true); }); welt.erschuettere(0.3); welt.fuehle(f, 'schreck', 1.4);
         // Das Wasser schwappt über und spült Kronk vom Weg
         const x = falsch.x, welle = netz(new THREE.SphereGeometry(1, 20, 12), wasser, x, 0, BZ + 1, g), x0 = f.position.x; await bewege(0.45, p => { welle.scale.set(1.9, 0.4 + p * 1.1, 1); welle.position.z = BZ + 1 + p * 1.6; welle.position.x = mitte(x, f.position.x, p); u.arme(0.4 + 2.2 * p); });
-        bewege(0.9, p => { welle.position.z = BZ + 2.6 + p * 4; welle.position.y = -9 * p * p; welle.scale.set(1.9 + p, 1.5 - p * 0.9, 1.2); if (p === 1) welle.removeFromParent(); }); await bewege(0.3, p => { f.position.z = mitte(WEG + 0.25, WEG + 2.4, p); f.position.y = Math.sin(p * Math.PI) * 0.5; }); becken.forEach(b => { b.auf = false; bewege(0.6, p => { b.fluss = Math.min(b.fluss, 1 - p); }); });
+        bewege(0.9, p => { welle.position.z = BZ + 2.6 + p * 4; welle.position.y = -9 * p * p; welle.scale.set(1.9 + p, 1.5 - p * 0.9, 1.2); if (p === 1) welle.removeFromParent(); }); await bewege(0.3, p => { f.position.z = mitte(WEG + 0.75, WEG + 2.4, p); f.position.y = Math.sin(p * Math.PI) * 0.5; }); becken.forEach(b => { b.auf = false; bewege(0.6, p => { b.fluss = Math.min(b.fluss, 1 - p); }); });
         await falle(x0, WEG + 2.4, 0, WY - 1, 0.85);
       },
-      zurueck(i) { stelle(0, 0, WEG + 0.25); return i; }
+      zurueck(i) { stelle(0, 0, WEG + 0.75); return i; }
     };
   }
 

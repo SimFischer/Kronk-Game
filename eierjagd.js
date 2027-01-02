@@ -1,7 +1,7 @@
 // Eierjagd: frei durch eine große Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen.
 // Drei Computerfiguren spielen gleichzeitig mit. Alles läuft in Echtzeit, es gibt keine einzelnen Fragen.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=36';
+import { FARBEN } from './welt.js?v=37';
 
 export const NESTFARBEN = [0x1b6fe0, 0xe0304f, 0x1f9d57, 0x7a4ad8], GEGNER = [['Pink', 0xff5d9a], ['Gelb', 0xffc81f], ['Türkis', 0x1fc4bd]];
 const HX = 17, HZ = 13, zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
@@ -28,7 +28,7 @@ export function eierjagd({ welt, bewege, stelle }) {
     // Eier: ein Netz mit Tupfen, in verschiedenen Farben
     const eiGeo = new THREE.SphereGeometry(0.62, 22, 16); { const p = eiGeo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = y > 0 ? 1 - y * 0.24 : 1; p.setXYZ(i, p.getX(i) * k, y * 1.28, p.getZ(i) * k); } eiGeo.computeVertexNormals(); }
     const schalen = [0xfff3dc, 0xffd3e4, 0xcdf3ff, 0xe2d6ff, 0xd8f7c8].map(c => welt.stoff(c, 0.45)), tupfen = new THREE.TorusGeometry(0.6, 0.07, 8, 24).rotateX(Math.PI / 2);
-    const neuesEi = i => { const e = { g: new THREE.Group(), frei: false, traeger: null, ruhe: 0 }; e.koerper = new THREE.Group(); netz(eiGeo, schalen[i % 5], 0, 0.8, 0, e.koerper); [0.66, 0.98].forEach(y => { const m = netz(tupfen, welt.stoff([0xff5d9a, 0x27b4f0, 0xffb01f, 0x7a4ad8, 0x35c987][i % 5]), 0, y, 0, e.koerper); m.scale.setScalar(y > 0.9 ? 0.98 : 1.02); m.castShadow = false; }); e.g.add(e.koerper); e.sch = welt.aufschrift(2.15, 0.82, { grund: '#ffffff' }); e.g.add(e.sch); e.g.visible = false; g.add(e.g); return e; };
+    const neuesEi = i => { const e = { g: new THREE.Group(), frei: false, traeger: null, ruhe: 0 }; e.koerper = new THREE.Group(); netz(eiGeo, schalen[i % 5], 0, 0.8, 0, e.koerper); [0.66, 0.98].forEach(y => { const m = netz(tupfen, welt.stoff([0xff5d9a, 0x27b4f0, 0xffb01f, 0x7a4ad8, 0x35c987][i % 5]), 0, y, 0, e.koerper); m.scale.setScalar(y > 0.9 ? 0.98 : 1.02); m.castShadow = false; }); e.g.add(e.koerper); e.sch = welt.aufschrift(3.1, 1.2, { grund: '#ffffff' }); e.g.add(e.sch); e.g.visible = false; g.add(e.g); return e; };
     const eier = Array.from({ length: 11 }, (_, i) => neuesEi(i));
     // Mitspieler: erster Eintrag ist die eigene Figur
     const spieler = [{ m: f, ich: true, name: 'Du', tempo: 8.8 }, ...GEGNER.map(([name, farbe], i) => { const b = welt.gegner(i, name, farbe, 1, 0); g.add(b.m); return { ...b, tempo: 6 + i * 0.35 }; })];
@@ -37,14 +37,14 @@ export function eierjagd({ welt, bewege, stelle }) {
     const ring = netz(new THREE.TorusGeometry(0.95, 0.08, 8, 30).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 0.06, 0, g); ring.castShadow = false;
     let nester = [], lenk = [0, 0], marke = null, zeit = 0, an = false, selbst = false, fertige = 0, sieger = false;
     const stelleHin = p => { p.m.position.set(p.x, 0, p.z); p.m.rotation.y = p.blick; }; stelle(0, 0, 0); spieler.forEach(stelleHin);
-    welt.setzeKamera(() => { const d = welt.weite(quer() ? 11.5 : 6.6, 18), p = f.position, x = klemme(p.x, -HX + 6, HX - 6) * 0.95, z = klemme(p.z, -HZ + 3, quer() ? HZ - 3 : HZ - 6.5); return [x, d * 0.72, z + d * 0.74, x, 0.6, z - (welt.seite() > 1.75 ? 4.4 : quer() ? 1.6 : 0.6)]; });
+    welt.setzeKamera(() => { const d = welt.weite(quer() ? 10.6 : 6.1, 17), p = f.position, x = klemme(p.x, -HX + 6, HX - 6) * 0.95, z = klemme(p.z, -HZ + 3, quer() ? HZ - 3 : HZ - 6.5); return [x, d * 0.72, z + d * 0.74, x, 0.6, z - (welt.seite() > 1.75 ? 4.4 : quer() ? 1.6 : 0.6)]; });
 
     function baueNester(liste) {
       const orte = liste.length === 2 ? [[-13, -3], [13, -3]] : liste.length === 3 ? [[-13, -8.5], [13, -8.5], [0, 10]] : [[-13, -8.5], [13, -8.5], [-13, 8.5], [13, 8.5]];
       nester = liste.map((x, i) => {
         const [nx, nz] = orte[i], t = new THREE.Group(), ns = sammler(), c = NESTFARBEN[i]; t.position.set(nx, 0, nz); ns.form(new THREE.CylinderGeometry(2.1, 2.3, 0.25, 32), c, lage(0, 0.1, 0));
         for (let j = 0; j < 3; j++) ns.form(new THREE.TorusGeometry(1.75 + j * 0.12, 0.3, 8, 26).rotateX(Math.PI / 2), [0xa86a35, 0xc98a4b, 0xe0aa64][j], lage(0, 0.3 + j * 0.3, 0)); for (let j = 0; j < 16; j++) { const a = j * 2.4; ns.form(new THREE.CylinderGeometry(0.05, 0.05, 1.3, 6).rotateZ(1.2), j % 2 ? 0xf0c987 : 0x8a5527, lage(Math.cos(a) * 1.9, 0.5 + (j % 3) * 0.25, Math.sin(a) * 1.9, a)); }
-        [-1, 1].forEach(r => { ns.form(new THREE.CylinderGeometry(0.12, 0.12, 3.6, 10), FARBEN.weiss, lage(r * 1.9, 1.8, -1.9)); ns.form(new THREE.SphereGeometry(0.34, 14, 10), c, lage(r * 1.9, 3.8, -1.9)); }); ns.form(kasten(5.5, 1.95, 0.16), c, lage(0, 3, -1.98)); const m = ns.netz(); m.castShadow = m.receiveShadow = true; t.add(m);
+        [-1, 1].forEach(r => { ns.form(new THREE.CylinderGeometry(0.12, 0.12, 3.6, 10), FARBEN.weiss, lage(r * 2.8, 1.8, -1.9)); ns.form(new THREE.SphereGeometry(0.34, 14, 10), c, lage(r * 2.8, 3.8, -1.9)); }); ns.form(kasten(5.5, 1.95, 0.16), c, lage(0, 3, -1.98)); const m = ns.netz(); m.castShadow = m.receiveShadow = true; t.add(m);
         const sch = welt.schild(5.1, 1.6); sch.position.set(0, 3, -1.85); sch.setze(x.name); t.add(sch); g.add(t); return { ...x, g: t, x: nx, z: nz, eier: 0, nr: i };
       });
     }
@@ -56,7 +56,7 @@ export function eierjagd({ welt, bewege, stelle }) {
       e.inhalt = wahl(frei.length ? frei : nester[nr].eier_); e.nest = nr; e.sch.setze(kurzText(e.inhalt.text), false, 150); e.traeger = null; e.g.visible = true; setzeAb(e, ort || platz(e)); e.g.scale.setScalar(0.01); bewege(0.35, p => e.g.scale.setScalar(Math.max(0.01, p)));
     }
     function platz(e) { let best = null, weit = -1; for (let i = 0; i < 30; i++) { const o = [zufall(-HX + 2, HX - 2), zufall(-HZ + 2.5, HZ - 1.5)]; if (Math.hypot(...o) < 2.6 || nester.some(x => Math.hypot(x.x - o[0], x.z - o[1]) < 4.4)) continue; const w = Math.min(...aktiv().filter(x => x !== e).map(x => Math.hypot((x.g.position.x - o[0]) * 0.8, x.g.position.z - o[1])), 9); if (w > weit) { weit = w; best = o; } } return best || [0, 5]; }
-    const amBoden = e => { e.sch.visible = true; e.sch.rotation.x = -0.75; e.sch.position.set(0, 0.72, 0.78); }; // kleiner Aufkleber auf dem Ei
+    const amBoden = e => { e.sch.visible = true; e.sch.rotation.x = -0.9; e.sch.position.set(0, 0.62, 1.05); }; // kleiner Aufkleber auf dem Ei
     const kurzText = t => { if (t.length <= 18) return t; const w = t.split(' '); let k = w[0]; for (const x of w.slice(1)) { if ((k + ' ' + x).length > 15) break; k += ' ' + x; } return k + ' …'; }; // den ganzen Satz zeigt die Leiste unten
     function setzeAb(e, [x, z]) { e.traeger = null; e.frei = true; e.ruhe = 0.5; e.g.position.set(klemme(x, -HX + 1, HX - 1), 0, klemme(z, -HZ + 1, HZ - 1)); amBoden(e); }
     function wirf(e, x, z) { const a = e.g.position.clone(); e.traeger = null; e.frei = false; x = klemme(x, -HX + 2, HX - 2); z = klemme(z, -HZ + 2, HZ - 2); amBoden(e); return bewege(0.6, p => { e.g.position.set(a.x + (x - a.x) * p, a.y * (1 - p) + Math.sin(Math.PI * p) * 3, a.z + (z - a.z) * p); e.koerper.rotation.x = p * Math.PI * 2; if (p === 1) { e.koerper.rotation.x = 0; setzeAb(e, [x, z]); } }); }
