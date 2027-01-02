@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=28';
-import { erstelleSpiele } from './spiele.js?v=28';
-import { NESTFARBEN } from './eierjagd.js?v=28';
-import { erstelleRaum } from './raum.js?v=28';
-import { juble } from './figur.js?v=28';
-import { ladeModelle } from './modelle.js?v=28';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=28';
+import { erstelleWelt } from './welt.js?v=29';
+import { erstelleSpiele } from './spiele.js?v=29';
+import { NESTFARBEN } from './eierjagd.js?v=29';
+import { erstelleRaum } from './raum.js?v=29';
+import { juble } from './figur.js?v=29';
+import { ladeModelle } from './modelle.js?v=29';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=29';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -92,12 +92,17 @@ function waehleKlasse() {
   dialog('Wer spielt?', [reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [k < 11 ? String(k) : stufenName(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
 }
 let showNr = 0;
+// Viele Shows passen nicht als Knöpfe ins Menü, dann gibt es eine Auswahlliste
+function showListe(shows) {
+  const w = el('select', '', 'showliste'); w.setAttribute('aria-label', 'Show auswählen'); w.append(...shows.map((x, i) => { const o = el('option', x.titel); o.value = i; return o; })); w.value = showNr;
+  w.onchange = () => { showNr = +w.value; zeigePult(shows); document.querySelector('.showliste')?.focus({ preventScroll: true }); }; return w;
+}
 function zeigePult(shows) {
   const show = shows[showNr] || shows[showNr = 0]; $('pult').hidden = $('spielen').hidden = !show; $('rekord').replaceChildren(); if (!show) return;
   const zeit = bestzeit(showSchluessel(show)), strecke = el('ol', '', 'strecke'); strecke.setAttribute('aria-label', 'Runden');
   rundenVon(show).forEach(x => { const li = el('li'); li.append(marke(x.spiel), SPIELE[x.spiel]); strecke.append(li); });
   if (zeit !== null) $('rekord').append('Bestzeit ', el('b', `${zahl(zeit)} s`));
-  strecke.classList.toggle('lang', strecke.children.length > 4); strecke.classList.toggle('viele', strecke.children.length > 6); $('pult').classList.toggle('mehrere', shows.length > 2); $('pult').replaceChildren(el('h2', show.titel), ...(shows.length > 1 ? [chips(shows.map((x, i) => [x.titel, i === showNr, i]), i => { showNr = i; zeigePult(shows); })] : []), strecke);
+  strecke.classList.toggle('lang', strecke.children.length > 4); strecke.classList.toggle('viele', strecke.children.length > 6); $('pult').classList.toggle('mehrere', shows.length > 2); $('pult').replaceChildren(el('h2', show.titel), ...(shows.length > 6 ? [showListe(shows)] : shows.length > 1 ? [chips(shows.map((x, i) => [x.titel, i === showNr, i]), i => { showNr = i; zeigePult(shows); })] : []), strecke);
   $('spielen').onclick = () => starteShow(show);
 }
 function zeigeOrt(ueben) { $('ort').textContent = ueben ? 'Einzeln üben' : 'Lobby'; $('uebenknopf').setAttribute('aria-current', ueben); $('showknopf').setAttribute('aria-current', !ueben); $('rekord').hidden = ueben; }
@@ -398,7 +403,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=28');
+    const { erstelleEditor } = await import('./editor.js?v=29');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -476,7 +481,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=28').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=29').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

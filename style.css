@@ -286,3 +286,5 @@ body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
 .runden.viele { gap: 6px; margin: 10px 0; } .runden.viele li { font-size: 13px; } .runden.viele strong { font-size: 15px; } .runden.viele .marke { width: 42px; height: 42px; margin-bottom: 4px; padding: 2px; border-width: 3px; border-radius: 10px; }
 @media (min-width: 601px) { .runden.viele { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .runden.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } .runden.viele li { font-size: 12px; hyphens: auto; } }
+.showliste { display: block; width: calc(100% - 24px); margin: 12px 12px 0; min-height: 52px; padding: 6px 12px; font: inherit; font-size: 18px; font-weight: 900; color: var(--tinte); background: #fff; border: 4px solid var(--tinte); border-radius: 10px; text-overflow: ellipsis; }
+@media (max-width: 600px) and (orientation: portrait), (orientation: landscape) and (max-height: 520px) { .showliste { margin-bottom: 14px; } }
