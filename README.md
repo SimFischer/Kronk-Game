@@ -80,6 +80,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `gefuehl.js` | Gefühle der Figuren: Angst, Schreck, Abschütteln, Freude |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
 | `oberflaechen.js` | Besondere Farben wie Lava, Eiskristall, Galaxie und Neon |
+| `zubehoer.js` | Weitere Hüte, Brillen und Rückenteile |
 | `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
 | `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum. Nachgebaut nach den Zeichnungen eines Kollegen, Verwendung mit seiner Erlaubnis |
 | `stil.js` | Namen und Preise der Accessoires, Nicknames |

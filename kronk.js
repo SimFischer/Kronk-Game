@@ -46,8 +46,9 @@ export function kronkform(stufe = 0) {
   const spitzen = stufe > 1 ? [] : [-0.04, 0.05, 0.14].map((z, i) => feder([0, -0.36 + i * 0.05, z], [0, -1, 0.4], 0.055, 0.2, ecken));
   const bein = new THREE.CylinderGeometry(0.042, 0.046, 0.34, Math.max(5, kugel / 2)); bein.translate(0, -0.24, 0);
   const zeh = (l, w, z) => { const g = new THREE.CapsuleGeometry(0.046, l, 2, Math.max(5, kugel / 2)); g.scale(1, 1, 0.75); g.rotateX(PI / 2); g.translate(0, 0, z); g.rotateY(w); g.translate(0, -0.422, 0); return g; };
+  const glied = (oben, lang) => { const g = new THREE.CylinderGeometry(0.044, 0.044, lang, Math.max(5, kugel / 2)); g.translate(0, oben - lang / 2, 0); return g; }, gelenkkugel = new THREE.SphereGeometry(0.046, 10, 8);
   const schnabel = l => { const g = new THREE.LatheGeometry([[0.11, 0], [0.1, 0.18], [0.072, 0.52], [0.05, 0.86], [0.032, 0.97], [0.001, 1]].map(([r, y]) => new THREE.Vector2(r, y * l)), Math.max(6, kugel)); g.rotateX(-PI / 2); g.scale(0.74, 1, 1); return g; };
-  return vorrat[stufe] = { leib, bauch, federn: federn.length ? verbinde(federn) : null, schopf: verbinde(schopf), schwanz: verbinde(schwanz), augen, pupillen, fluegel: verbinde([fluegel, ...spitzen]), bein: stufe > 1 ? new THREE.BoxGeometry(0.1, 0.46, 0.1).translate(0, -0.23, 0) : verbinde([bein, zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]), oben: schnabel(0.74), unten: schnabel(0.68) };
+  return vorrat[stufe] = { leib, bauch, federn: federn.length ? verbinde(federn) : null, schopf: verbinde(schopf), schwanz: verbinde(schwanz), augen, pupillen, fluegel: verbinde([fluegel, ...spitzen]), bein: stufe > 1 ? new THREE.BoxGeometry(0.1, 0.46, 0.1).translate(0, -0.23, 0) : verbinde([bein, zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]), ober: verbinde([glied(0, KNIE)]), unter: verbinde([gelenkkugel, glied(0, KNOECHEL)]), fuss: verbinde([zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]).translate(0, 0.422, 0), oben: schnabel(0.74), unten: schnabel(0.68) };
 }
 // Augen für drei Stimmungen: normal, weit (erschrocken: viel Weiß, kleine Pupillen) und froh (zwei lachende Bögen)
 const blicke = {};
@@ -61,6 +62,7 @@ export function gesicht(stufe, blick) {
     return { augen: verbinde(augen), pupillen: verbinde(pupillen) };
   })();
 }
+export const KNIE = 0.235, KNOECHEL = 0.187; // Länge von Ober- und Unterschenkel
 export const SCHNABEL = { oben: [0, 1.4, -0.27], unten: [0, 1.345, -0.265] };
 export const klappe = w => Math.max(0.09, Math.min(0.4, 0.05 + w * 0.15));
 export const SCHULTER = [0.315, 1.02, 0.05], HUEFTE = [0.15, 0.46, 0.05];

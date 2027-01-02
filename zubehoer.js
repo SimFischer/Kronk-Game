@@ -1,0 +1,135 @@
+// Zweite Lieferung für den Kleiderschrank: sechs Hüte, vierzehn Brillen, zwölf Rückenteile. Namen und Preise stehen in stil.js, die Werkzeuge kommen aus figur.js.
+export function erweitere({ HUETE, BRILLEN, RUECKEN }, w) {
+  const { THREE, teil, dreh, kugel, ring, dick, rohr, leinwand, verlauf, lack, sternform, stern2, fest, abgerundet, linse, buegel, steg, aufHaut, anschmiegen, umfang, AUGE, tuch, kragen, fluegel, mitUv, gurte, huckepack } = w, PI = Math.PI;
+  const durchsichtig = (farbe, wieviel, rau = 0.1) => new THREE.MeshStandardMaterial({ color: farbe, transparent: true, opacity: wieviel, roughness: rau, side: THREE.DoubleSide, depthWrite: false });
+  const leuchtend = farbe => new THREE.MeshBasicMaterial({ color: farbe, toneMapped: false });
+  const biege = (geo, fn) => { const p = geo.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); fn(v); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals(); return geo; };
+  const loch = (aussen, innen) => { aussen.holes.push(innen); return aussen; };
+  const gespiegelt = (f, s) => s > 0 ? f : new THREE.Shape(f.getPoints(14).map(p => new THREE.Vector2(-p.x, p.y)).reverse()); // damit das Licht auf beiden Gläsern gleich fällt
+  const gruppe = (g, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z); g.add(o); return o; };
+  const band = (g, farbe, h = 0.1, offen = 0.55) => teil(g, new THREE.CylinderGeometry(umfang(AUGE + h / 2) + 0.02, umfang(AUGE - h / 2) + 0.02, h, 40, 1, true, PI + offen, PI * 2 - offen * 2), farbe, 0, AUGE, 0);
+
+  Object.assign(HUETE, {
+    15(h) { // Bommelmütze mit Strickmuster
+      const bild = leinwand(512, 256, (k, b, t) => { ['#2f9df0', '#ffffff', '#e8344e', '#ffffff', '#2f9df0'].forEach((f, i) => { k.fillStyle = f; k.fillRect(0, i * t / 5, b, t / 5 + 1); }); k.strokeStyle = 'rgb(20 30 80 / .22)'; k.lineWidth = 3; for (let y = 0; y < t; y += 16) for (let x = 0; x < b; x += 16) { k.beginPath(); k.moveTo(x, y); k.lineTo(x + 8, y + 10); k.lineTo(x + 16, y); k.stroke(); } });
+      teil(h, dreh([[0.51, 0.02], [0.53, 0.12], [0.49, 0.32], [0.35, 0.49], [0.16, 0.56], [0.001, 0.57]], 26), lack(0, 0.9, bild), 0, 0, 0, true);
+      const rand = biege(ring(0.53, 0.085), v => { const r = Math.atan2(v.y, v.x); v.multiplyScalar(1 + Math.cos(r * 36) * 0.008); }); teil(h, rand, lack(0xffffff, 0.95), 0, 0.03, 0, true).rotation.x = PI / 2;
+      for (let i = 0; i < 26; i++) { const p = new THREE.Vector3(fest(i) - 0.5, fest(i * 3) - 0.42, fest(i * 7) - 0.5).normalize().multiplyScalar(0.11); teil(h, kugel(0.085, 8, 6), lack(0xffffff, 0.95), p.x, 0.68 + p.y, p.z); }
+    },
+    16(h) { // Cowboyhut
+      const leder = () => lack(0xa8652f, 0.7); teil(h, biege(dreh([[0.44, 0.08], [0.6, 0.05], [0.8, 0.07], [0.9, 0.1], [0.89, 0.125], [0.78, 0.1], [0.6, 0.085], [0.44, 0.12]], 30, 56), v => { const r = Math.hypot(v.x, v.z), s = v.x / r, a = Math.max(0, r - 0.5); v.y += a * s * s * 1.05 - a * (1 - s * s) * 0.18; v.x *= 1 - a * 0.22; v.z *= 1 + a * 0.12; }), leder(), 0, 0, 0, true);
+      teil(h, biege(dreh([[0.45, 0.08], [0.44, 0.25], [0.41, 0.5], [0.36, 0.62], [0.25, 0.66], [0.001, 0.66]], 34, 48), v => { const o = Math.max(0, v.y - 0.3) / 0.36; v.y -= o * Math.exp(-((v.x / 0.1) ** 2)) * 0.13; v.x *= 1 - o * 0.16 * (v.z < 0 ? 1.4 : 0.7); }), leder(), 0, 0, 0, true);
+      teil(h, dreh([[0.455, 0.1], [0.46, 0.13], [0.455, 0.2], [0.45, 0.22]], 10), 0x4a2510); const s = teil(h, dick(sternform(0.1), 0.02), 'gold', 0, 0.175, -0.475); s.rotation.x = 0.04;
+    },
+    17(h) { // Doktorhut
+      const stoff = () => lack(0x232646, 0.6); teil(h, dreh([[0.5, -0.02], [0.515, 0.08], [0.49, 0.24], [0.44, 0.36], [0.3, 0.4], [0.001, 0.41]], 22), stoff(), 0, 0, 0, true);
+      const b = teil(h, dick(abgerundet(1.12, 1.12, 0.03), 0.035, 0.015), stoff(), 0, 0.42, 0, true); b.rotation.set(-PI / 2, 0, PI / 4); teil(h, dreh([[0.518, -0.015], [0.525, 0.03], [0.522, 0.07]], 6), 0xffc81f); teil(h, kugel(0.05), 0xffc81f, 0, 0.46, 0).scale.y = 0.6;
+      teil(h, rohr([[0, 0.47, 0], [-0.25, 0.465, -0.2], [-0.5, 0.46, -0.38], [-0.58, 0.4, -0.44], [-0.59, 0.24, -0.45]], 0.016), 0xffc81f); teil(h, dreh([[0.001, 0.02], [0.04, 0], [0.045, -0.04], [0.035, -0.06], [0.06, -0.2], [0.001, -0.2]], 12, 14), 0xffc81f, -0.59, 0.22, -0.45, true);
+    },
+    18(h) { // Piratenhut mit Anker
+      const stoff = () => lack(0x262945, 0.65), krumm = (geo, s) => biege(geo, v => { const x = v.x; v.z += s * (x * x * 0.62 - 0.03 * v.y); }); teil(h, dreh([[0.5, -0.01], [0.515, 0.1], [0.46, 0.34], [0.3, 0.48], [0.001, 0.52]], 22), stoff(), 0, 0, 0, true);
+      const f = new THREE.Shape(); f.moveTo(-0.86, 0.1); f.bezierCurveTo(-0.5, -0.04, 0.5, -0.04, 0.86, 0.1); f.bezierCurveTo(0.84, 0.3, 0.52, 0.3, 0.36, 0.5); f.bezierCurveTo(0.2, 0.68, -0.2, 0.68, -0.36, 0.5); f.bezierCurveTo(-0.52, 0.3, -0.84, 0.3, -0.86, 0.1);
+      [-1, 1].forEach(s => { teil(h, krumm(dick(f, 0.04, 0.02), -s), stoff(), 0, 0, s * 0.5, true); const oben = f.getSpacedPoints(80).filter(q => q.y > 0.11); teil(h, rohr(oben.sort((a, b) => a.x - b.x).filter((_, i) => i % 3 === 0).map(q => [q.x, q.y, -s * (q.x * q.x * 0.62 - 0.03 * q.y)]), 0.026, 60), 0xffc81f, 0, 0, s * 0.5); });
+      const a = gruppe(h, 0, 0.3, -0.56); teil(a, rohr([[0, 0.12, 0], [0, 0, 0], [0, -0.13, 0]], 0.022), 0xffffff); teil(a, ring(0.04, 0.016), 0xffffff, 0, 0.16, 0); teil(a, rohr([[-0.08, 0.08, 0], [0, 0.08, 0], [0.08, 0.08, 0]], 0.018), 0xffffff); teil(a, rohr([[-0.14, -0.03, 0], [-0.1, -0.11, 0], [0, -0.145, 0], [0.1, -0.11, 0], [0.14, -0.03, 0]], 0.022), 0xffffff);
+      const feder = new THREE.Shape(); feder.moveTo(0, 0); feder.bezierCurveTo(0.2, 0.15, 0.24, 0.5, 0.02, 0.74); feder.bezierCurveTo(-0.14, 0.5, -0.16, 0.15, 0, 0); const e = teil(h, biege(dick(feder, 0.015, 0.012), v => { v.z += v.y * v.y * 0.5; }), 0xe8344e, 0.5, 0.2, 0.02, true); e.rotation.z = -0.55;
+    },
+    19(h) { // Badeente
+      const gelb = 0xffd21f, o = gruppe(h, 0, 0.44, 0.02), leib = teil(o, biege(kugel(0.34, 26, 18), v => { v.y = v.y * 0.72 + Math.max(0, v.z - 0.1) * 0.55; v.z *= 1.18; }), lack(gelb, 0.25), 0, 0, 0, true); leib.position.y = 0;
+      teil(o, kugel(0.215, 22, 16), lack(gelb, 0.25), 0, 0.33, -0.2, true); const s = teil(o, biege(kugel(0.12, 18, 12), v => { v.y = v.y * 0.36 + v.z * v.z * 0.6; v.x *= 0.95; }), lack(0xff7a1a, 0.3), 0, 0.3, -0.42); s.rotation.x = 0.1;
+      [-1, 1].forEach(x => { teil(o, kugel(0.034, 10, 8), 0x0d0d10, x * 0.1, 0.4, -0.375); const fl = teil(o, kugel(0.19, 16, 12), lack(0xffc20a, 0.25), x * 0.3, 0.05, 0.06); fl.scale.set(0.3, 0.62, 1); fl.rotation.x = -0.35; });
+    },
+    20(h) { // Ritterhelm, Visier hochgeklappt
+      teil(h, dreh([[0.53, -0.06], [0.545, 0.08], [0.5, 0.28], [0.35, 0.43], [0.16, 0.5], [0.001, 0.515]], 26), 'silber', 0, 0, 0, true); teil(h, ring(0.545, 0.035), 'gold', 0, -0.02, 0).rotation.x = PI / 2; teil(h, rohr([[0, 0.1, -0.55], [0, 0.32, -0.46], [0, 0.5, -0.2], [0, 0.535, 0], [0, 0.5, 0.2], [0, 0.32, 0.46], [0, 0.1, 0.55]], 0.03), 'gold');
+      const v = gruppe(h, 0, 0.1, 0); v.rotation.x = 0.62; const profil = [[0.575, -0.12], [0.64, 0], [0.63, 0.1], [0.575, 0.2]].map(p => new THREE.Vector2(...p)); teil(v, new THREE.LatheGeometry(new THREE.SplineCurve(profil).getPoints(14), 32, PI - 1.15, 2.3), 'silber', 0, 0, 0, true); for (let i = -3; i <= 3; i++) { const a = i * 0.24, t = teil(v, new THREE.BoxGeometry(0.035, 0.13, 0.03), 0x1b1d38, Math.sin(a) * 0.635, 0.04, -Math.cos(a) * 0.635); t.rotation.y = -a; } [-1, 1].forEach(s => teil(h, kugel(0.07), 'gold', s * 0.56, 0.1, 0));
+      for (let i = 0; i < 9; i++) { const a = -0.5 + i * 0.27, b = teil(h, kugel(0.15 - i * 0.006, 12, 9), lack(i % 2 ? 0xe8344e : 0xc81638, 0.9), 0, 0.46 + Math.cos(a) * 0.3 - i * 0.012, Math.sin(a) * 0.5 + 0.06, true); b.scale.set(0.62, 1.1, 1); }
+    }
+  });
+
+  const oval = (b, h) => { const f = new THREE.Shape(); f.absellipse(0, 0, b, h, 0, PI * 2); return f; };
+  Object.assign(BRILLEN, {
+    7(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.09); teil(o, dick(loch(abgerundet(0.35, 0.29, 0.06), abgerundet(0.24, 0.185, 0.035)), 0.03, 0.014), 0x1b1d38); teil(o, new THREE.ShapeGeometry(abgerundet(0.25, 0.2, 0.03)), durchsichtig(0xd8f4ff, 0.25)); }); steg(g, 0x1b1d38, 0.03, 0.03); buegel(g, 0x1b1d38); },
+    8(g) { // Pilotenbrille
+      const f = r => { const k = new THREE.Shape(); k.moveTo(-0.15 * r, 0.1 * r); k.quadraticCurveTo(0, 0.15 * r, 0.16 * r, 0.1 * r); k.quadraticCurveTo(0.2 * r, -0.04 * r, 0.1 * r, -0.15 * r); k.quadraticCurveTo(0, -0.19 * r, -0.1 * r, -0.12 * r); k.quadraticCurveTo(-0.18 * r, -0.03 * r, -0.15 * r, 0.1 * r); return k; };
+      [-1, 1].forEach(s => { const o = linse(g, s, 0.09); teil(o, dick(gespiegelt(f(1.22), -s), 0.015, 0.014), 'gold'); teil(o, dick(gespiegelt(f(1.06), -s), 0.012, 0.018), 'smaragd', 0, 0, -0.018); }); steg(g, 'gold', 0.08, 0.014); steg(g, 'gold', 0.02, 0.014); buegel(g, 'gold');
+    },
+    9(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.09); teil(o, dick(loch(abgerundet(0.38, 0.29, 0.03), abgerundet(0.27, 0.18, 0.015)), 0.02, 0.01), 0xffffff); teil(o, new THREE.ShapeGeometry(abgerundet(0.28, 0.19, 0.01)), durchsichtig(s < 0 ? 0xff2038 : 0x00b4ff, 0.72)); }); steg(g, 0xffffff, 0.06, 0.04); buegel(g, 0xffffff); },
+    10(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.07); teil(o, dick(oval(0.165, 0.12), 0.05, 0.03), 0x12b5e8); teil(o, kugel(0.13, 20, 14), 'saphir', 0, 0, -0.045).scale.set(1, 0.7, 0.28); }); steg(g, 0x12b5e8, 0, 0.022); band(g, 0xff7a1a, 0.07, 0.95); }, // Schwimmbrille
+    11(g) { // Katzenbrille
+      const f = r => { const k = new THREE.Shape(); k.moveTo(-0.15 * r, 0.05 * r); k.quadraticCurveTo(0.02 * r, 0.13 * r, 0.25 * r, 0.2 * r); k.quadraticCurveTo(0.21 * r, 0.02 * r, 0.14 * r, -0.07 * r); k.quadraticCurveTo(0.02 * r, -0.17 * r, -0.11 * r, -0.1 * r); k.quadraticCurveTo(-0.17 * r, -0.04 * r, -0.15 * r, 0.05 * r); return k; };
+      [-1, 1].forEach(s => { const o = linse(g, s, 0.09); teil(o, dick(gespiegelt(f(1.1), s), 0.02, 0.02), 0x8a2be0); teil(o, dick(gespiegelt(f(0.76), s), 0.015, 0.012), 'glas', 0, -0.005, -0.03); [[0.2, 0.165], [0.15, 0.125], [0.215, 0.11]].forEach(([x, y]) => teil(o, new THREE.OctahedronGeometry(0.022, 1), 'silber', s * x, y, -0.035)); }); steg(g, 0x8a2be0, 0.02); buegel(g, 0x8a2be0);
+    },
+    12(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.085); for (let i = 0; i < 8; i++) { const a = i * PI / 4, b = teil(o, kugel(0.07, 12, 8), i % 2 ? 0xffffff : 0xffb3d4, Math.sin(a) * 0.145, Math.cos(a) * 0.145, 0); b.scale.z = 0.4; } teil(o, ring(0.105, 0.02), 0xffd02e, 0, 0, -0.025); teil(o, kugel(0.1, 18, 12), 'glas', 0, 0, -0.01).scale.z = 0.3; }); steg(g, 0xffb3d4, 0.02); buegel(g, 0xffb3d4); }, // Blumenbrille
+    13(g) { // Heldenmaske: die Augen schauen hindurch
+      teil(g, biege(anschmiegen(1.15, 0.235, AUGE, 0.018, 0.02, { R: 12, W: 64 }), v => { const a = Math.abs(Math.atan2(v.x, -v.z)); v.y += Math.max(0, a - 0.6) * 0.12 - Math.exp(-((a / 0.16) ** 2)) * (v.y > AUGE ? 0.03 : -0.05); }), lack(0xe01f45, 0.45)); band(g, 0xe01f45, 0.08, 0.95); [-1, 1].forEach(s => { const b = teil(g, kugel(0.1, 12, 8), 0xe01f45, s * 0.1, AUGE - 0.02, umfang(AUGE) + 0.05); b.scale.set(1.1, 0.5, 0.4); b.rotation.z = s * 0.35; const e = teil(g, dick(abgerundet(0.07, 0.3, 0.03), 0.01, 0.008), 0xe01f45, s * 0.07, AUGE - 0.17, umfang(AUGE) + 0.05); e.rotation.z = s * 0.25; });
+    },
+    14(g) { // Augenklappe
+      const o = linse(g, 1, 0.085), f = new THREE.Shape(); f.moveTo(-0.16, 0.1); f.quadraticCurveTo(0, 0.17, 0.16, 0.1); f.quadraticCurveTo(0.17, -0.1, 0, -0.17); f.quadraticCurveTo(-0.17, -0.1, -0.16, 0.1); teil(o, dick(f, 0.03, 0.025), lack(0x1b1d38, 0.6)); teil(o, dick(sternform(0.06), 0.01, 0.006), 'silber', 0, -0.01, -0.045);
+      const um = (a, b) => rohr(Array.from({ length: 18 }, (_, i) => { const t = a + (b - a) * i / 17; return aufHaut(t, AUGE + 0.09 + 0.1 * Math.cos(t + 0.9), 0.022); }), 0.018, 60); teil(g, um(0.62, PI * 2 + 0.34), 0x1b1d38);
+    },
+    15(g) { const o = linse(g, 1, 0.08); teil(o, ring(0.165, 0.026), 'gold'); teil(o, new THREE.CircleGeometry(0.16, 28), durchsichtig(0xd8f4ff, 0.3)); teil(g, rohr([aufHaut(0.84, AUGE - 0.03, 0.1), aufHaut(1.02, 1.36, 0.07), aufHaut(1.05, 1.2, 0.08), aufHaut(0.9, 1.06, 0.07), aufHaut(0.62, 0.98, 0.05)], 0.012, 40), 'gold'); teil(g, kugel(0.035), 'gold', ...aufHaut(0.62, 0.98, 0.05)); }, // Monokel mit Kette
+    16(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.09); teil(o, dick(loch(abgerundet(0.36, 0.28, 0.09), abgerundet(0.28, 0.2, 0.06)), 0.03, 0.014), 0x8be31f); [-0.066, -0.022, 0.022, 0.066].forEach(y => teil(o, new THREE.BoxGeometry(0.29, 0.02, 0.045), 0x8be31f, 0, y, 0)); }); steg(g, 0x8be31f, 0.04, 0.028); buegel(g, 0x8be31f); }, // Rollobrille
+    17(g) { // Taucherbrille mit Schnorchel
+      const rand = (ab, r) => rohr(Array.from({ length: 41 }, (_, i) => { const a = i / 40 * PI * 2, h = x => Math.sign(x) * Math.abs(x) ** 0.7; return aufHaut(h(Math.cos(a)) * 0.9, AUGE + 0.01 + h(Math.sin(a)) * 0.17, ab); }), r, 90); teil(g, rand(0.07, 0.045), 0x1b1d38, 0, 0, 0, true); teil(g, rand(0.11, 0.022), 0xffc81f); teil(g, anschmiegen(0.92, 0.18, AUGE + 0.01, 0.09, 0.03), durchsichtig(0x8fe4ff, 0.34)); band(g, 0x1b1d38, 0.09, 0.95);
+      teil(g, rohr([[0.1, 1.33, -0.42], [0.3, 1.27, -0.36], [0.46, 1.27, -0.18], [0.5, 1.45, 0.04], [0.47, 1.75, 0.08], [0.45, 2.08, 0.06]], 0.045, 40), 0xff7a1a, 0, 0, 0, true); teil(g, new THREE.CylinderGeometry(0.056, 0.056, 0.14, 16), 0xffffff, 0.448, 2.05, 0.062);
+    },
+    18(g) { band(g, 0x6b3a1c, 0.13, 0.9); [-1, 1].forEach(s => { const o = linse(g, s, 0.08); teil(o, ring(0.155, 0.045), 0x6b3a1c); teil(o, ring(0.14, 0.03), 'gold', 0, 0, -0.045); teil(o, kugel(0.13, 20, 14), 'rubin', 0, 0, -0.03).scale.z = 0.28; for (let i = 0; i < 6; i++) teil(o, kugel(0.016, 8, 6), 'silber', Math.sin(i * PI / 3) * 0.16, Math.cos(i * PI / 3) * 0.16, -0.05); }); steg(g, 0x6b3a1c, 0, 0.032); }, // Fliegerbrille
+    19(g) { // Spiralbrille, die Scheiben drehen sich
+      [-1, 1].forEach(s => { const o = linse(g, s, 0.095), bild = leinwand(256, 256, k => { k.fillStyle = '#fff'; k.fillRect(0, 0, 256, 256); k.strokeStyle = '#e6127a'; k.lineWidth = 17; k.beginPath(); for (let i = 0; i < 260; i++) { const a = i * 0.1, r = i * 0.52; k.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } k.stroke(); }); teil(o, ring(0.165, 0.03), 0x8a2be0); const m = teil(o, new THREE.CircleGeometry(0.155, 32), lack(0, 0.3, bild), 0, 0, -0.015); m.rotation.y = PI; m.onBeforeRender = () => { m.rotation.z = s * performance.now() * 0.004 % 6.283; }; }); steg(g, 0x8a2be0, 0.02, 0.026); buegel(g, 0x8a2be0);
+    },
+    20(g) { // Laservisier
+      teil(g, anschmiegen(1.02, 0.15, AUGE, 0.06, 0.05), 'glas', 0, 0, 0, true); const l = teil(g, anschmiegen(0.9, 0.05, AUGE + 0.01, 0.135, 0.03), leuchtend(0x2ff3ff)), a = new THREE.Color(0x2ff3ff), b = new THREE.Color(0xff3df0); l.onBeforeRender = () => { l.material.color.copy(a).lerp(b, 0.5 + Math.sin(performance.now() * 0.0025) * 0.5); }; band(g, 0x1b1d38, 0.11, 0.95); [-1, 1].forEach(s => teil(g, kugel(0.07, 14, 10), 'silber', ...aufHaut(s * 1.08, AUGE, 0.05)).scale.x = 0.6);
+    }
+  });
+
+  Object.assign(RUECKEN, {
+    9(g) { // Bienenflügel, durchsichtig und schnell
+      const f = new THREE.Shape(); f.moveTo(0, 0.02); f.bezierCurveTo(0.2, 0.55, 0.75, 0.95, 0.98, 0.72); f.bezierCurveTo(1.12, 0.45, 0.6, 0.08, 0.3, 0); f.bezierCurveTo(0.7, -0.05, 0.85, -0.4, 0.62, -0.48); f.bezierCurveTo(0.38, -0.52, 0.08, -0.2, 0, -0.06);
+      const bild = leinwand(256, 256, (k, n) => { k.fillStyle = '#dff6ff'; k.fillRect(0, 0, n, n); k.strokeStyle = '#4aa6d8'; k.lineWidth = 4; [[230, 20], [210, 60], [150, 20], [190, 190], [130, 210]].forEach(([x, y]) => { k.beginPath(); k.moveTo(0, 128); k.quadraticCurveTo(x * 0.5, (y + 128) / 2 - 14, x, y); k.stroke(); }); });
+      fluegel(g, mitUv(dick(f, 0.008, 0.012), 1.1, 1.6), new THREE.MeshStandardMaterial({ map: bild, transparent: true, opacity: 0.72, roughness: 0.15, side: THREE.DoubleSide }), { schlag: 0.3, grund: 0.3, tempo: 0.035 }); teil(g, new THREE.CapsuleGeometry(0.06, 0.2, 6, 12), 0x3a2a12, 0, 1, 0.45);
+    },
+    10(g) { // Schwanenflügel
+      const f = new THREE.Shape(); f.moveTo(0, 0.05); f.bezierCurveTo(0.15, 0.55, 0.6, 0.85, 1.12, 0.78); [[1.2, 0.5, 0.98, 0.42], [1.1, 0.14, 0.84, 0.14], [0.92, -0.14, 0.66, -0.08], [0.72, -0.36, 0.46, -0.24], [0.48, -0.5, 0.24, -0.34], [0.12, -0.5, 0, -0.26]].forEach(p => f.quadraticCurveTo(...p));
+      const bild = leinwand(512, 512, (k, n) => { const v = k.createLinearGradient(0, 0, n, n); v.addColorStop(0, '#ffffff'); v.addColorStop(1, '#d6e6ff'); k.fillStyle = v; k.fillRect(0, 0, n, n); k.strokeStyle = '#9fbce6'; k.lineWidth = 6; for (let r = 0; r < 3; r++) for (let i = 0; i < 9; i++) { k.beginPath(); k.arc(40 + i * 56 + r * 22, 150 + r * 80 - i * 9, 34, 0.2, PI - 0.2); k.stroke(); } });
+      fluegel(g, mitUv(dick(f, 0.035, 0.025), 1.2, 1.5), lack(0, 0.75, bild), { schlag: 0.22, grund: 0.32, tempo: 0.004 });
+    },
+    11(g) { // Schildkrötenpanzer
+      gurte(g, 0.035); g = huckepack(g); const bild = leinwand(768, 256, (k, b, t) => { k.fillStyle = '#2f9d4f'; k.fillRect(0, 0, b, t); k.fillStyle = '#63cf6a'; k.fillRect(0, 0, b, 58); for (let i = 0; i < 6; i++) { k.beginPath(); k.moveTo(i * 128 + 14, 76); k.lineTo(i * 128 + 114, 76); k.lineTo(i * 128 + 120, 158); k.lineTo(i * 128 + 8, 158); k.fill(); } for (let i = 0; i < 12; i++) k.fillRect(i * 64 + 7, 174, 50, 50); });
+      const s = teil(g, dreh([[0.5, 0], [0.49, 0.1], [0.4, 0.24], [0.24, 0.33], [0.001, 0.36]], 24, 42), lack(0, 0.35, bild), 0, 0.92, 0.5, true); s.rotation.x = PI / 2; s.scale.set(0.95, 1, 1.15); const r = teil(g, ring(0.5, 0.06), 0xf2d38a, 0, 0.92, 0.51, true); r.scale.set(0.95, 1.15, 1);
+    },
+    12(g) { // Aufziehschlüssel
+      const o = gruppe(g, 0, 0.95, 0.5); teil(o, new THREE.CylinderGeometry(0.11, 0.13, 0.08, 20), 'silber', 0, 0, 0).rotation.x = PI / 2; const d = gruppe(o, 0, 0, 0); teil(d, new THREE.CylinderGeometry(0.045, 0.045, 0.42, 14), 'gold', 0, 0, 0.2).rotation.x = PI / 2;
+      const m = teil(d, kugel(0.085), 'gold', 0, 0, 0.42); [-1, 1].forEach(s => teil(d, ring(0.17, 0.055), 'gold', s * 0.25, 0, 0.42, true)); m.onBeforeRender = () => { d.rotation.z = -performance.now() * 0.0022 % 6.283; };
+    },
+    13(g) { // Luftballons
+      gurte(g, 0.03); [[0xe8344e, -0.42, 2.02, 0.62], [0xffd02e, 0.02, 2.22, 0.72], [0x2f9df0, 0.44, 2.06, 0.6], [0x35c987, -0.22, 1.76, 0.86], [0xff6fb5, 0.24, 1.74, 0.88]].forEach(([f, x, y, z], i) => { const o = gruppe(g, 0, 0.95, 0.46), b = gruppe(o, x, y - 0.95, z - 0.46); const m = teil(b, biege(kugel(0.2, 20, 16), v => { v.y *= 1.16; if (v.y < 0) { const t = 1 + v.y * 1.1; v.x *= t; v.z *= t; } }), lack(f, 0.18), 0, 0, 0, true); teil(b, new THREE.ConeGeometry(0.035, 0.05, 10), f, 0, -0.245, 0); teil(o, rohr([[0, 0, 0], [x * 0.4, (y - 0.95) * 0.4, (z - 0.46) * 0.8], [x, y - 1.2, z - 0.46]], 0.008, 16), 0xffffff); m.onBeforeRender = () => { const t = performance.now() * 0.0016 + i * 1.7; o.rotation.set(Math.sin(t * 0.8) * 0.05, 0, Math.sin(t) * 0.07); }; });
+    },
+    14(g) { // Köcher voller Buntstifte
+      gurte(g, 0.035); g = huckepack(g); const o = gruppe(g, 0, 0.9, 0.68); o.rotation.z = -0.3; teil(o, dreh([[0.001, -0.42], [0.2, -0.42], [0.235, -0.38], [0.25, 0.3], [0.275, 0.33], [0.25, 0.36], [0.22, 0.3]], 30, 28), 0x1b5fd9, 0, 0, 0, true); [-0.25, 0.12].forEach(y => teil(o, ring(0.245, 0.022), 0xffd02e, 0, y, 0).rotation.x = PI / 2); const s = teil(o, dick(sternform(0.11), 0.02), 0xffffff, 0, -0.06, 0.25); s.rotation.z = 0.1;
+      [[0xe8344e, -0.1, -0.05, 0.86], [0x35c987, 0.1, -0.06, 0.76], [0xffb01f, 0, 0.1, 0.9], [0x8a4fe0, -0.11, 0.09, 0.68], [0xff6fb5, 0.12, 0.08, 0.66]].forEach(([f, x, z, h]) => { const p = gruppe(o, x, 0, z); p.rotation.set(z * 0.9, 0, -x * 0.9); teil(p, new THREE.CylinderGeometry(0.07, 0.07, h, 6), f, 0, h / 2 - 0.05, 0, true); teil(p, new THREE.CylinderGeometry(0.026, 0.07, 0.12, 6), 0xf4d3a0, 0, h + 0.01, 0); teil(p, new THREE.ConeGeometry(0.027, 0.055, 6), f, 0, h + 0.095, 0); });
+    },
+    15(g) { // Gitarre
+      teil(g, rohr([2.7, 2.1, 1.5, 0.9, 0.3, -0.3, -0.9, -1.6, -2.3].map((a, i) => aufHaut(a, 1.12 - i * 0.055, 0.02)), 0.03, 60), 0x2b2f55); g = huckepack(g); const o = gruppe(g, 0.05, 0.84, 0.58); o.rotation.z = 0.55; o.scale.setScalar(0.95);
+      const f = new THREE.Shape(); f.moveTo(0, -0.42); f.bezierCurveTo(0.5, -0.42, 0.44, 0.02, 0.24, 0.06); f.bezierCurveTo(0.34, 0.3, 0.16, 0.38, 0, 0.36); f.bezierCurveTo(-0.16, 0.38, -0.34, 0.3, -0.24, 0.06); f.bezierCurveTo(-0.44, 0.02, -0.5, -0.42, 0, -0.42); teil(o, dick(f, 0.14, 0.025), lack(0xe8862e, 0.25), 0, 0, 0, true); teil(o, dick(f, 0.01, 0.01), lack(0xffc47a, 0.3), 0, 0, 0.1).scale.setScalar(0.9);
+      teil(o, new THREE.CylinderGeometry(0.1, 0.1, 0.01, 24), 0x3a1c08, 0, 0.03, 0.118).rotation.x = PI / 2; teil(o, ring(0.11, 0.014), 0xffffff, 0, 0.03, 0.12); teil(o, new THREE.BoxGeometry(0.2, 0.05, 0.03), 0x5a2c10, 0, -0.22, 0.125); teil(o, new THREE.BoxGeometry(0.095, 0.72, 0.05), 0x5a2c10, 0, 0.68, 0.09, true); teil(o, dick(abgerundet(0.17, 0.24, 0.04), 0.04, 0.01), 0x5a2c10, 0, 1.13, 0.085, true); [-1, 1].forEach(s => [1.06, 1.13, 1.2].forEach(y => teil(o, kugel(0.024, 8, 6), 'silber', s * 0.115, y, 0.085))); [-0.027, 0, 0.027].forEach(x => teil(o, new THREE.BoxGeometry(0.007, 1.28, 0.007), 0xffffff, x, 0.42, 0.137));
+    },
+    16(g) { // Surfbrett
+      gurte(g, 0.035); const f = new THREE.Shape(); f.moveTo(0, -0.86); f.bezierCurveTo(0.34, -0.8, 0.4, 0.4, 0, 1.0); f.bezierCurveTo(-0.4, 0.4, -0.34, -0.8, 0, -0.86); const bild = leinwand(256, 512, (k, b, t) => { const v = k.createLinearGradient(0, 0, 0, t); v.addColorStop(0, '#ffd02e'); v.addColorStop(0.5, '#ff7a3d'); v.addColorStop(1, '#e6127a'); k.fillStyle = v; k.fillRect(0, 0, b, t); k.fillStyle = '#fff'; k.fillRect(b / 2 - 7, 0, 14, t); [[0, 190], [0, 330]].forEach(([, y]) => { k.beginPath(); k.moveTo(0, y); k.quadraticCurveTo(b / 2, y - 70, b, y); k.lineTo(b, y + 26); k.quadraticCurveTo(b / 2, y - 44, 0, y + 26); k.fill(); }); });
+      const geo = dick(f, 0.03, 0.03), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 0.66, (p.getY(i) + 0.88) / 1.9); const o = gruppe(g, 0, 1.1, 0.68); o.rotation.set(0.06, 0, -0.16); teil(o, biege(geo, v => { v.z -= Math.max(0, v.y - 0.3) ** 2 * 0.25; }), lack(0, 0.22, bild), 0, 0, 0, true); const fin = new THREE.Shape(); fin.moveTo(-0.1, 0); fin.quadraticCurveTo(-0.06, 0.16, -0.14, 0.24); fin.quadraticCurveTo(0.12, 0.2, 0.12, 0); const q = teil(o, dick(fin, 0.015, 0.008), 0x1b1d38, 0, -0.6, 0.05); q.rotation.set(PI / 2, 0, PI / 2);
+    },
+    17(g) { // Tauchflaschen
+      gurte(g, 0.035); g = huckepack(g); teil(g, dick(abgerundet(0.34, 0.5, 0.08), 0.1, 0.03), 0x2b2f55, 0, 0.95, 0.56); [-1, 1].forEach(s => { const o = gruppe(g, s * 0.19, 0.92, 0.74); teil(o, new THREE.CapsuleGeometry(0.17, 0.5, 8, 22), lack(0xffc81f, 0.25), 0, 0, 0, true); [-0.14, 0.14].forEach(y => teil(o, ring(0.172, 0.02), 0x2b2f55, 0, y, 0).rotation.x = PI / 2); teil(o, new THREE.CylinderGeometry(0.05, 0.05, 0.1, 12), 'silber', 0, 0.45, 0); }); teil(g, rohr([[-0.19, 1.4, 0.74], [0, 1.43, 0.74], [0.19, 1.4, 0.74]], 0.03), 'silber'); teil(g, kugel(0.06), 0xe8344e, 0, 1.44, 0.74); teil(g, rohr([[0, 1.42, 0.74], [0.3, 1.36, 0.6], [0.42, 1.14, 0.28], [0.42, 0.98, 0.02]], 0.025, 30), 0x1b1d38);
+    },
+    18(g) { // Teddy im Rucksack
+      gurte(g, 0.035); g = huckepack(g); const braun = 0xb9743a, hell = 0xf2cf9c, fell = f => lack(f, 0.95); teil(g, dick(abgerundet(0.6, 0.5, 0.16), 0.24, 0.05), 0x35a7e0, 0, 0.82, 0.66, true); teil(g, dick(abgerundet(0.4, 0.22, 0.07), 0.05, 0.03), 0xffffff, 0, 0.74, 0.84); teil(g, dick(sternform(0.07), 0.01, 0.01), 0xffd02e, 0, 0.74, 0.9);
+      const k = gruppe(g, 0, 1.3, 0.68); k.rotation.z = -0.12; teil(k, kugel(0.25, 22, 16), fell(braun), 0, 0, 0, true).scale.set(1.08, 0.95, 0.95); [-1, 1].forEach(s => { teil(k, kugel(0.095, 14, 10), fell(braun), s * 0.2, 0.19, 0, true); teil(k, kugel(0.06, 12, 8), fell(hell), s * 0.2, 0.19, 0.055); teil(k, kugel(0.03, 10, 8), 0x0d0d10, s * 0.095, 0.05, 0.225); teil(g, kugel(0.09, 12, 10), fell(braun), s * 0.22, 1.1, 0.86, true).scale.set(0.85, 1.2, 0.8); }); teil(k, kugel(0.11, 16, 12), fell(hell), 0, -0.05, 0.2).scale.set(1.1, 0.8, 0.8); teil(k, kugel(0.035, 10, 8), 0x3a1c08, 0, -0.01, 0.285).scale.set(1.3, 0.9, 0.7);
+    },
+    19(g) { // Pfauenrad
+      const n = 11, R = 1.12, f = new THREE.Shape(), weit = 1.45; f.moveTo(0, 0); for (let i = 0; i < n; i++) { const a = -weit + i * 2 * weit / n, b = a + 2 * weit / n, m = (a + b) / 2; if (!i) f.lineTo(Math.sin(a) * R, Math.cos(a) * R); f.quadraticCurveTo(Math.sin(m) * R * 1.2, Math.cos(m) * R * 1.2, Math.sin(b) * R, Math.cos(b) * R); }
+      const bild = leinwand(1024, 512, (k, b) => { const M = b / 2, r0 = b / 2.6, v = k.createRadialGradient(M, 500, 20, M, 500, 470); v.addColorStop(0, '#0b4f8a'); v.addColorStop(0.45, '#0fa37a'); v.addColorStop(1, '#5fd04a'); k.fillStyle = v; k.fillRect(0, 0, b, 512); for (let i = 0; i < n; i++) { const a = -weit + (i + 0.5) * 2 * weit / n; k.save(); k.translate(M, 500); k.rotate(a); k.strokeStyle = 'rgb(6 60 60 / .55)'; k.lineWidth = 5; k.beginPath(); k.moveTo(0, -40); k.lineTo(0, -r0 * 0.86); k.stroke(); for (let j = 3; j < 10; j++) { k.lineWidth = 2.5; k.beginPath(); k.moveTo(-j * 4.4, -j * 36 - 20); k.lineTo(0, -j * 36); k.lineTo(j * 4.4, -j * 36 - 20); k.stroke(); } [['#ffc81f', 42, 52], ['#1fc4bd', 32, 41], ['#1b2f9c', 20, 27]].forEach(([c, x, y], q) => { k.fillStyle = c; k.beginPath(); k.ellipse(0, -r0 + q * 5, x, y, 0, 0, 7); k.fill(); }); k.restore(); } });
+      const geo = dick(f, 0.02, 0.014), p = geo.attributes.position, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / 2.6, (12 + p.getY(i) * 1024 / 2.6) / 512); const m = teil(g, biege(geo, v => { v.z += Math.hypot(v.x, v.y) * 0.14; }), lack(0, 0.45, bild), 0, 0.72, 0.5, true); m.rotation.x = 0.1; m.onBeforeRender = () => { m.rotation.z = Math.sin(performance.now() * 0.0018) * 0.03; };
+    },
+    20(g) { // Galaxie-Umhang
+      tuch(g, { breite: 1.35, weit: 0.38, bild: verlauf('#2a1470', '#0a1238', (k, n) => { [['#c03aa8', 150, 170, 150], ['#1d6fe0', 380, 300, 170], ['#8a2be0', 260, 420, 140]].forEach(([c, x, y, r]) => { const v = k.createRadialGradient(x, y, 0, x, y, r); v.addColorStop(0, c); v.addColorStop(1, 'rgb(0 0 0 / 0)'); k.globalAlpha = 0.75; k.fillStyle = v; k.fillRect(0, 0, n, n); }); for (let i = 0; i < 120; i++) { k.globalAlpha = 0.5 + fest(i) * 0.5; k.fillStyle = i % 6 ? '#fff' : '#ffe38a'; k.beginPath(); k.arc(fest(i * 3) * n, fest(i * 11) * n, 1 + fest(i * 5) * 2.6, 0, 7); k.fill(); } k.globalAlpha = 1; k.fillStyle = '#fff3b0'; for (let i = 0; i < 9; i++) stern2(k, 40 + i * 54, 70 + fest(i * 17) * 370, 11 + fest(i) * 8); k.fillStyle = '#7ff0ff'; k.fillRect(0, n - 18, n, 8); }) }); kragen(g, 0x3c1f9a, 'saphir');
+    }
+  });
+}

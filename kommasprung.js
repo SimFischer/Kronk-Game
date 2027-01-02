@@ -1,7 +1,7 @@
 // Kommasprung: Ein Satz liegt als Steg aus Wörtern auf dem Wasser. An jedem Übergang heißt es „Weiter“ oder „Komma“.
 // Bei Wörtern mit zwei Schreibungen, zum Beispiel das und dass, wird zusätzlich die richtige gewählt.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=31';
+import { FARBEN } from './welt.js?v=32';
 
 export function kommasprung({ welt, bewege, warte, stelle, springe, renne, falle, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, WY = welt.WASSER_Y, { lage, sammler, netz } = welt, kasten = (b, h, t) => new THREE.BoxGeometry(b, h, t);

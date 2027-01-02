@@ -1,10 +1,10 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=31';
-import { erstelleGefuehle } from './gefuehl.js?v=31';
-import { hautzeit } from './oberflaechen.js?v=31';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=31';
-import { verschmelze } from './modelle.js?v=31';
+import { baueFigur, zieheAn, juble } from './figur.js?v=32';
+import { erstelleGefuehle } from './gefuehl.js?v=32';
+import { hautzeit } from './oberflaechen.js?v=32';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=32';
+import { verschmelze } from './modelle.js?v=32';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -442,7 +442,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   const bilder = new Map(), atelier = new THREE.Scene(), linse = new THREE.PerspectiveCamera(20, 1, 0.1, 50), BILD = 168;
   atelier.add(new THREE.HemisphereLight(0xf4fbff, 0x8fb4d8, 2.3)); { const l = new THREE.DirectionalLight(0xfff2dd, 2.5); l.position.set(-3, 6, -7).multiplyScalar(-1).setY(6); atelier.add(l); }
   const SICHT = { voll: [1.02, 2.3, 0.5], muster: [1.02, 2.1, 0.6], kopf: [1.72, 1.75, 0.45], brille: [1.5, 1.3, 0.35], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35], pose: [1.2, 2.75, 0.5] };
-  const MOMENT = [[0.17, 1.95], [0.14, 2.2], [0.5, 1.6], [0.15, 2.65], [0.5, 1.2], [0.19, 1.3], [0.17, 0.9], [0.25, 2.3], [0.3, 1], [0.25, 1.15], [0.3, 1.1], [0.25, 0.7], [0.5, 0.8], [0.07, 1.45], [0.4, 2.3]]; // der schönste Augenblick jeder Jubelpose und seine Höhe
+  const MOMENT = [[0.17, 1.95], [0.14, 2.2], [0.5, 1.6], [0.15, 2.65], [0.5, 1.2], [0.19, 1.3], [0.26, 1], [0.25, 2.3], [0.3, 1], [0.25, 1.15], [0.3, 1.1], [0.5, 0.75], [0.5, 0.8], [0.07, 1.45], [0.4, 2.3]]; // der schönste Augenblick jeder Jubelpose und seine Höhe
   const wartend = [];
   function portraet(stil, art = 'liste', grund = '#d5ecff') {
     const b = document.createElement('canvas'), k = [stil.join(), art, grund].join('/'), da = bilder.get(k); b.width = b.height = BILD; b.className = 'bildchen'; b.setAttribute('aria-hidden', 'true');
