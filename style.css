@@ -112,6 +112,7 @@ button.schlicht { --f: var(--blau); }
 .strecke li, .runden li { font-size: 16px; line-height: 1.15; font-weight: 900; text-align: center; }
 .marke { display: block; width: 78px; height: 78px; margin: 0 auto 8px; padding: 4px; border: 4px solid var(--weiss); border-radius: 15px; background: var(--zacken), var(--farbe); box-shadow: 4px 4px 0 var(--tinte); }
 .strecke.lang { grid-template-columns: repeat(3, minmax(0, 1fr)); } .strecke.lang li { font-size: 14px; } .strecke.lang .marke { width: 64px; height: 64px; }
+.strecke.viele { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; padding: 12px 6px 10px; } .strecke.viele li { font-size: 11px; letter-spacing: -.02em; hyphens: auto; min-width: 0; } .strecke.viele .marke { width: 46px; height: 46px; margin-bottom: 4px; padding: 2px; border-width: 3px; border-radius: 12px; }
 #spielen { grid-area: los; width: calc(100% + 16px); font-size: clamp(38px, 5vw, 58px); line-height: 1; padding: 20px 30px 22px 20px; text-transform: uppercase; text-shadow: 4px 4px 0 var(--tinte); animation: locken 1.8s ease-in-out infinite; }
 #spielen::before { border-width: 6px; background: var(--zacken), var(--pink); }
 #spielen:active { animation: none; }
@@ -278,6 +279,10 @@ body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
 }
 #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
 #pult.mehrere > .chips button { font-size: 13px; padding: 4px; white-space: nowrap; }
-#pult.mehrere > .chips button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
+#pult.mehrere > .chips button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 @media (max-width: 600px), (max-height: 520px) { #pult.mehrere > .chips { gap: 6px; } #pult.mehrere > .chips button { font-size: 13px; } }
 @media (orientation: landscape) and (max-height: 520px) { #pult.mehrere .strecke { display: none; } #pult.mehrere > .chips { padding-bottom: 12px; } }
+/* Große Shows mit mehr als sechs Runden */
+.runden.viele { gap: 6px; margin: 10px 0; } .runden.viele li { font-size: 13px; } .runden.viele strong { font-size: 15px; } .runden.viele .marke { width: 42px; height: 42px; margin-bottom: 4px; padding: 2px; border-width: 3px; border-radius: 10px; }
+@media (min-width: 601px) { .runden.viele { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .runden.viele { grid-template-columns: repeat(3, minmax(0, 1fr)); } .runden.viele li { font-size: 12px; hyphens: auto; } }

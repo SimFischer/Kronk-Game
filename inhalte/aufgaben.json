@@ -109,10 +109,10 @@
           "aufgaben": 6
         },
         {
-          "spiel": "komma",
+          "spiel": "steine",
           "thema": "kommas-oberstufe",
           "level": 2,
-          "aufgaben": 3
+          "aufgaben": 6
         },
         {
           "spiel": "jagd",
@@ -247,6 +247,81 @@
           "spiel": "krone",
           "thema": "stilmittel-oberstufe",
           "level": 0,
+          "aufgaben": 4
+        }
+      ]
+    },
+    {
+      "id": "grosse-grammatik-show",
+      "fach": "Deutsch",
+      "jahrgang": "Oberstufe",
+      "titel": "Große Grammatik-Show",
+      "beschreibung": "",
+      "runden": [
+        {
+          "spiel": "bruecke",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "komma",
+          "thema": "kommas-oberstufe",
+          "level": 1,
+          "aufgaben": 2
+        },
+        {
+          "spiel": "turm",
+          "thema": "das-dass-oberstufe",
+          "level": 1,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "jagd",
+          "thema": "stilmittel-oberstufe",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "tueren",
+          "thema": "kommas-oberstufe",
+          "level": 2,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "licht",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 3,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "bauen",
+          "thema": "satzlogik-oberstufe",
+          "level": 0,
+          "aufgaben": 2
+        },
+        {
+          "spiel": "inseln",
+          "thema": "das-dass-oberstufe",
+          "level": 2,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "irrgarten",
+          "thema": "stilmittel-oberstufe",
+          "level": 0,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "steine",
+          "thema": "satzlogik-oberstufe",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "krone",
+          "thema": "rechtschreibung-oberstufe",
+          "level": 2,
           "aufgaben": 4
         }
       ]

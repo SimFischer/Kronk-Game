@@ -1,6 +1,6 @@
 // Live-Strecke fürs Smartboard: Alle Figuren der Klasse laufen von links nach rechts durch die Runden der Show.
 import * as THREE from './vendor/three.module.js';
-import { juble } from './figur.js?v=26';
+import { juble } from './figur.js?v=27';
 
 const SCHRIFT = 'ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif';
 const klemme = (x, a, b) => Math.max(a, Math.min(b, x)), Y = 16, LANG = 38, LINKS = -17; // hoch über der Lagune, damit keine Insel im Weg steht
@@ -25,7 +25,8 @@ export function erstelleStrecke(welt) {
     s.form(kasten(6.4, 0.6, tief), 0xffc81f, lage(LINKS - 3.2, Y - 0.3, 0)); s.form(kasten(5, 0.6, tief), 0xffc81f, lage(LINKS + LANG + 2.5, Y - 0.3, 0)); // Start und Ziel
     for (let i = 0; i < runden; i++) {
       const x = LINKS + feld * (i + 0.5); s.form(kasten(feld, 0.6, tief), FELDER[i % 6], lage(x, Y - 0.3, 0)); s.form(kasten(0.16, 0.04, tief), 0xffffff, lage(x - feld / 2, Y + 0.01, 0));
-      const sch = welt.schild(Math.min(feld - 0.4, 6.6), 1.5); sch.position.set(x, Y + 0.95, -tief / 2 - 0.3); sch.rotation.x = -0.55; sch.setze(spiele[i]); g.add(sch);
+      const eng = runden > 7, hoch = eng && i % 2; // Bei vielen Runden stehen die Schilder in zwei Reihen
+      const sch = welt.schild(Math.min(eng ? feld * 2 - 0.4 : feld - 0.4, 6.6), 1.5); sch.position.set(x, Y + 0.95 + (hoch ? 0.75 : 0), -tief / 2 - 0.3 - (hoch ? 1.55 : 0)); sch.rotation.x = -0.55; sch.setze(spiele[i]); g.add(sch);
     }
     for (let j = 0; j < Math.floor(tief / 0.7); j++) for (let k = 0; k < 2; k++) s.form(kasten(0.6, 0.05, 0.7), (j + k) % 2 ? 0x17182e : 0xffffff, lage(LINKS + LANG + 0.3 + k * 0.6, Y + 0.01, -tief / 2 + 0.35 + j * 0.7)); // Ziellinie
     [-1, 1].forEach(r => s.form(new THREE.CapsuleGeometry(0.28, LANG + 11, 4, 10).rotateZ(Math.PI / 2), 0xffffff, lage(LINKS + LANG / 2 - 0.7, Y, r * tief / 2)));

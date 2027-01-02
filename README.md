@@ -21,6 +21,7 @@ Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Auf
 Alle nutzen denselben Link und wählen Fach und Klasse. Direktlinks zeigen nur eine Show oder ein Thema:
 
 - https://simfischer.github.io/Kronk-Game/#grammatik-show
+- https://simfischer.github.io/Kronk-Game/#grosse-grammatik-show (Oberstufe, alle elf Spiele)
 - https://simfischer.github.io/Kronk-Game/#praeteritum
 - https://simfischer.github.io/Kronk-Game/#das-oder-dass
 
