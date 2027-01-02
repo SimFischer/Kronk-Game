@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=35';
-import { erstelleSpiele } from './spiele.js?v=35';
-import { NESTFARBEN } from './eierjagd.js?v=35';
-import { erstelleRaum } from './raum.js?v=35';
-import { juble } from './figur.js?v=35';
-import { ladeModelle, hole } from './modelle.js?v=35';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=35';
+import { erstelleWelt } from './welt.js?v=36';
+import { erstelleSpiele } from './spiele.js?v=36';
+import { NESTFARBEN } from './eierjagd.js?v=36';
+import { erstelleRaum } from './raum.js?v=36';
+import { juble } from './figur.js?v=36';
+import { ladeModelle, hole } from './modelle.js?v=36';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, textWorte, SPIELE } from './aufgaben.js?v=36';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -44,6 +44,9 @@ const ZEICHEN = {
   zeit: ['#12b5a6', '<path d="M5 47h54" stroke="#1c2350" stroke-width="5" stroke-linecap="round"/><path d="M6 40h12v14H6zm40 0h12v14H46z" fill="#fff" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M25 40h14v14H25z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 3"/><circle cx="32" cy="19" r="13" fill="#ffd02e" stroke="#1c2350" stroke-width="3"/><path d="M32 11v8l6 4" fill="none" stroke="#1c2350" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'],
   kipp: ['#f2609a', '<path d="M32 36 20 58h24z" fill="#ffd02e" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><g transform="rotate(-16 32 32)"><ellipse cx="32" cy="34" rx="27" ry="10" fill="#5a33b0" stroke="#1c2350" stroke-width="3"/><path d="M32 20a27 10 0 0 0 0 20z" fill="#2f9df0"/><path d="M32 20a27 10 0 0 1 0 20z" fill="#fff"/><ellipse cx="32" cy="30" rx="27" ry="10" fill="none" stroke="#1c2350" stroke-width="3"/></g><path d="m8 15 8 6m-2-13 5 8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>'],
   nebel: ['#6f86c9', '<path d="M15 52V28a17 17 0 0 1 34 0v24z" fill="#7a4ad8" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M23 52V29a9 9 0 0 1 18 0v23z" fill="#e9edff" stroke="#1c2350" stroke-width="3"/><path d="M29 32a3.5 3.5 0 1 1 5 3c-1.6.8-2 1.6-2 3.4" fill="none" stroke="#1c2350" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="43" r="1.9" fill="#1c2350"/><path d="M5 49h26m6 0h22M10 57h20m7 0h15" stroke="#fff" stroke-width="5" stroke-linecap="round"/>'],
+  schleuse: ['#2f7df0', '<path d="M6 12h52v20H6z" fill="#a9b3d6" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M14 17h13v15H14z" fill="#ff5d73" stroke="#1c2350" stroke-width="3"/><path d="M37 32V17h13v15c0 6 4 6 4 12H33c0-6 4-6 4-12z" fill="#7fe3ff" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M5 42h24v14H5zm30 0h24v14H35z" fill="#fff" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M37 47h20v7H37z" fill="#2fc3ef"/>'],
+  paar: ['#ff8a2b', '<rect x="5" y="9" width="27" height="18" rx="6" fill="#ffd02e" stroke="#1c2350" stroke-width="3"/><rect x="32" y="37" width="27" height="18" rx="6" fill="#2f9df0" stroke="#1c2350" stroke-width="3"/><path d="M38 15c10 0 14 5 14 14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="m45 25 7 7 7-7" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 18h13m14 28h13" stroke="#1c2350" stroke-width="3.4" stroke-linecap="round"/>'],
+  fehler: ['#17a46b', '<path d="M4 12h24v13H4zm28 0h28v13H32zM4 30h31v13H4zm35 0h21v13H39z" fill="#fff" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M6 32h27v9H6z" fill="#ff5d73"/><circle cx="38" cy="41" r="11" fill="#bff0ff" fill-opacity=".85" stroke="#1c2350" stroke-width="3.4"/><path d="m46 49 11 10" stroke="#1c2350" stroke-width="6" stroke-linecap="round"/><path d="m34 37 8 8m0-8-8 8" stroke="#e6127a" stroke-width="3.6" stroke-linecap="round"/>'],
   krone: ['#e6127a', '<path d="M9 47 5 18l14 11L32 9l13 20 14-11-4 29z" fill="#ffd02e" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><path d="M10 47h44v9H10z" fill="#ffb01f" stroke="#1c2350" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="37" r="4" fill="#ff3d7f"/><circle cx="20" cy="39" r="3" fill="#27c4f0"/><circle cx="44" cy="39" r="3" fill="#27c4f0"/>']
 };
 function marke(spiel) { const m = el('span', '', 'marke'); m.style.setProperty('--farbe', ZEICHEN[spiel][0]); m.innerHTML = `<svg viewBox="0 0 64 64" width="100%" height="100%" aria-hidden="true">${ZEICHEN[spiel][1]}</svg>`; return m; }
@@ -84,7 +87,7 @@ function ordneWahl() {
 // Gibt es für eine Klasse keine eigene Show, entsteht eine aus den vorhandenen Themen
 function showsFuer() {
   const s = sammlung.shows.filter(x => frei(x) && fachVon(x) === wahl.fach && inKlasse(x, wahl.klasse) && rundenVon(x).length); if (s.length || !themen().length) return s;
-  const t = themen(); return [{ id: `auto-${wahl.fach}-${wahl.klasse}`, titel: 'Bunte Show', beschreibung: '', runden: ['bruecke', 'bauen', 'tueren', 'jagd', 'kipp', 'inseln', 'nebel', 'zeit', 'turm'].flatMap((spiel, i) => { const passt = t.filter(x => rundenPaare(x, 0, spiel).length); return passt.length ? [{ spiel, thema: passt[i % passt.length].id, level: 0, aufgaben: spiel === 'bauen' ? 3 : 6 }] : []; }) }];
+  const t = themen(); return [{ id: `auto-${wahl.fach}-${wahl.klasse}`, titel: 'Bunte Show', beschreibung: '', runden: ['bruecke', 'bauen', 'tueren', 'jagd', 'kipp', 'inseln', 'nebel', 'schleuse', 'zeit', 'paar', 'turm', 'fehler'].flatMap((spiel, i) => { const passt = t.filter(x => rundenPaare(x, 0, spiel).length); return passt.length ? [{ spiel, thema: passt[i % passt.length].id, level: 0, aufgaben: spiel === 'bauen' ? 3 : 6 }] : []; }) }];
 }
 function setzeWahl({ inhalt: i, ...w }) { if (i) inhalt = i; Object.assign(wahl, w); ordneWahl(); try { localStorage.setItem(WAHL, JSON.stringify({ id: inhalt.id, ...wahl })); } catch { /* privater Modus */ } }
 function chips(werte, fn) { const d = el('div', '', 'chips'); d.append(...werte.map(([text, an, wert]) => { const b = el('button', text, 'schlicht'); b.type = 'button'; b.setAttribute('aria-pressed', an); b.onclick = () => fn(wert); return b; })); return d; }
@@ -156,7 +159,7 @@ function rundenVon(show, saetze = sammlung.saetze) {
   return show.runden.map(x => { const satz = finde(x); return satz && { spiel: x.spiel, satz, paare: x.spiel === 'krone' ? mix : rundenPaare(satz, x.level, x.spiel), quellen: show.runden.map(y => ({ satz: finde(y), level: y.level })).filter(q => q.satz), kette: istKette(satz, x), anzahl: anzahlFuer(x.spiel, x.aufgaben), limit: 0 }; }).filter(x => x?.paare.length);
 }
 // Große Spiele brauchen weniger Aufgaben, sonst dauern sie zu lange
-const anzahlFuer = (spiel, n) => spiel === 'zeit' ? Math.min(5, n) : spiel === 'nebel' ? Math.min(6, n) : ['bauen', 'komma'].includes(spiel) ? Math.min(4, n) : spiel === 'krone' ? Math.max(3, Math.min(4, n)) : spiel === 'irrgarten' ? Math.min(6, n) : spiel === 'steine' ? Math.max(5, Math.min(8, n)) : n;
+const anzahlFuer = (spiel, n) => spiel === 'zeit' ? Math.min(5, n) : ['nebel', 'schleuse', 'paar'].includes(spiel) ? Math.min(6, n) : ['bauen', 'komma', 'fehler'].includes(spiel) ? Math.min(4, n) : spiel === 'krone' ? Math.max(3, Math.min(4, n)) : spiel === 'irrgarten' ? Math.min(6, n) : spiel === 'steine' ? Math.max(5, Math.min(8, n)) : n;
 const vorfrage = r => { const f = r.spiel === 'licht' ? r.satz.jaNein.replace(/^\[\w+\]\s+/, '') : ''; return f.includes('[') ? '' : f; }; // Rotes Licht: die Frage schon vor der ersten Aufgabe zeigen
 // Im Irrgarten können Aufgaben aufeinander aufbauen, dann bleibt ihre Reihenfolge fest
 const istKette = (satz, x) => x.spiel === 'irrgarten' && (x.level ? [satz.level[x.level - 1]] : satz.level).every(l => l?.kette);
@@ -201,16 +204,21 @@ function probeAufgabe(spiel, art, i, ok) {
   if (art === spiele.zeit) { const e = (wann, was) => ({ wann, was }), leiste = [e('1969', 'Erste Mondlandung'), ...(i ? [e('1492', 'Kolumbus erreicht Amerika')] : [])].reverse().sort((a, b) => a.wann - b.wann); return { o: Object.assign([0, 1, 2].slice(0, leiste.length + 1).map(k => ({ text: '', gut: k === (i ? 2 : 0) })), { leiste, neu: i ? e('1989', 'Fall der Berliner Mauer') : e('1492', 'Kolumbus erreicht Amerika') }), k: ok ? 0 : 1, g: i ? 2 : 0 }; }
   if (art === spiele.kipp) return { o: ['Obst', 'Gemüse'].map((text, k) => ({ text, gut: k === i })), k: ok ? i : 1 - i, g: i };
   if (art === spiele.nebel) return { o: ['Mozart', 'Goethe', 'Einstein', 'Kolumbus'].map((text, k) => ({ text, gut: k === 2 })), k: ok ? 2 : 1, g: 2 };
+  if (art === spiele.schleuse) return { o: ['Fliegt', 'Schwimmt', 'Läuft'].map((text, k) => ({ text, gut: i ? k !== 0 : true })), k: 0, g: 0 };
+  if (art === spiele.paar) return { o: Object.assign([], { brett: demoBrett }), k: 0, g: 0 };
+  if (art === spiele.fehler) return { o: { worte: textWorte(i ? 'Ein {Jahr/Tag} hat zwölf Monate.' : 'Die Sonne scheint {tagsüber/nachts}.') }, k: 0, g: 0 };
   if (art === spiele.komma) return { o: kommaWorte('Ich hoffe, {dass/das} du kommst.') };
   const sechs = art.plaetze === 6, g = sechs ? 2 : i; return { g, k: ok ? g : sechs ? 3 : 0, o: Array.from({ length: art.plaetze }, (_, k) => { const gut = sechs ? k % 2 === 0 : k === g; return { text: gut ? 'richtig' : 'falsch', gut }; }) };
 }
+const demoBrett = { paare: [['Hund', 'bellt'], ['Katze', 'miaut'], ['Kuh', 'muht']].map(([frage, richtig]) => ({ frage, richtig })), links: ['Hund', 'Katze', 'Kuh'], rechts: ['miaut', 'bellt', 'wiehert', 'muht'] };
 async function beginne(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel];
-  demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', runde.spiel === 'bauen'); $('antworten').classList.toggle('immer', !!art.komma || runde.spiel === 'nebel'); $('antworten').classList.toggle('neben', runde.spiel === 'nebel');
+  demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', runde.spiel === 'bauen'); $('antworten').classList.toggle('immer', !!art.komma || ['nebel', 'schleuse', 'fehler'].includes(runde.spiel)); $('antworten').classList.toggle('neben', ['nebel', 'schleuse'].includes(runde.spiel));
   welt.setzeKlasse(programm.klasse?.gegner(nr) || null, nr);
   const plaetze = art.plaetze > 3 ? art.plaetze : art.plaetze === 3 && runde.paare.some(p => p.falsch2) ? 3 : 2;
   let leiste = null; if (runde.spiel === 'zeit') { const jahre = new Set(), wahl = frisch(runde.paare).reverse().filter(p => !jahre.has(p.zahl) && jahre.add(p.zahl)).slice(0, runde.anzahl + 1); runde.anzahl = wahl.length - 1; leiste = { da: [wahl[0]], offen: wahl.slice(1) }; }
-  const gruppe = runde.spiel === 'kipp' && mische(runde.paare)[0].felder.join(); if (gruppe) runde.paare = runde.paare.filter(p => p.felder.join() === gruppe); // die Felder bleiben eine Runde lang gleich
+  if (runde.spiel === 'paar') runde.anzahl = Math.min(runde.anzahl, new Set(runde.paare.map(p => p.frage)).size);
+  const gruppe = ['kipp', 'schleuse'].includes(runde.spiel) && mische(runde.paare)[0].felder.join(); if (gruppe) runde.paare = runde.paare.filter(p => p.felder.join() === gruppe); // die Felder bleiben eine Runde lang gleich
   lauf = { leiste, programm, nr, runde, art, plaetze, satz: runde.satz, n: runde.anzahl, bild: art.baue(runde.anzahl, plaetze), stapel: [], wieder: null, letztes: null, index: 0, zeit: 0, strafen: 0, lesen: 0, frist: 0, stuerze: 0, fehler: new Map(), phase: 'warten' };
   welt.zeigeMenue(false);
   $('anzeige').hidden = false; $('zurueck').textContent = menueText(); $('antworten').replaceChildren();
@@ -218,7 +226,7 @@ async function beginne(programm, nr) {
   $('runde').textContent = programm.show ? `Runde ${nr + 1} von ${programm.runden.length}: ${SPIELE[runde.spiel]}` : SPIELE[runde.spiel]; $('auftrag').textContent = ''; $('frage').textContent = vorfrage(runde) || runde.satz.kurz || runde.satz.aufgabe; $('platz').hidden = true;
   document.activeElement?.blur?.();
   for (const x of programm.show ? ['3', '2', '1'] : []) { rufe(x, 0.7); await warte(0.6); }
-  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else if (art.rennen) starteRennen(); else zeigeAufgabe(); $('springen').hidden = !lauf.bild.springe; melde(art.tipp, 3);
+  rufe('Los!', 0.8); if (art.jagd) starteJagd(); else if (art.rennen) starteRennen(); else zeigeAufgabe(); $('springen').hidden = !lauf.bild.springe; if (!['paar', 'fehler'].includes(runde.spiel) || !matchMedia('(orientation: landscape) and (max-height: 520px)').matches) melde(art.tipp, 3); // auf dem Handy im Querformat läge der Tipp über den Wörtern
 }
 // ---- Eierjagd: läuft ohne einzelne Fragen durch, bis genug Eier im richtigen Nest liegen ----
 function starteJagd() {
@@ -288,11 +296,21 @@ addEventListener('keyup', e => { const t = e.key.length === 1 ? e.key.toLowerCas
 const dran = new Map(), marke_ = p => `${p.frage}|${p.richtig}`, oft = p => dran.get(marke_(p)) || 0, zaehle = p => dran.set(marke_(p), oft(p) + 1), frisch = a => mische(a).sort((x, y) => oft(y) - oft(x));
 // Zieht die nächste Aufgabe. Eine verpatzte kommt nach einer anderen Aufgabe noch einmal dran
 function ziehe() {
-  const l = lauf; if (l.leiste) { zaehle(l.leiste.offen[0]); return l.leiste.offen[0]; } if (l.runde.kette) return l.runde.paare[l.index % l.runde.paare.length];
+  const l = lauf; if (l.leiste) { zaehle(l.leiste.offen[0]); return l.leiste.offen[0]; } if (l.runde.spiel === 'paar') return naechstesPaar(l); if (l.runde.kette) return l.runde.paare[l.index % l.runde.paare.length];
   if (l.wieder && l.wieder.warten-- <= 0) { const p = l.wieder.paar; l.wieder = null; return p; }
   if (!l.stapel.length) l.stapel = frisch(l.runde.paare);
   const meide = p => l.runde.paare.length > 2 && (p === l.letztes || p === l.wieder?.paar);
   const i = l.stapel.findLastIndex(p => !meide(p)); const p = i < 0 ? mische(l.runde.paare.filter(p => !meide(p)))[0] : l.stapel.splice(i, 1)[0]; if (p) zaehle(p); return p;
+}
+// Paarsprung: drei Begriffe und vier Gegenstücke, eines davon passt zu nichts. Sind alle verbunden, kommt das nächste Brett
+function naechstesPaar(l) {
+  if (!l.brett?.offen.size) {
+    l.schon ||= new Set(); const paare = [], alle = l.runde.paare, neu = p => !paare.some(x => x.frage === p.frage || x.richtig === p.richtig), dabei = frisch(alle).reverse(), eindeutig = p => !paare.some(x => alle.some(y => y.frage === x.frage && y.richtig === p.richtig) || alle.some(y => y.frage === p.frage && y.richtig === x.richtig));
+    for (const p of dabei) if (paare.length < Math.min(3, l.n - l.index) && !l.schon.has(p.frage) && neu(p) && eindeutig(p)) paare.push(p);
+    if (!paare.length) paare.push(...dabei.slice(0, 1)); paare.forEach(p => { l.schon.add(p.frage); zaehle(p); }); const rest = mische(alle).find(p => neu(p) && eindeutig(p));
+    l.brett = { paare, links: mische(paare).map(p => p.frage), rechts: mische([...paare, ...(rest ? [rest] : [])]).map(p => p.richtig), offen: new Set(paare) };
+  }
+  return [...l.brett.offen][0];
 }
 function zeigeAufgabe() {
   const l = lauf, p = l.letztes = l.paar = ziehe(); if (l.art.komma) return zeigeKommasatz(l, p);
@@ -304,7 +322,7 @@ function zeigeAufgabe() {
   const orte = l.art.wissen ? o.map((_, k) => `${o.wort} ${k + 1}`) : l.art.frei ? o.map((_, k) => `Karte ${k + 1}`) : o.length === 6 ? o.map((_, k) => `Scholle ${k + 1}`) : o.length === 3 ? ['Links', 'Mitte', 'Rechts'] : ['Links', 'Rechts'];
   $('vorlesen').textContent = (o.aussage ? `${o.aussage} ${o.auftrag ? o.auftrag + ' ' : ''}` : p.frage ? p.frage + ' ' : '') + o.map((x, k) => x && `${orte[k]}: ${x.text}.`).filter(Boolean).join(' ');
   // Auf schmalen Handys stehen die Antworten zusätzlich groß unten
-  $('antworten').replaceChildren(...(o.hinweise ? [hinweisknopf(l)] : l.art.wissen || l.art.frei || o.length === 6 ? [] : o).map((x, k) => { if (!x || x.nodeType) return x; const b = el('button', x.text, 'schlicht'); b.type = 'button'; b.onclick = () => waehle(k); if (o.length > 2 && x.text.split(/[\s-]/).some(w => w.length > 9)) b.classList.add('eng'); return b; }).filter(Boolean));
+  $('antworten').replaceChildren(...(o.hinweise ? [hinweisknopf(l)] : o.knopf ? [o.knopf] : l.art.wissen || l.art.frei || o.length === 6 ? [] : o).map((x, k) => { if (!x || x.nodeType) return x; const b = el('button', x.text, 'schlicht'); b.type = 'button'; b.onclick = () => waehle(k); if (o.length > 2 && x.text.split(/[\s-]/).some(w => w.length > 9)) b.classList.add('eng'); return b; }).filter(Boolean));
   [...$('fortschritt').children].forEach((i, n) => i.classList.toggle('ok', n < l.index));
   l.wart = 0; l.lesen = l.satz.lesezeit + p.frage.length * 0.06; l.frist = l.art.frist || 0; // ganze Sätze bekommen mehr Lesezeit
   l.phase = 'waehlen';
@@ -328,6 +346,10 @@ function kommaEreignis(e) {
 // Wissensspiele: Lücken der Zeitleiste, Felder der Kippinsel oder Tore mit Namen im Nebel
 function wissensfrage(l, p) {
   if (l.leiste) { const da = l.leiste.da, k = da.filter(x => x.zahl < p.zahl).length; return Object.assign(Array.from({ length: da.length + 1 }, (_, j) => ({ text: !j ? `vor ${da[0].richtig}` : j === da.length ? `nach ${da.at(-1).richtig}` : `zwischen ${da[j - 1].richtig} und ${da[j].richtig}`, gut: j === k })), { wort: 'Lücke', auftrag: 'Wann war das?', leiste: da.map(x => ({ was: x.frage, wann: x.richtig })), neu: { was: p.frage, wann: p.richtig } }); }
+  if (p.gehoert) { const b = el('button', 'Wasser marsch!', ''); b.type = 'button'; b.onclick = () => { if (lauf === l && l.phase === 'waehlen' && !l.bild.los()) melde('Öffne erst eine Schleuse', 1.6); }; return Object.assign(p.felder.map(text => ({ text, gut: p.gehoert.includes(text) })), { wort: 'Becken', auftrag: p.auftrag, knopf: b }); }
+  if (l.brett) return Object.assign([...l.brett.links, ...l.brett.rechts].map(text => ({ text })), { wort: 'Scholle', aussage: 'Was gehört zusammen?', auftrag: l.satz.kurz || l.satz.titel, brett: l.brett, gewaehlt: t => { $('frage').textContent = `„${t}“ gehört zu …`; } });
+  if (p.worte) return Object.assign(p.worte.map(w => ({ text: w.zeigt })), { wort: 'Wort', worte: p.worte, aussage: p.worte.filter(w => w.falsch).length > 1 ? `Finde ${p.worte.filter(w => w.falsch).length} Fehler` : 'Finde den Fehler', auftrag: l.satz.titel, rest: n => { $('frage').textContent = n > 1 ? `Finde ${n} Fehler` : n ? 'Finde den Fehler' : 'Alles richtig!'; },
+    waehle: (worte, fertig) => { $('frage').textContent = 'Was ist richtig?'; $('antworten').replaceChildren(...mische(worte).map(w => { const b = el('button', w, 'schlicht'); b.type = 'button'; b.onclick = () => { if (lauf !== l || l.phase !== 'waehlen') return; $('antworten').replaceChildren(); fertig(w); }; return b; })); } });
   if (p.felder) return Object.assign(p.felder.map(text => ({ text, gut: text === p.richtig })), { wort: 'Feld', auftrag: p.auftrag });
   return Object.assign(mische([{ text: p.richtig, gut: true }, ...mische(p.andere).slice(0, 3).map(text => ({ text }))]), { wort: 'Tor', auftrag: 'Wer oder was bin ich?', hinweise: p.hinweise, zeigt: nr => { const h = p.hinweise.map(x => /[.!?…]$/.test(x) ? x : x + '.'); $('frage').textContent = h[nr]; $('auftrag').textContent = nr ? h.slice(0, nr).join(' ') : 'Wer oder was bin ich?'; $('vorlesen').textContent = `Hinweis ${nr + 1}: ${p.hinweise[nr]}`; if (nr === p.hinweise.length - 1) $('antworten').replaceChildren(); } });
 }
@@ -346,7 +368,7 @@ function eisfeld(p) {
   const g = p.falsch2 || p.falsch; return mische([r(p), r(p), f(p), f(p, g), f(p), f(p, g)]);
 }
 // Wie mulmig ist der Figur beim Nachdenken? Läuft die Frist ab, bekommt sie überall Angst
-const BANGE = { zeit: 0.3, kipp: 0.2, nebel: 0.35, bruecke: 0.6, turm: 0.3, licht: 0.2, bauen: 0.15, inseln: 0.15 };
+const BANGE = { zeit: 0.3, kipp: 0.2, nebel: 0.35, schleuse: 0.25, paar: 0.2, fehler: 0.2, bruecke: 0.6, turm: 0.3, licht: 0.2, bauen: 0.15, inseln: 0.15 };
 function bange(dt) {
   const l = lauf, q = l.art.frist ? l.frist / l.art.frist : 1; if (l.art.jagd || l.art.rennen) return; l.wart = (l.wart || 0) + dt;
   welt.aengstige(welt.figur, Math.max((BANGE[l.runde.spiel] ?? 0.3) * Math.min(1, Math.max(0, l.wart - 1) / 3), (0.45 - q) * 2.2), !['inseln', 'kipp'].includes(l.runde.spiel) && !l.art.komma);
@@ -357,6 +379,7 @@ async function waehle(k) { // k = -1: Frist abgelaufen. Freie Spiele melden stat
   if (gewaehlt?.gut) {
     await l.bild.gut(l.index, k, loesung, () => { melde(gewaehlt.meldung || fuelle(gewaehlt.paar || p)); [...$('fortschritt').children][l.index]?.classList.add('ok'); });
     if (l.leiste) { l.leiste.offen.shift(); l.leiste.da.push(p); l.leiste.da.sort((a, b) => a.zahl - b.zahl); }
+    if (l.brett) l.brett.offen.delete(gewaehlt.paar);
     if (++l.index === l.n) return ziel();
     if (l.runde.spiel in BANGE) welt.fuehle(welt.figur, 'froh', 0.95);
     return zeigeAufgabe();
@@ -367,11 +390,11 @@ async function waehle(k) { // k = -1: Frist abgelaufen. Freie Spiele melden stat
   const ruf = k < 0 && l.frist <= 0 ? 'Zu langsam!' : l.art.sturz; setTimeout(() => lauf === l && rufe(ruf, 1.1), 900);
   await l.bild.schlecht(l.index, k, l.richtig, loesung);
   if (zeitUm()) return zeitAbgelaufen();
-  const paarung = el('div', '', 'paarung'); paarung.append(
+  const paarung = el('div', '', 'paarung'); if (q.worte) paarung.append(el('p', gewaehlt?.stimmt ? `„${gewaehlt.text.replace(/[„“.,!?;:]/g, '')}“ stimmt hier.` : `„${gewaehlt?.text}“ passt hier nicht.`), el('p', q.richtig, 'loesungstext')); else paarung.append(
     ...(gewaehlt && !gewaehlt.still ? [wortkasten(gewaehlt.text, gewaehlt.text === q.falsch ? q.falschLoesung : '', (q.satz || l.satz).erklaerungFalsch, false)] : []),
-    wortkasten(l.leiste ? q.frage : q.richtig, l.leiste ? q.richtig : q.richtigLoesung, (q.satz || l.satz).erklaerungRichtig, true));
+    wortkasten(l.leiste || l.brett ? q.frage : q.richtig, l.leiste || l.brett ? q.richtig : q.richtigLoesung, (q.satz || l.satz).erklaerungRichtig, true));
   dialog(ruf, [paarung,
-    ...(q.frage && !l.leiste ? [el('p', l.art.frei || l.art.wissen ? q.frage : fuelle(q))] : []), ...(q.hinweis ? [el('p', q.hinweis)] : []),
+    ...(q.frage && !l.leiste && !l.brett ? [el('p', l.art.frei || l.art.wissen ? q.frage : fuelle(q))] : []), ...(q.hinweis ? [el('p', q.hinweis)] : []),
     el('p', `${l.satz.zeitstrafe} Strafsekunden`)
   ], [['Weiter', () => { l.wieder = { paar: q, warten: 1 }; l.index = l.bild.zurueck(l.index); zeigeAufgabe(); }]], 'unten');
 }
@@ -428,8 +451,8 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=35', onload: f, onerror: f }); document.head.append(l); });
-    const { erstelleEditor } = await import('./editor.js?v=35');
+    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=36', onload: f, onerror: f }); document.head.append(l); });
+    const { erstelleEditor } = await import('./editor.js?v=36');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },

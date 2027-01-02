@@ -713,6 +713,63 @@
           "aufgaben": 6
         }
       ]
+    },
+    {
+      "id": "exegese-show",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Die große Exegese-Show",
+      "beschreibung": "Von den Funktionen der Religion bis zur historisch-kritischen Exegese.",
+      "runden": [
+        {
+          "spiel": "kipp",
+          "thema": "funktionen-der-religion",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "tueren",
+          "thema": "historischer-und-kerygmatischer-jesus",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "nebel",
+          "thema": "quellen-und-evangelisten",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "zeit",
+          "thema": "quellen-und-evangelisten",
+          "level": 0,
+          "aufgaben": 5
+        },
+        {
+          "spiel": "schleuse",
+          "thema": "synoptiker",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "paar",
+          "thema": "historisch-kritische-exegese",
+          "level": 0,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "fehler",
+          "thema": "exegese-fehlersuche",
+          "level": 0,
+          "aufgaben": 4
+        },
+        {
+          "spiel": "krone",
+          "thema": "historisch-kritische-exegese",
+          "level": 0,
+          "aufgaben": 6
+        }
+      ]
     }
   ],
   "saetze": [
@@ -5843,6 +5900,927 @@
                 "Palast",
                 "Rathaus"
               ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "funktionen-der-religion",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Funktionen der Religion",
+      "aufgabe": "Welche Funktion der Religion passt?",
+      "kurz": "Welche Funktion?",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Funktionen der Religion",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Weltanschaulich",
+              "passend": [
+                "Woher kommt die Welt?",
+                "Hat das Leben einen Sinn?",
+                "Was kommt nach dem Tod?",
+                "Blick auf das Transzendente",
+                "Die Welt als Ganzes deuten"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Gesellschaftlich",
+              "passend": [
+                "Feste verbinden eine Gruppe",
+                "Caritas und Diakonie",
+                "Zugehörigkeit zur Gemeinde",
+                "Den Zusammenhalt stärken",
+                "Protest gegen Unrecht"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Ethisch",
+              "passend": [
+                "Die Zehn Gebote",
+                "Die Goldene Regel",
+                "Gut und Böse unterscheiden",
+                "Maßstäbe für das Handeln",
+                "Tugenden und Verbote"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Psychologisch",
+              "passend": [
+                "Trost in der Trauer",
+                "Halt in einer Krise",
+                "Hoffnung bei Krankheit",
+                "Angst im Gebet bewältigen",
+                "Das Gefühl, getragen zu sein"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "partner": [
+            {
+              "eins": "Transzendenz",
+              "zwei": "Wirklichkeit jenseits des Erfahrbaren",
+              "hinweis": ""
+            },
+            {
+              "eins": "Kosmisierung",
+              "zwei": "Die Welt als sinnvolle Ordnung deuten",
+              "hinweis": ""
+            },
+            {
+              "eins": "Religious Coping",
+              "zwei": "Krisen mithilfe des Glaubens bewältigen",
+              "hinweis": ""
+            },
+            {
+              "eins": "Goldene Regel",
+              "zwei": "Behandle andere, wie du behandelt werden willst",
+              "hinweis": ""
+            },
+            {
+              "eins": "Zakat",
+              "zwei": "Verpflichtende Sozialabgabe im Islam",
+              "hinweis": ""
+            },
+            {
+              "eins": "Diakonie",
+              "zwei": "Soziale Arbeit der evangelischen Kirche",
+              "hinweis": ""
+            },
+            {
+              "eins": "Ambivalent",
+              "zwei": "Kann verbinden und auch trennen",
+              "hinweis": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historischer-und-kerygmatischer-jesus",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Historischer und kerygmatischer Jesus",
+      "aufgabe": "Was weißt du über Jesus?",
+      "kurz": "Jesus",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Historischer und kerygmatischer Jesus",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Verkündigung",
+              "falsch": "Ausstrahlung",
+              "falsch2": "Überlieferung",
+              "frage": "Was bedeutet „Kerygma“?",
+              "hinweis": "Nicht verwechseln: „Charisma“ heißt Gnadengabe oder Ausstrahlung."
+            },
+            {
+              "richtig": "Messias",
+              "falsch": "Kyrios",
+              "falsch2": "Rabbi",
+              "frage": "„Christus“ ist die griechische Übersetzung von …",
+              "hinweis": "Beide Wörter bedeuten „der Gesalbte“."
+            },
+            {
+              "richtig": "der Gesalbte",
+              "falsch": "der Gesandte",
+              "falsch2": "der Gekreuzigte",
+              "frage": "Was heißt „Messias“ wörtlich?",
+              "hinweis": "Im Alten Testament wurden Könige und Hohepriester gesalbt."
+            },
+            {
+              "richtig": "Herr",
+              "falsch": "Hirte",
+              "falsch2": "Prophet",
+              "frage": "Was heißt „Kyrios“?",
+              "hinweis": "Im Frühjudentum stand „Herr“ oft für den Gottesnamen."
+            },
+            {
+              "richtig": "vom Kaiserkult",
+              "falsch": "vom Tempelkult",
+              "falsch2": "vom Judentum",
+              "frage": "Wovon grenzte sich der Titel „Kyrios“ bewusst ab?",
+              "hinweis": "Auch der Kaiser ließ sich als Herr verehren."
+            },
+            {
+              "richtig": "in Galiläa",
+              "falsch": "in Syrien",
+              "falsch2": "in Ägypten",
+              "frage": "Wo zog Jesus vor allem umher?",
+              "hinweis": "Ein Mittelpunkt war Kafarnaum am See Gennesaret."
+            },
+            {
+              "richtig": "das Reich Gottes",
+              "falsch": "der Kampf gegen Rom",
+              "falsch2": "der Tempelbau",
+              "frage": "Was stand im Zentrum der Botschaft Jesu?",
+              "hinweis": "Es ist schon gegenwärtig und steht zugleich noch aus."
+            },
+            {
+              "richtig": "um 30 n. Chr.",
+              "falsch": "um 70 n. Chr.",
+              "falsch2": "um 4 v. Chr.",
+              "frage": "Wann starb Jesus wahrscheinlich?",
+              "hinweis": "Er starb an einem Freitag um das Paschafest."
+            },
+            {
+              "richtig": "als Aufrührer",
+              "falsch": "als Dieb",
+              "falsch2": "als Mörder",
+              "frage": "Als was verurteilten die Römer Jesus?",
+              "hinweis": "Sein Auftreten gegen den Tempel galt als Bedrohung."
+            },
+            {
+              "richtig": "Glaubenszeugnisse",
+              "falsch": "Biografien",
+              "falsch2": "Gerichtsakten",
+              "frage": "Was sind die Evangelien vor allem?",
+              "hinweis": "Sie wollen verkündigen, nicht lückenlos berichten."
+            },
+            {
+              "richtig": "von Ostern",
+              "falsch": "von der Taufe",
+              "falsch2": "von der Geburt",
+              "frage": "Von welchem Ereignis her deuteten die ersten Christen Jesus?",
+              "hinweis": "Tod und Auferstehung gaben den alten Titeln einen neuen Sinn."
+            }
+          ],
+          "folgen": [],
+          "belege": [
+            {
+              "frage": "Historisch",
+              "passend": [
+                "Jude aus Nazaret",
+                "Bauhandwerker",
+                "Wirkte in Galiläa",
+                "Starb am Kreuz",
+                "Hatte Geschwister",
+                "Wanderprediger"
+              ],
+              "unpassend": []
+            },
+            {
+              "frage": "Kerygmatisch",
+              "passend": [
+                "Kyrios, der Herr",
+                "Sohn Gottes",
+                "Der Auferstandene",
+                "Christus, der Gesalbte",
+                "Erlöser der Menschen",
+                "Sohn Davids"
+              ],
+              "unpassend": []
+            }
+          ],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": []
+        }
+      ]
+    },
+    {
+      "id": "quellen-und-evangelisten",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Quellen über Jesus",
+      "aufgabe": "Wer berichtet was über Jesus?",
+      "kurz": "Quellen über Jesus",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Quellen über Jesus",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Josephus",
+              "falsch": "Tacitus",
+              "falsch2": "Sueton",
+              "frage": "Welcher Autor war Jude?",
+              "hinweis": "Er schrieb die „Jüdischen Altertümer“."
+            },
+            {
+              "richtig": "Tacitus",
+              "falsch": "Josephus",
+              "falsch2": "Paulus",
+              "frage": "Wer nannte den christlichen Glauben einen Aberglauben?",
+              "hinweis": "Gerade weil er ablehnend schreibt, ist sein Zeugnis wertvoll."
+            },
+            {
+              "richtig": "dass Jesus gelebt hat",
+              "falsch": "dass er auferstand",
+              "falsch2": "dass er Wunder tat",
+              "frage": "Was belegen nichtchristliche Quellen?",
+              "hinweis": "Mehrere Autoren erwähnen ihn unabhängig vom Glauben."
+            },
+            {
+              "richtig": "die Paulusbriefe",
+              "falsch": "die Evangelien",
+              "falsch2": "die Psalmen",
+              "frage": "Welche christlichen Texte sind die ältesten?",
+              "hinweis": "Sie entstanden etwa 50 bis 60 n. Chr."
+            }
+          ],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [
+            {
+              "wann": "um 5 v. Chr.",
+              "was": "Geburt Jesu",
+              "hinweis": "Wahrscheinlich wurde Jesus zwischen 6 und 4 v. Chr. geboren."
+            },
+            {
+              "wann": "um 30",
+              "was": "Tod Jesu",
+              "hinweis": "Jesus starb wahrscheinlich im Jahr 30."
+            },
+            {
+              "wann": "um 55",
+              "was": "Briefe des Paulus",
+              "hinweis": "Sie entstanden etwa zwischen 50 und 60 und sind die ältesten Schriften im Neuen Testament."
+            },
+            {
+              "wann": "64",
+              "was": "Brand Roms unter Nero",
+              "hinweis": "Tacitus berichtet davon."
+            },
+            {
+              "wann": "um 70",
+              "was": "Markusevangelium",
+              "hinweis": "Es ist das älteste Evangelium."
+            },
+            {
+              "wann": "um 80",
+              "was": "Matthäusevangelium",
+              "hinweis": "Es entstand etwa zwischen 80 und 90."
+            },
+            {
+              "wann": "um 100",
+              "was": "Johannesevangelium",
+              "hinweis": "Es ist das jüngste der vier Evangelien."
+            },
+            {
+              "wann": "um 112",
+              "was": "Plinius schreibt an Trajan",
+              "hinweis": "Der Statthalter fragt, wie er mit Christen umgehen soll."
+            }
+          ],
+          "raetsel": [
+            {
+              "name": "Josephus",
+              "hinweise": [
+                "Ich war jüdischer Geschichtsschreiber",
+                "In meinen Text wurden später christliche Sätze eingefügt",
+                "Ich nenne Jakobus den Bruder Jesu"
+              ],
+              "falsch": [
+                "Tacitus",
+                "Plinius",
+                "Sueton",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Tacitus",
+              "hinweise": [
+                "Ich war römischer Geschichtsschreiber",
+                "Ich berichte vom Brand Roms unter Nero",
+                "Ich schreibe, dass Pilatus Christus hinrichten ließ"
+              ],
+              "falsch": [
+                "Josephus",
+                "Plinius",
+                "Sueton",
+                "Lukas"
+              ]
+            },
+            {
+              "name": "Plinius",
+              "hinweise": [
+                "Ich verwaltete eine Provinz in Kleinasien",
+                "Bei mir singen die Christen für Christus ein Lied",
+                "Ich schrieb an Kaiser Trajan"
+              ],
+              "falsch": [
+                "Tacitus",
+                "Josephus",
+                "Sueton",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Sueton",
+              "hinweise": [
+                "Ich schrieb über das Leben der Kaiser",
+                "Ich berichte von Unruhen in Rom unter Claudius",
+                "Bei mir ist von einem „Chrestus“ die Rede"
+              ],
+              "falsch": [
+                "Tacitus",
+                "Josephus",
+                "Plinius",
+                "Markus"
+              ]
+            },
+            {
+              "name": "Paulus",
+              "hinweise": [
+                "Ich bin dem irdischen Jesus nicht als Jünger gefolgt",
+                "Ich schrieb Briefe an Gemeinden",
+                "Von mir stammen die ältesten Schriften im Neuen Testament"
+              ],
+              "falsch": [
+                "Markus",
+                "Lukas",
+                "Josephus",
+                "Matthäus"
+              ]
+            },
+            {
+              "name": "Markus",
+              "hinweise": [
+                "Bei mir verstehen die Jünger Jesus oft nicht",
+                "Matthäus und Lukas nutzten mein Werk als Vorlage",
+                "Mein Evangelium ist das älteste"
+              ],
+              "falsch": [
+                "Matthäus",
+                "Lukas",
+                "Johannes",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Matthäus",
+              "hinweise": [
+                "Meine Gemeinde war überwiegend judenchristlich",
+                "Mir ist wichtig, dass Jesus die Schrift erfüllt",
+                "Bei mir steht die Bergpredigt"
+              ],
+              "falsch": [
+                "Markus",
+                "Lukas",
+                "Johannes",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Lukas",
+              "hinweise": [
+                "Meine Leserschaft war griechisch gebildet",
+                "Mir liegen Arme und Ausgegrenzte am Herzen",
+                "Nur bei mir steht der barmherzige Samariter"
+              ],
+              "falsch": [
+                "Markus",
+                "Matthäus",
+                "Johannes",
+                "Paulus"
+              ]
+            },
+            {
+              "name": "Johannes",
+              "hinweise": [
+                "Mein Evangelium ist das jüngste der vier",
+                "Ich gehöre nicht zu den Synoptikern",
+                "Ich beginne mit „Im Anfang war das Wort“"
+              ],
+              "falsch": [
+                "Markus",
+                "Matthäus",
+                "Lukas",
+                "Paulus"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synoptiker",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Synoptiker und Zwei-Quellen-Theorie",
+      "aufgabe": "Was passt zu Matthäus, Markus und Lukas?",
+      "kurz": "Synoptiker",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Synoptiker und Zwei-Quellen-Theorie",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Zusammenschau",
+              "falsch": "Verkündigung",
+              "falsch2": "Auslegung",
+              "frage": "Was heißt „Synopse“?",
+              "hinweis": "Die Texte stehen zum Vergleich nebeneinander."
+            },
+            {
+              "richtig": "Johannes",
+              "falsch": "Lukas",
+              "falsch2": "Markus",
+              "frage": "Welches Evangelium ist nicht synoptisch?",
+              "hinweis": "Es unterscheidet sich stark im Aufbau und im Stil."
+            },
+            {
+              "richtig": "Worte Jesu",
+              "falsch": "Briefe",
+              "falsch2": "Psalmen",
+              "frage": "Was sammelte die Logienquelle Q?",
+              "hinweis": "Das griechische „logia“ bedeutet Worte oder Sprüche."
+            },
+            {
+              "richtig": "aus Q",
+              "falsch": "aus Markus",
+              "falsch2": "aus Johannes",
+              "frage": "Ein Text steht bei Matthäus und Lukas, nicht bei Markus. Woher?",
+              "hinweis": "Gemeinsamer Stoff ohne Markus wird auf Q zurückgeführt."
+            },
+            {
+              "richtig": "Sondergut",
+              "falsch": "Logienquelle",
+              "falsch2": "Urevangelium",
+              "frage": "Ein Text steht nur bei Lukas. Was ist das?",
+              "hinweis": "Dazu gehört der zwölfjährige Jesus im Tempel."
+            },
+            {
+              "richtig": "zwei",
+              "falsch": "drei",
+              "falsch2": "vier",
+              "frage": "Wie viele schriftliche Hauptquellen nimmt die Theorie an?",
+              "hinweis": "Das Markusevangelium und die Logienquelle Q."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Wie entstand das Neue Testament?",
+              "teile": [
+                "mündliche Überlieferung",
+                "Briefe des Paulus",
+                "Markusevangelium",
+                "Johannesevangelium"
+              ]
+            },
+            {
+              "frage": "Wie entstand das Matthäusevangelium?",
+              "teile": [
+                "Jesus lehrt und wirkt",
+                "mündliche Überlieferung",
+                "Markus und Q",
+                "Matthäusevangelium"
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "vergleiche": [
+            {
+              "was": "Gehört zu den Synoptikern",
+              "becken": [
+                "Matthäus",
+                "Markus",
+                "Lukas"
+              ],
+              "hinweis": "Man kann alle drei nebeneinanderlegen und zusammen sehen."
+            },
+            {
+              "was": "Schrieb das älteste Evangelium",
+              "becken": [
+                "Markus"
+              ],
+              "hinweis": "Das nennt man Markuspriorität."
+            },
+            {
+              "was": "Nutzte Markus als Vorlage",
+              "becken": [
+                "Matthäus",
+                "Lukas"
+              ],
+              "hinweis": "Das ist der erste Teil der Zwei-Quellen-Theorie."
+            },
+            {
+              "was": "Nutzte die Logienquelle Q",
+              "becken": [
+                "Matthäus",
+                "Lukas"
+              ],
+              "hinweis": "Q war eine Sammlung von Worten Jesu und ist verloren."
+            },
+            {
+              "was": "Ergänzte Markus um eigenes Sondergut",
+              "becken": [
+                "Matthäus",
+                "Lukas"
+              ],
+              "hinweis": "Sondergut steht jeweils nur bei einem der beiden."
+            },
+            {
+              "was": "Schrieb für eine judenchristliche Gemeinde",
+              "becken": [
+                "Matthäus"
+              ],
+              "hinweis": "Deshalb ist ihm wichtig, dass Jesus die Schrift erfüllt."
+            },
+            {
+              "was": "Kritisiert besonders deutlich den Reichtum",
+              "becken": [
+                "Lukas"
+              ],
+              "hinweis": "Arme und Ausgegrenzte stehen bei ihm im Mittelpunkt."
+            },
+            {
+              "was": "Erzählt vom leeren Grab",
+              "becken": [
+                "Matthäus",
+                "Markus",
+                "Lukas"
+              ],
+              "hinweis": "Alle drei erzählen davon, aber mit Unterschieden."
+            },
+            {
+              "was": "Maria Magdalena geht zum Grab",
+              "becken": [
+                "Matthäus",
+                "Markus",
+                "Lukas"
+              ],
+              "hinweis": "Sie wird in allen drei Texten genannt."
+            },
+            {
+              "was": "Im Grab sitzt ein Jüngling",
+              "becken": [
+                "Markus"
+              ],
+              "hinweis": "Matthäus schreibt von einem Engel, Lukas von zwei Männern."
+            },
+            {
+              "was": "Am Grab treten zwei Männer auf",
+              "becken": [
+                "Lukas"
+              ],
+              "hinweis": "Ihre Kleider glänzen."
+            },
+            {
+              "was": "Ein Erdbeben erschüttert das Grab",
+              "becken": [
+                "Matthäus"
+              ],
+              "hinweis": "Ein Engel wälzt den Stein weg."
+            },
+            {
+              "was": "Die Frauen bringen Öle zum Grab",
+              "becken": [
+                "Markus",
+                "Lukas"
+              ],
+              "hinweis": "Bei Matthäus wollen sie nach dem Grab sehen."
+            },
+            {
+              "was": "Kündigt ein Wiedersehen in Galiläa an",
+              "becken": [
+                "Matthäus",
+                "Markus"
+              ],
+              "hinweis": "Lukas erinnert an Worte, die Jesus früher in Galiläa sagte."
+            },
+            {
+              "was": "Die Frauen sagen niemandem etwas",
+              "becken": [
+                "Markus"
+              ],
+              "hinweis": "So endet Markus 16,8."
+            },
+            {
+              "was": "Erzählt von der Geburt Jesu",
+              "becken": [
+                "Matthäus",
+                "Lukas"
+              ],
+              "hinweis": "Markus beginnt mit Johannes dem Täufer."
+            },
+            {
+              "was": "Enthält das Vaterunser",
+              "becken": [
+                "Matthäus",
+                "Lukas"
+              ],
+              "hinweis": "Es wird der Logienquelle Q zugerechnet."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historisch-kritische-exegese",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Historisch-kritische Exegese",
+      "aufgabe": "Welcher Begriff passt?",
+      "kurz": "Exegese",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Historisch-kritische Exegese",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [
+            {
+              "richtig": "Formgeschichte",
+              "falsch": "Textkritik",
+              "falsch2": "Literarkritik",
+              "frage": "Welcher Schritt fragt nach dem „Sitz im Leben“?",
+              "hinweis": "Gemeint ist die Situation, in der ein Text gebraucht wurde."
+            },
+            {
+              "richtig": "Textkritik",
+              "falsch": "Formgeschichte",
+              "falsch2": "Literarkritik",
+              "frage": "Welcher Schritt bevorzugt oft die kürzere Lesart?",
+              "hinweis": "Abschreiber ergänzten eher etwas, als dass sie kürzten."
+            },
+            {
+              "richtig": "Redaktionsgeschichte",
+              "falsch": "Textkritik",
+              "falsch2": "Formgeschichte",
+              "frage": "Welcher Schritt sieht Evangelisten als Theologen?",
+              "hinweis": "Sie wählen aus, kürzen und ergänzen mit einer Absicht."
+            },
+            {
+              "richtig": "Literarkritik",
+              "falsch": "Textkritik",
+              "falsch2": "Formgeschichte",
+              "frage": "Zu welchem Schritt gehört die Zwei-Quellen-Theorie?",
+              "hinweis": "Sie erklärt, welcher Text von welchem abhängt."
+            },
+            {
+              "richtig": "Traditionsgeschichte",
+              "falsch": "Textkritik",
+              "falsch2": "Literarkritik",
+              "frage": "Welcher Schritt verfolgt alte Motive wie die Messiashoffnung?",
+              "hinweis": "Er blickt auf die Zeit vor der Niederschrift."
+            },
+            {
+              "richtig": "Aufklärung",
+              "falsch": "Reformation",
+              "falsch2": "Mittelalter",
+              "frage": "In welcher Epoche kam die historische Kritik an der Bibel auf?",
+              "hinweis": "Vernunft und Nachprüfbarkeit wurden zum Maßstab."
+            },
+            {
+              "richtig": "Lehre vom Verstehen",
+              "falsch": "Lehre von Gott",
+              "falsch2": "Lehre vom Handeln",
+              "frage": "Was ist Hermeneutik?",
+              "hinweis": "Das griechische Wort bedeutet dolmetschen."
+            },
+            {
+              "richtig": "ein Vorverständnis",
+              "falsch": "den Urtext",
+              "falsch2": "volle Objektivität",
+              "frage": "Was bringt jeder Mensch beim Lesen mit?",
+              "hinweis": "Herkunft, Glaube und Erfahrungen prägen das Lesen."
+            },
+            {
+              "richtig": "das Original",
+              "falsch": "eine Abschrift",
+              "falsch2": "eine Übersetzung",
+              "frage": "Was liegt von biblischen Texten nicht mehr vor?",
+              "hinweis": "Deshalb vergleicht die Textkritik viele Handschriften."
+            }
+          ],
+          "folgen": [
+            {
+              "frage": "Ordne die Arbeitsschritte",
+              "teile": [
+                "Textkritik",
+                "Literarkritik",
+                "Formgeschichte",
+                "Traditionsgeschichte",
+                "Redaktionsgeschichte"
+              ]
+            }
+          ],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "partner": [
+            {
+              "eins": "Textkritik",
+              "zwei": "Was ist der älteste Wortlaut?",
+              "hinweis": ""
+            },
+            {
+              "eins": "Literarkritik",
+              "zwei": "Welche Quellen wurden benutzt?",
+              "hinweis": ""
+            },
+            {
+              "eins": "Formgeschichte",
+              "zwei": "Welche Textsorte, welcher Sitz im Leben?",
+              "hinweis": ""
+            },
+            {
+              "eins": "Traditionsgeschichte",
+              "zwei": "Was wurde vorher mündlich erzählt?",
+              "hinweis": ""
+            },
+            {
+              "eins": "Redaktionsgeschichte",
+              "zwei": "Welche Absicht hatte der Verfasser?",
+              "hinweis": ""
+            },
+            {
+              "eins": "Exegese",
+              "zwei": "Auslegung eines Textes",
+              "hinweis": ""
+            },
+            {
+              "eins": "Hermeneutik",
+              "zwei": "Lehre vom Verstehen",
+              "hinweis": ""
+            },
+            {
+              "eins": "Synopse",
+              "zwei": "Evangelien nebeneinander",
+              "hinweis": ""
+            },
+            {
+              "eins": "Perikope",
+              "zwei": "Abgegrenzter Abschnitt der Bibel",
+              "hinweis": ""
+            },
+            {
+              "eins": "Vorverständnis",
+              "zwei": "Was Lesende schon mitbringen",
+              "hinweis": ""
+            },
+            {
+              "eins": "Logienquelle Q",
+              "zwei": "Verlorene Sammlung von Jesusworten",
+              "hinweis": ""
+            },
+            {
+              "eins": "Markuspriorität",
+              "zwei": "Das kürzeste Evangelium ist das älteste",
+              "hinweis": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exegese-fehlersuche",
+      "fach": "Religion",
+      "jahrgang": "Oberstufe",
+      "titel": "Exegese: Alles gemischt",
+      "aufgabe": "Was stimmt hier nicht?",
+      "kurz": "Was stimmt nicht?",
+      "erklaerungFalsch": "",
+      "erklaerungRichtig": "",
+      "lesezeit": 3,
+      "zeitstrafe": 5,
+      "level": [
+        {
+          "name": "Level 1",
+          "beschreibung": "Exegese: Alles gemischt",
+          "reihen": 5,
+          "zeitlimit": 0,
+          "paare": [],
+          "folgen": [],
+          "belege": [],
+          "kommas": [],
+          "zeiten": [],
+          "raetsel": [],
+          "texte": [
+            {
+              "text": "Das älteste Evangelium ist {Markus/Lukas/Johannes}, es entstand um {70/30/112} nach Christus.",
+              "hinweis": "Markus diente Matthäus und Lukas als Vorlage."
+            },
+            {
+              "text": "Die Logienquelle Q ist heute {verloren/erhalten} und enthielt vor allem {Worte/Wunder/Briefe} Jesu.",
+              "hinweis": "„Logia“ heißt Worte oder Sprüche."
+            },
+            {
+              "text": "Die Redaktionsgeschichte fragt nach der {Absicht/Handschrift/Herkunft} des Evangelisten.",
+              "hinweis": "Sie vergleicht den Text mit seinen Vorlagen."
+            },
+            {
+              "text": "Der historische Jesus stammte aus {Nazaret/Rom/Athen} und wurde von den {Römern/Griechen/Ägyptern} gekreuzigt.",
+              "hinweis": "Die römische Justiz verurteilte ihn als Aufrührer."
+            },
+            {
+              "text": "Der kerygmatische Jesus ist der Jesus, den die ersten Christen nach {Ostern/Weihnachten} {verkündigten/vergaßen/bekämpften}.",
+              "hinweis": "Kerygma heißt Verkündigung."
+            },
+            {
+              "text": "Die {Formgeschichte/Textkritik/Literarkritik} fragt nach der Textsorte und dem Sitz im Leben.",
+              "hinweis": "Die Textkritik sucht den ältesten Wortlaut."
+            },
+            {
+              "text": "Zu den Synoptikern gehören Matthäus, Markus und {Lukas/Johannes/Paulus}.",
+              "hinweis": "Das Johannesevangelium ist ganz anders aufgebaut."
+            },
+            {
+              "text": "Matthäus und Lukas nutzten das {Markusevangelium/Johannesevangelium} und die Logienquelle Q.",
+              "hinweis": "Das ist die Zwei-Quellen-Theorie."
+            },
+            {
+              "text": "Trost in einer Krise gehört zur {psychologischen/ethischen/weltanschaulichen} Funktion der Religion.",
+              "hinweis": "Die ethische Funktion gibt Maßstäbe für das Handeln."
+            },
+            {
+              "text": "Die Zehn Gebote zeigen vor allem die {ethische/psychologische} Funktion der Religion.",
+              "hinweis": "Sie geben Orientierung für das Handeln."
+            },
+            {
+              "text": "Tacitus war ein {römischer/christlicher/jüdischer} Geschichtsschreiber und lehnte den christlichen Glauben ab.",
+              "hinweis": "Er nannte ihn einen Aberglauben."
+            },
+            {
+              "text": "Die Evangelien sind keine {Biografien/Glaubenszeugnisse} im heutigen Sinn, sondern {Glaubenszeugnisse/Biografien}.",
+              "hinweis": "Sie wollen verkündigen."
             }
           ]
         }

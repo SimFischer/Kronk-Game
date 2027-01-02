@@ -15,9 +15,12 @@
 - **Zeitsprung:** Ein neues Ereignis in die richtige Lücke der Zeitleiste tragen. Mit jeder Lösung wird sie länger.
 - **Kippinsel:** Auf das Feld laufen, zu dem eine Aussage gehört. Dann kippt die Insel, und wer falsch steht, rutscht ins Wasser.
 - **Nebelinsel:** Eine Person, einen Ort oder einen Begriff aus Hinweisen erraten und durch das richtige Tor laufen.
+- **Schleusenspiel:** Zu einer Aussage alle passenden Becken füllen, zum Beispiel eines, zwei oder alle drei.
+- **Paarsprung:** Erst auf einen Begriff springen, dann auf das, was dazugehört. Jedes Paar wird ein Stück Brücke.
+- **Fehlersucher:** In einem kurzen Text auf die falschen Wörter springen und sie verbessern.
 - **Kronenturm:** Finale mit Aufgaben aus allen Runden der Show. Laufen, springen, Hindernissen ausweichen, Tore durch Lösen öffnen und oben die schwingende Krone greifen.
 
-Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, der Kommasprung Sätze, Eierjagd und Kippinsel Nester, der Zeitsprung Ereignisse mit Jahreszahl und die Nebelinsel Rätsel mit Hinweisen. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
+Jedes Thema lässt sich auch einzeln üben. Der Brückenbauer braucht dafür Aufgaben mit Reihenfolgen, der Kommasprung Sätze, Eierjagd und Kippinsel Nester, der Zeitsprung Ereignisse mit Jahreszahl und die Nebelinsel Rätsel mit Hinweisen, das Schleusenspiel Aussagen mit ihren Becken, der Paarsprung Paare und der Fehlersucher kurze Texte mit Fehlern. Ohne eigene Texte nimmt der Fehlersucher Sätze mit Lücke. Fehlen die Nester, entstehen sie aus den Aufgaben, wenn sich Antworten wiederholen.
 
 **Spielen:** https://simfischer.github.io/Kronk-Game/
 
@@ -77,6 +80,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `spiele-mehr.js` | Brückenbauer, Rotes Licht |
 | `rennen.js` | Türenlauf, Rollende Kugeln, Irrgarten |
 | `wissen.js` | Zeitsprung, Kippinsel, Nebelinsel |
+| `wissen-mehr.js` | Schleusenspiel, Paarsprung, Fehlersucher |
 | `kommasprung.js` | Kommasprung |
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |

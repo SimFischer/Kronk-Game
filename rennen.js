@@ -3,7 +3,7 @@
 //   starte(aufgaben, vorfuehrung)  legt los; in der Vorführung steuert der Computer auch die eigene Figur
 //   takt(dt, q, melde)             meldet { art: 'frage' | 'weiter' | 'falsch' | 'hinweis' | 'ziel', ... }
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=35';
+import { FARBEN } from './welt.js?v=36';
 
 
 export const zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
