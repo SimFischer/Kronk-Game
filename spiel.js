@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=30';
-import { erstelleSpiele } from './spiele.js?v=30';
-import { NESTFARBEN } from './eierjagd.js?v=30';
-import { erstelleRaum } from './raum.js?v=30';
-import { juble } from './figur.js?v=30';
-import { ladeModelle } from './modelle.js?v=30';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=30';
+import { erstelleWelt } from './welt.js?v=31';
+import { erstelleSpiele } from './spiele.js?v=31';
+import { NESTFARBEN } from './eierjagd.js?v=31';
+import { erstelleRaum } from './raum.js?v=31';
+import { juble } from './figur.js?v=31';
+import { ladeModelle } from './modelle.js?v=31';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=31';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -48,7 +48,6 @@ let rufEnde;
 function rufe(text, s = 0.9) { clearTimeout(rufEnde); $('ruf').replaceChildren(el('span', text, text.length > 4 ? 'band' + (text === 'Geschafft!' ? '' : ' schlecht') : '')); rufEnde = setTimeout(() => $('ruf').replaceChildren(), s * 1000); }
 let meldungEnde;
 function melde(text, s = 1.8) { $('meldung').textContent = text; $('meldung').classList.add('an'); clearTimeout(meldungEnde); meldungEnde = setTimeout(() => $('meldung').classList.remove('an'), s * 1000); }
-// Die Originalzeichnungen von Kronk auf einem weißen Aufkleber
 function dialog(titel, teile, knoepfe, art = '') {
   $('dialog').className = 'schirm ' + art; // 'unten': Rückmeldung am Rand, das Spielfeld bleibt sichtbar
   $('meldung').classList.remove('an');
@@ -88,27 +87,35 @@ function setzeWahl({ inhalt: i, ...w }) { if (i) inhalt = i; Object.assign(wahl,
 function chips(werte, fn) { const d = el('div', '', 'chips'); d.append(...werte.map(([text, an, wert]) => { const b = el('button', text, 'schlicht'); b.type = 'button'; b.setAttribute('aria-pressed', an); b.onclick = () => fn(wert); return b; })); return d; }
 function waehleKlasse() {
   const reihe = (name, kinder) => { const d = el('div', '', 'reihe'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); d.append(el('span', name), kinder); return d; };
-  const neu = w => { setzeWahl(w); zeigeMenue(); waehleKlasse(); }, stufen = klassenIn(wahl.fach);
+  const neu = w => { showNr = 0; setzeWahl(w); zeigeMenue(); waehleKlasse(); }, stufen = klassenIn(wahl.fach);
   dialog('Wer spielt?', [reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [k < 11 ? String(k) : stufenName(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
 }
 let showNr = 0;
-// Viele Shows passen nicht als Knöpfe ins Menü, dann gibt es eine Auswahlliste
-function showListe(shows) {
-  const w = el('select', '', 'showliste'); w.setAttribute('aria-label', 'Show auswählen'); w.append(...shows.map((x, i) => { const o = el('option', x.titel); o.value = i; return o; })); w.value = showNr;
-  w.onchange = () => { showNr = +w.value; zeigePult(shows); document.querySelector('.showliste')?.focus({ preventScroll: true }); }; return w;
+// Alle Shows einer Klasse auf einer Seite: eine Karte pro Show mit Thema, Spielen und Bestzeit
+function zeigeKarten() {
+  const shows = showsFuer(), zeiten = shows.map(x => bestzeit(showSchluessel(x))), da = zeiten.filter(z => z !== null).length, kopf = el('header'), balken = el('i'), stand = el('div', '', 'stand');
+  $('start').hidden = $('ueben').hidden = true; $('karten').hidden = false; $('karten').scrollTop = 0; $('ort').textContent = 'Alle Shows'; $('rekord').hidden = true;
+  balken.style.width = `${shows.length ? da / shows.length * 100 : 0}%`; stand.append(el('b', da === shows.length ? 'Alle Shows geschafft!' : `${da} von ${shows.length} Shows geschafft`), el('span', '', 'balken')); stand.lastChild.append(balken);
+  const zurueck = el('button', 'Zurück', 'schlicht'); zurueck.type = 'button'; zurueck.onclick = zeigeMenue; kopf.append(el('h2', 'Wähle deine Show', 'gross'), stand, zurueck);
+  const liste = el('div', '', 'kartenliste'); liste.append(...shows.map((x, i) => {
+    const k = el('button', '', zeiten[i] === null ? 'showkarte' : 'showkarte fertig'), runden = rundenVon(x), spiele = el('span', '', 'spiele'), fuss = el('span', '', 'fuss'); k.type = 'button';
+    spiele.append(...runden.map(r => marke(r.spiel))); fuss.append(el('span', `${runden.length} ${runden.length === 1 ? 'Spiel' : 'Spiele'}`), el('b', zeiten[i] === null ? 'Noch offen' : `✓ Geschafft in ${zahl(zeiten[i])} s`));
+    k.append(el('strong', x.titel), el('span', x.beschreibung || [...new Set(runden.map(r => r.satz.titel))].join(', '), 'worum'), spiele, fuss); k.onclick = () => { showNr = i; ausKarten = true; starteShow(x); }; return k;
+  })); $('karten').replaceChildren(kopf, liste);
 }
 function zeigePult(shows) {
   const show = shows[showNr] || shows[showNr = 0]; $('pult').hidden = $('spielen').hidden = !show; $('rekord').replaceChildren(); if (!show) return;
   const zeit = bestzeit(showSchluessel(show)), strecke = el('ol', '', 'strecke'); strecke.setAttribute('aria-label', 'Runden');
   rundenVon(show).forEach(x => { const li = el('li'); li.append(marke(x.spiel), SPIELE[x.spiel]); strecke.append(li); });
   if (zeit !== null) $('rekord').append('Bestzeit ', el('b', `${zahl(zeit)} s`));
-  strecke.classList.toggle('lang', strecke.children.length > 4); strecke.classList.toggle('viele', strecke.children.length > 6); $('pult').classList.toggle('mehrere', shows.length > 2); $('pult').replaceChildren(el('h2', show.titel), ...(shows.length > 6 ? [showListe(shows)] : shows.length > 1 ? [chips(shows.map((x, i) => [x.titel, i === showNr, i]), i => { showNr = i; zeigePult(shows); })] : []), strecke);
+  strecke.classList.toggle('lang', strecke.children.length > 4); strecke.classList.toggle('viele', strecke.children.length > 6); const alle = el('button', `Alle ${shows.length} Shows ansehen`, 'alle'); alle.type = 'button'; alle.onclick = zeigeKarten;
+  $('pult').classList.toggle('mehrere', shows.length > 2); $('pult').replaceChildren(el('h2', show.titel), ...(shows.length === 2 ? [chips(shows.map((x, i) => [x.titel, i === showNr, i]), i => { showNr = i; zeigePult(shows); })] : []), strecke, ...(shows.length > 2 ? [alle] : []));
   $('spielen').onclick = () => starteShow(show);
 }
 function zeigeOrt(ueben) { $('ort').textContent = ueben ? 'Einzeln üben' : 'Lobby'; $('uebenknopf').setAttribute('aria-current', ueben); $('showknopf').setAttribute('aria-current', !ueben); $('rekord').hidden = ueben; }
 // Einzeln üben: erst das Spiel antippen, dann Thema und Level
 function zeigeUeben(nur) {
-  $('start').hidden = true; $('ueben').hidden = false; $('ueben').classList.toggle('direkt', !!nur); zeigeOrt(true);
+  $('start').hidden = $('karten').hidden = true; $('ueben').hidden = false; $('ueben').classList.toggle('direkt', !!nur); zeigeOrt(true);
   $('spielwahl').replaceChildren(...Object.entries(SPIELE).map(([k, n]) => { const b = el('button'); b.type = 'button'; b.append(el('b', n), marke(k)); b.setAttribute('aria-pressed', k === wahl.spiel); b.onclick = () => { setzeWahl({ spiel: k }); zeigeUeben(nur); }; return b; }));
   const passend = (nur ? [nur] : themen()).filter(s => rundenPaare(s, 0, wahl.spiel).length);
   if (!passend.length) { const d = el('div', '', 'thema tafel'); d.append(el('h3', `Für ${SPIELE[wahl.spiel]} gibt es hier noch keine Aufgaben. Wähle ein anderes Spiel.`)); return $('themenliste').replaceChildren(d); }
@@ -118,14 +125,14 @@ function zeigeUeben(nur) {
     d.append(t, c); return d;
   }));
 }
-let ausUeben = false; // nach dem Üben geht es zurück zur Übungsauswahl
+let ausUeben = false, ausKarten = false; // danach geht es dorthin zurück, wo man herkam
 
 const menueText = () => probe ? 'Zum Editor' : 'Menü';
 function zeigeMenue() {
   stopp(); lauf = demo = null; bewegungen = []; $('antworten').replaceChildren(); raum.verlasse(); raum.beende(); welt.setzeKlasse(null); raum.kleide();
   if (probe) { $('dialog').hidden = $('anzeige').hidden = $('ansage').hidden = true; $('meldung').classList.remove('an'); return oeffneEditor(); }
   $('dialog').hidden = $('anzeige').hidden = true; $('start').hidden = false; $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
-  $('ansage').hidden = $('ueben').hidden = true; $('ruf').replaceChildren();
+  $('ansage').hidden = $('ueben').hidden = $('karten').hidden = true; $('ruf').replaceChildren();
   spiele.lobby(); welt.zeigeMenue(true); zeigeOrt(false);
   $('untertitel').textContent = 'Die Lernshow'; $('zurueck').textContent = menueText();
   // Mit Direktlink (#kennung) sieht die Klasse nur dieses eine Thema oder diese eine Show
@@ -136,6 +143,7 @@ function zeigeMenue() {
   if (direktThema) return zeigeUeben(direktThema);
   zeigePult(direktShow ? [direktShow] : showsFuer());
   if (ausUeben) { ausUeben = false; if (!direktShow) zeigeUeben(); }
+  if (ausKarten) { ausKarten = false; if (!direktShow) zeigeKarten(); }
 }
 
 // ---- Ablauf: Ein Programm besteht aus Runden. Einzeln üben ist ein Programm mit einer Runde ----
@@ -161,7 +169,7 @@ function starteShow(show, saetze, klasse) {
 let demo = null; const gesehen = new Set();
 function starteRunde(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel], name = SPIELE[runde.spiel];
-  welt.setzeKlasse(null); lauf = null; bewegungen = []; stopp(); $('leiste').hidden = $('start').hidden = $('ueben').hidden = $('dialog').hidden = $('anzeige').hidden = true; $('ruf').replaceChildren(); $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
+  welt.setzeKlasse(null); lauf = null; bewegungen = []; stopp(); $('leiste').hidden = $('start').hidden = $('ueben').hidden = $('karten').hidden = $('dialog').hidden = $('anzeige').hidden = true; $('ruf').replaceChildren(); $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
   if (!programm.show && gesehen.has(runde.spiel)) return beginne(programm, nr);
   gesehen.add(runde.spiel); welt.zeigeMenue(false);
   const titel = el('h2', name, 'name gross'), bild = el('canvas'), text = el('div', '', 'text'), liste = el('ol'), aufgabe = el('p', '', 'aufgabe'), fuss = el('footer'), menue = el('button', menueText(), 'schlicht'), los = el('button', 'Bereit!', 'los');
@@ -401,9 +409,9 @@ function betreteEditor(meldung) {
 }
 async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
-  $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
+  $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=30');
+    const { erstelleEditor } = await import('./editor.js?v=31');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -481,7 +489,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=30').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=31').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

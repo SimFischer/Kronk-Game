@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=30';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=31';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 // Fingerabdruck eines Themas oder einer Show. Daran erkennt der Editor, ob jemand etwas geändert hat
@@ -311,7 +311,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       const punkte = (t, x) => [[0, t.titel || 'Ohne Titel'], ...(t.level.length > 1 ? t.level.map((l, j) => [j + 1, `${t.titel}: ${l.name}`]) : [])].map(([l, name]) => { const gut = taugt(t, l, x.spiel); return [`${t.id}|${l}`, name + (gut ? '' : taugt(t, l, '') || ['bauen', 'komma', 'jagd'].some(k => taugt(t, l, k)) ? ` (geht nicht bei ${SPIELE[x.spiel]})` : ' (noch leer)'), t.id === x.thema && x.level === l, !gut]; });
       const themen = x => { const da = daten.saetze.filter(t => t.id === x.thema || fachVon(t) === fachVon(s)), g = (gruppe, l) => l.length ? [{ gruppe, liste: l.flatMap(t => punkte(t, x)) }] : []; return [...g(ks.length ? ks.map(klassenName).join(', ') : 'Themen', da.filter(eigene)), ...g('Andere Klassen', da.filter(t => !eigene(t)))]; };
       return [kopfzeile('Welche Spiele kommen nacheinander?', 'Wähle für jede Runde links das Spiel und rechts das Thema. Der Kronenturm passt gut als Finale: Er mischt die Aufgaben aller Runden.'),
-        el('section', { className: 'kasten' }, feld('Name der Show', '', eingabe(s, 'titel', { id: 'e-stitel', nachher: () => { benenne(s); beschrifte(s); } }))),
+        el('section', { className: 'kasten' }, feld('Name der Show', '', eingabe(s, 'titel', { id: 'e-stitel', nachher: () => { benenne(s); beschrifte(s); } })), feld('Beschreibung', 'Steht auf der Karte im Startmenü, am besten ein kurzer Satz. Ohne Beschreibung stehen dort die Themen.', eingabe(s, 'beschreibung', { id: 'e-sbeschreibung' }))),
         ...s.runden.map((x, i) => el('div', { className: 'runde' }, el('span', { className: 'nr' }, String(i + 1)), marke(x.spiel),
           wahl(x, 'spiel', `Runde ${i + 1}: Spiel`, Object.entries(SPIELE).map(([k, n]) => [k, n, k === x.spiel])),
           wahl(x, 'thema', `Runde ${i + 1}: Thema`, [...(daten.saetze.some(t => t.id === x.thema) ? [] : [['|0', 'Thema wählen', true]]), ...themen(x)]),
