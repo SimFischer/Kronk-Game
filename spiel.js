@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=33';
-import { erstelleSpiele } from './spiele.js?v=33';
-import { NESTFARBEN } from './eierjagd.js?v=33';
-import { erstelleRaum } from './raum.js?v=33';
-import { juble } from './figur.js?v=33';
-import { ladeModelle, hole } from './modelle.js?v=33';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=33';
+import { erstelleWelt } from './welt.js?v=34';
+import { erstelleSpiele } from './spiele.js?v=34';
+import { NESTFARBEN } from './eierjagd.js?v=34';
+import { erstelleRaum } from './raum.js?v=34';
+import { juble } from './figur.js?v=34';
+import { ladeModelle, hole } from './modelle.js?v=34';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=34';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -411,8 +411,8 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('karten').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=33', onload: f, onerror: f }); document.head.append(l); });
-    const { erstelleEditor } = await import('./editor.js?v=33');
+    if (!$('editorstil')) await new Promise(f => { const l = el('link'); Object.assign(l, { id: 'editorstil', rel: 'stylesheet', href: 'editor.css?v=34', onload: f, onerror: f }); document.head.append(l); });
+    const { erstelleEditor } = await import('./editor.js?v=34');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },

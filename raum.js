@@ -1,8 +1,8 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, imSchrank, erneuere, hatMuster, nickname, wuerfle } from './stil.js?v=33';
-import { zieheAn, juble } from './figur.js?v=33';
-import { SPIELE } from './aufgaben.js?v=33';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, imSchrank, erneuere, hatMuster, nickname, wuerfle } from './stil.js?v=34';
+import { zieheAn, juble } from './figur.js?v=34';
+import { SPIELE } from './aufgaben.js?v=34';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500, VORN = 5; // VORN: so viele zeigt das Smartboard, wenn nur die Vordersten zu sehen sein sollen
@@ -233,8 +233,8 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
   const laeufer = () => { const n = namen(stand.spieler); return stand.spieler.map(p => ({ id: p.id, name: n.get(p.id), stil: pruefeStil(p.stil), weit: +p.weit || p.runden, patzer: p.patzer || 0, fertig: p.fertig, zeit: +p.zeit, team: stand.teams ? p.team ?? 0 : 0, farbe: stand.teams && TEAMS[p.team] ? TEAMS[p.team][1] : null })); };
   const sicht = () => s.sicht === 'teams' && !stand.teams ? 'alle' : s.sicht || 'alle', nurVorn = () => sicht() === 'vorn' ? VORN : Infinity;
   function stelleStrecke() {
-    const alle = sicht() === 'teams' ? teamstand(stand) : laeufer(), kennung = 'strecke' + stand.durchgang + [...alle].sort((a, b) => a.id < b.id ? -1 : 1).map(p => p.id + p.name + p.stil + (p.team ?? '')).join(); if (kennung === buehne) return spiele.bahn.stand(alle, nurVorn());
-    buehne = kennung; leere(); spiele.zeigeStrecke(alle, rundenVon(showVon(stand.show) || { runden: [] }).map(r => SPIELE[r.spiel])); return spiele.bahn.stand(alle, nurVorn());
+    const alle = sicht() === 'teams' ? teamstand(stand) : laeufer(), kennung = 'strecke' + stand.durchgang + [...alle].sort((a, b) => a.id < b.id ? -1 : 1).map(p => p.id + p.name + p.stil + (p.team ?? '')).join() + (sicht() === 'vorn'); if (kennung === buehne) return spiele.bahn.stand(alle, nurVorn());
+    buehne = kennung; leere(); spiele.zeigeStrecke(alle, rundenVon(showVon(stand.show) || { runden: [] }).map(r => SPIELE[r.spiel]), nurVorn()); return spiele.bahn.stand(alle, nurVorn());
   }
   let bandEnde = 0, bandBis = 0;
   function band(text, wichtig) { const b = $('raum').querySelector('.band'), jetzt = performance.now(); if (!b || !wichtig && jetzt < bandBis) return; bandBis = jetzt + 3500; clearTimeout(bandEnde); b.textContent = text; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; bandEnde = setTimeout(() => { b.hidden = true; }, 3400); }
