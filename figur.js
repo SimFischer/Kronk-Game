@@ -1,7 +1,7 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=20';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=20';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=21';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=21';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
@@ -31,14 +31,14 @@ const rohr = (punkte, r, n = 24) => new THREE.TubeGeometry(new THREE.CatmullRomC
 // ---- Kronk: die Formen kommen aus kronk.js, hier bekommt er Gelenke und Farben ----
 const fuelle = (f, rau = 0.5) => new THREE.MeshStandardMaterial({ color: f, roughness: rau, side: THREE.DoubleSide });
 const rotstoff = fuelle(KRONKFARBEN.rot, 0.38), weiss = fuelle(KRONKFARBEN.weiss), pupille = fuelle(KRONKFARBEN.pupille, 0.25);
-export function baueFigur(farbe) {
-  const t = kronkform(0), aussen = new THREE.Group(), g = new THREE.Group(), haut = fuelle(farbe); aussen.add(g);
+export function baueFigur(farbe, fein = 0) {
+  const t = kronkform(fein), aussen = new THREE.Group(), g = new THREE.Group(), haut = fuelle(farbe); aussen.add(g);
   const netz = (geo, mat, [x, y, z] = [0, 0, 0], e = g, schatten = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = schatten; e.add(m); return m; };
-  const leib = netz(t.leib, haut), bauch = netz(t.bauch, weiss, undefined, g, false), schopf = netz(t.schopf, haut), schwanz = netz(t.schwanz, haut), federn = netz(t.federn, haut, undefined, g, false); netz(t.augen, weiss, undefined, g, false); netz(t.pupillen, pupille, undefined, g, false);
+  const leib = netz(t.leib, haut), bauch = netz(t.bauch, weiss, undefined, g, false), schopf = netz(t.schopf, haut), schwanz = netz(t.schwanz, haut), federn = t.federn ? netz(t.federn, haut, undefined, g, false) : new THREE.Mesh(); netz(t.augen, weiss, undefined, g, false); netz(t.pupillen, pupille, undefined, g, false);
   const oben = netz(t.oben, rotstoff, SCHNABEL.oben), unten = netz(t.unten, rotstoff, SCHNABEL.unten); unten.scale.set(0.9, 0.7, 1);
   const gelenk = ([x, y, z], s) => { const o = new THREE.Group(); o.position.set(s * x, y, z); g.add(o); return o; };
   const arme = [-1, 1].map(s => { const o = gelenk(SCHULTER, s); o.userData.s = s; return o; }), fluegel = arme.map(o => netz(t.fluegel, haut, undefined, o)), beine = [-1, 1].map(s => { const o = gelenk(HUEFTE, s); netz(t.bein, rotstoff, undefined, o); return o; });
-  aussen.userData = { koerper: g, haut, leib, bauch, schopf, schwanz, gefieder: [schopf, schwanz, federn, ...fluegel], arme: w => { arme.forEach(a => { a.rotation.z = a.userData.s * schwinge(w); }); const k = klappe(w); oben.rotation.x = k; unten.rotation.x = -k * 0.9; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
+  aussen.userData = { koerper: g, haut, leib, bauch, schopf, schwanz, beweglich: [oben, unten, ...arme, ...beine], gefieder: [schopf, schwanz, federn, ...fluegel], arme: w => { arme.forEach(a => { a.rotation.z = a.userData.s * schwinge(w); }); const k = klappe(w); oben.rotation.x = k; unten.rotation.x = -k * 0.9; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
   aussen.userData.arme(0.3); return aussen;
 }
 

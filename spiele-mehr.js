@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=20';
+import { FARBEN } from './welt.js?v=21';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -85,8 +85,8 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
     const tafel = welt.schild(4.2, 1.5); tafel.position.set(0, 2.15, 1.25); w.add(tafel);
     const tasten = [[-3.3, 0xff2440], [3.3, 0x22b45b]].map(([x, c]) => { const t = new THREE.Group(); g.add(t); const p = new THREE.Group(); p.rotation.x = 0.5; p.position.y = 0.75; t.add(p); netz(new THREE.CylinderGeometry(1.75, 1.9, 0.35, 34), welt.stoff(c), 0, 0, 0, p); netz(new THREE.TorusGeometry(1.75, 0.14, 8, 36).rotateX(Math.PI / 2), welt.M.weiss, 0, 0.17, 0, p); const sch = welt.aufschrift(3.1, 1.2, { farbe: '#ffffff' }); sch.rotation.x = -Math.PI / 2; sch.position.y = 0.2; p.add(sch); return { t, x, sch, ...flaeche(4, 2, 4, 0, 0, 0, p) }; });
     // Die anderen entscheiden selbst, zu verschiedenen Zeiten und manchmal falsch. wert = geschaffte Aufgaben
-    const bots = GEGNER.map(([name, c], i) => { const m = welt.kleineFigur(c); m.scale.setScalar(0.85); g.add(m); welt.namen(m, name, welt.hexText(c)); return { m, x: [-2.4, 2, 4][i], wert: 0, platz: 0, zeit: 0, rennt: null, name }; }); let stufe = 0, fertige = 0;
-    const botZ = (b, i, z) => z - 2.6 - Math.max(-1.1, Math.min(1.2, b.wert - i)) * 2.6, entscheidet = b => { b.rennt = Math.random() < 0.74 ? stimmt : !stimmt; };
+    const bots = GEGNER.map(([name, c], i) => { const b = welt.gegner(i, name, c, 0.85, 0); g.add(b.m); return { ...b, x: [-2.4, 2, 4][i], wert: 0, platz: 0, zeit: 0, rennt: null }; }); let stufe = 0, fertige = 0;
+    const botZ = (b, i, z) => z - 2.6 - Math.max(-1.1, Math.min(1.2, b.wert - i)) * 2.6, entscheidet = b => { const a = welt.anteil(b.k); b.rennt = (a === null ? Math.random() < 0.74 : a * n + 0.01 > b.wert) ? stimmt : !stimmt; };
     const laufe = (m, nach, dauer) => { const a = m.position.z; return bewege(dauer, p => { m.position.z = mitte(a, nach, p); m.position.y = Math.abs(Math.sin(p * 14)) * 0.15; m.userData.beine(p === 1 ? 0 : Math.sin(p * 26)); m.userData.arme(0.6); }); };
     // Jetzt gilt die Ampel. Grün: Wer steht, wird nass. Rot: Wer losrennt, wird nass, alle anderen rühren sich nicht
     async function loeseBots(neu, z) {

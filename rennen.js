@@ -3,16 +3,16 @@
 //   starte(aufgaben, vorfuehrung)  legt los; in der Vorführung steuert der Computer auch die eigene Figur
 //   takt(dt, q, melde)             meldet { art: 'frage' | 'weiter' | 'falsch' | 'hinweis' | 'ziel', ... }
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=20';
-import { kronenturm } from './kronenturm.js?v=20';
+import { FARBEN } from './welt.js?v=21';
+import { kronenturm } from './kronenturm.js?v=21';
 
 export const zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
 const BOTFARBEN = [0xff5d9a, 0xffc81f, 0x1fc4bd, 0x7a4ad8, 0x35c987, 0x2f9df0, 0xe0304f, 0xb7e04a, 0xff9ad0, 0x5b6bff, 0x9fe8ff];
 const kasten = (b, h, t) => new THREE.BoxGeometry(b, h, t);
 
 // Gemeinsamer Kern: Figuren laufen, fliegen nach einem Treffer, schieben sich auseinander und bekommen Plätze
-export function renngruppe({ welt, g, bots, start, tempo = 8.4, weite = 1.05, gummi = [0.007, 0.84, 1.14] }) {
-  const f = welt.figur, spieler = [{ m: f, ich: true, tempo }, ...Array.from({ length: bots }, (_, i) => { const m = welt.kleineFigur(BOTFARBEN[i % 11]); m.scale.setScalar(0.92); g.add(m); return { m, tempo: tempo * zufall(0.84, 0.97) }; })];
+export function renngruppe({ welt, g, bots, start, tempo = 8.4, weite = 1.05, gummi = [0.007, 0.84, 1.14], laenge = 1 }) {
+  const f = welt.figur, spieler = [{ m: f, ich: true, tempo }, ...Array.from({ length: bots }, (_, i) => { const b = welt.gegner(i, '', BOTFARBEN[i % 11], 0.92, 0); g.add(b.m); return { ...b, tempo: tempo * zufall(0.84, 0.97) }; })];
   spieler.forEach((p, i) => { const [x, z] = start(i); Object.assign(p, { nr: i, x, z, h: 0, vx: 0, vz: 0, flug: 0, dauer: 1, hoch: 2, fvx: 0, fvz: 0, schutz: 0, denk: i ? zufall(0, 0.5) : 0, blick: 0, schritt: i, platz: 0, tor: 0, strecke: 0, platt: 0, schub: 0 }); });
   const ich = spieler[0]; let fertig = 0;
   return {
@@ -22,7 +22,7 @@ export function renngruppe({ welt, g, bots, start, tempo = 8.4, weite = 1.05, gu
       const u = p.m.userData, schiebe = (dx, dz) => { if (frei(p, p.x + dx, p.z)) p.x += dx; else p.vx = 0; if (frei(p, p.x, p.z + dz)) p.z += dz; else p.vz = 0; }; p.schutz -= dt; p.denk -= dt; p.schub -= dt;
       if (p.platt > 0) { p.platt -= dt; const q = p.platt > 0.3 ? 1 : Math.max(0, p.platt / 0.3); u.koerper.scale.set(1 + 0.6 * q, 1 - 0.82 * q, 1 + 0.6 * q); if (p.platt <= 0) p.schutz = 1.2; return; }
       if (p.flug > 0) { p.flug -= dt; schiebe(p.fvx * dt, p.fvz * dt); const k = 1 - Math.max(0, p.flug) / p.dauer; p.h = Math.sin(Math.PI * k) * p.hoch; u.koerper.rotation.x = -k * Math.PI * 2; u.arme(2.4); if (p.flug <= 0) { p.h = 0; p.schutz = 0.8; u.koerper.rotation.x = 0; } return; }
-      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const t = p.tempo * (p.ich ? 1 : klemme(1 + (ich.strecke - p.strecke) * gummi[0], gummi[1], gummi[2])) * (p.schub > 0 ? 1.5 : 1), a = Math.min(1, dt * 12); // wer weit vorn liegt, wird etwas langsamer
+      const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const t = p.tempo * (p.ich ? 1 : klemme(1 + (ich.strecke - p.strecke) * gummi[0], gummi[1], gummi[2]) * welt.zug(p.k, p.strecke / laenge)) * (p.schub > 0 ? 1.5 : 1), a = Math.min(1, dt * 12); // wer weit vorn liegt, wird etwas langsamer
       p.vx += (x * t - p.vx) * a; p.vz += (z * t - p.vz) * a; schiebe(p.vx * dt, p.vz * dt); const v = Math.hypot(p.vx, p.vz);
       if (v > 0.6) { const b = Math.atan2(-p.vx, -p.vz); p.blick += Math.atan2(Math.sin(b - p.blick), Math.cos(b - p.blick)) * Math.min(1, dt * 14); } p.schritt += v * dt * 2.6; const s = Math.min(1, v / 4);
       u.beine(Math.sin(p.schritt) * 0.9 * s); u.arme(p.schub > 0 ? 2.6 : 0.35 + Math.abs(Math.sin(p.schritt)) * 0.35 * s); p.h = Math.abs(Math.sin(p.schritt)) * 0.13 * s; u.koerper.rotation.z = Math.sin(p.schritt) * 0.07 * s;
@@ -58,7 +58,7 @@ export function rennSpiele({ welt, bewege, stelle }) {
     const waende = mauern.map((m, i) => xs.map((x, k) => { const t = new THREE.Group(); t.position.set(x, 0, wandZ(i)); m.add(t); const panel = netz(blatt, farben[k], 0, 2.02, 0, t); netz(kasten(TB - 0.5, 0.14, 0.1), welt.M.weiss, 0, 0.5, 0.16, t); netz(new THREE.SphereGeometry(0.15, 12, 10), welt.M.koralle, TB / 2 - 0.35, 1, 0.22, t); const wort = welt.aufschrift(TB - 0.25, 2); wort.position.set(0, 2.4, 0.17); t.add(wort); const sperre = new THREE.Group(); t.add(sperre); sperre.visible = false; [-0.75, 0.75].forEach(r => { netz(latte, holz, 0, 2.1, 0.3, sperre).rotation.z = r; }); return { t, panel, wort, sperre, auf: 0, soll: 0, offen: false, zu: false }; }));
     const ps = sammler(); [0, 1, 2].forEach(i => ps.form(new THREE.CylinderGeometry(0.95, 0.95, 0.62, 22), i % 2 ? FARBEN.weiss : 0x27b4f0, lage(0, 0.35 + i * 0.6, 0))); ps.form(new THREE.SphereGeometry(0.93, 18, 10), 0xffc531, lage(0, 1.7, 0, 0, 1, 0.45, 1)); const pn = ps.netz(), puffer = []; for (let i = 1; i < n; i += 2) { const m = pn.clone(); m.castShadow = true; g.add(m); puffer.push({ m, z: wandZ(i) + 9.4, i }); }
     welt.plattform(ende - 2.3, 'ziel'); stelle(0, 0, 1.5);
-    const R = renngruppe({ welt, g, bots: 9, start: i => i ? [((i - 1) % 5 - 2) * (innen / 2.3), i > 5 ? 4.6 : 3.1] : [0, 1.2] }), { ich } = R, S = steuer(); let auf = [], selbst = false, an = false, zeit = 0, takt = 0, melde = () => {};
+    const R = renngruppe({ welt, g, bots: 9, laenge: -ende, start: i => i ? [((i - 1) % 5 - 2) * (innen / 2.3), i > 5 ? 4.6 : 3.1] : [0, 1.2] }), { ich } = R, S = steuer(); let auf = [], selbst = false, an = false, zeit = 0, takt = 0, melde = () => {};
     welt.setzeKamera(() => { const d = welt.weite(breit / 2 + 0.6, 12.5); return [f.position.x * 0.25, 2.8 + d * 0.33, f.position.z + d - 3.2, f.position.x * 0.12, 1.5, f.position.z - 5]; });
     const beschrifte = i => { if (i >= n) return; welt.gleich(waende[i].map((t, k) => [t.wort, auf[i].o[k]?.text])); waende[i].forEach((t, k) => { t.sperre.visible = !auf[i].o[k]; }); };
     const zuTor = i => { beschrifte(i); beschrifte(i + 1); if (i < n) melde({ art: 'frage', aufgabe: auf[i] }); };
@@ -96,7 +96,7 @@ export function rennSpiele({ welt, bewege, stelle }) {
     const t0 = s.netz(); t0.receiveShadow = true; g.add(t0); const zielZ = -L - 2.2; welt.plattform(zielZ, 'ziel', hang(-L), false);
     const RK = 1.3, bs = sammler(); bs.form(new THREE.SphereGeometry(RK, 24, 18), 0x2f7df0, lage(0, 0, 0)); [[0, 0], [Math.PI / 2, 0]].forEach(([a]) => bs.form(new THREE.TorusGeometry(RK * 0.985, 0.11, 6, 30).rotateY(a), FARBEN.weiss, lage(0, 0, 0))); const kn = bs.netz();
     const kugeln = Array.from({ length: 15 }, () => { const k = new THREE.Group(), m = kn.clone(), wort = welt.aufschrift(3.3, 1.05, { grund: '#ffffff' }); m.castShadow = true; wort.position.set(0, 0.25, RK + 0.12); wort.rotation.x = -0.25; k.add(m, wort); k.visible = false; g.add(k); return { k, m, wort, an: false, x: 0, z: 0 }; });
-    stelle(0, 0, 0); const R = renngruppe({ welt, g, bots: 7, tempo: 6.6, weite: 1, gummi: [0.03, 0.8, 1.6], start: i => i ? [((i - 1) % 4 - 1.5) * 2.6, i > 4 ? 4.2 : 2.6] : [0, 1] }), { ich } = R; let lenk = 0, zielX = null, regel = null, gutes = [], schlechtes = [], reihe = 1.2, selbst = false, an = false, zeit = 0, bis = 0;
+    stelle(0, 0, 0); const R = renngruppe({ welt, g, bots: 7, laenge: L, tempo: 6.6, weite: 1, gummi: [0.03, 0.8, 1.6], start: i => i ? [((i - 1) % 4 - 1.5) * 2.6, i > 4 ? 4.2 : 2.6] : [0, 1] }), { ich } = R; let lenk = 0, zielX = null, regel = null, gutes = [], schlechtes = [], reihe = 1.2, selbst = false, an = false, zeit = 0, bis = 0;
     welt.setzeKamera(() => { const d = welt.weite(B / 2 + 0.4, 12), z = f.position.z, y = hang(z); return [f.position.x * 0.2, y + 2.4 + d * 0.42, z + d * 0.86, f.position.x * 0.1, y + 2.6, z - 7]; });
     const frei = (p, x, z) => Math.abs(x) < B / 2 - 0.6 && z < 7, zieh = (topf, quelle) => { if (!topf.length) topf.push(...[...quelle].sort(() => Math.random() - 0.5)); return topf.pop(); };
     function reiheKugeln() {
@@ -135,7 +135,7 @@ export function rennSpiele({ welt, bewege, stelle }) {
     const tore = Array.from({ length: n }, (_, i) => [0, 1, 2].map(b => { const t = tor.clone(); t.castShadow = true; t.position.set(X(2 + b * 4), 0, Z(i, 1)); g.add(t); return { t, bis: 0, offen: false, zu: false }; })), sperren = Array.from({ length: n }, (_, i) => [0, 1, 2].map(b => { const t = tor.clone(); t.position.set(X(2 + b * 4), 0, Z(i, 7)); t.visible = false; g.add(t); return t; }));
     const worte = Array.from({ length: n }, (_, i) => [0, 1, 2].map(b => { const m = welt.aufschrift(5.3, 2.4); m.rotation.x = -Math.PI / 2; m.position.set(X(2 + b * 4), 0.03, Z(i, 8.9)); g.add(m); return m; }));
     const flut = new THREE.Group(); { const w = new THREE.Mesh(kasten(13 * C + 1, 1.5, 60), new THREE.MeshStandardMaterial({ color: 0x1fa9dc, transparent: true, opacity: 0.8, roughness: 0.2 })); w.position.set(0, 0.7, 30); flut.add(w); const fs = sammler(); for (let j = 0; j < 15; j++) fs.form(new THREE.SphereGeometry(0.85, 10, 8), 0xffffff, lage((j - 7) * 1.5, 0.9 + (j % 3) * 0.2, (j % 2) * 0.5, 0, 1.1, 0.8, 0.8)); flut.add(fs.netz()); flut.position.z = 30; g.add(flut); }
-    welt.plattform(zielZ, 'ziel'); stelle(0, 0, C); const R = renngruppe({ welt, g, bots: 11, weite: 0.95, tempo: 8, start: i => i ? [((i - 1) % 6 - 2.5) * 2.7, i > 6 ? 3.9 * C : 2.6 * C] : [0, 1.2 * C] }), { ich } = R, S = steuer(); let auf = [], selbst = false, an = false, zeit = 0, front = 30, melde = () => {};
+    welt.plattform(zielZ, 'ziel'); stelle(0, 0, C); const R = renngruppe({ welt, g, bots: 11, laenge: -zielZ, weite: 0.95, tempo: 8, start: i => i ? [((i - 1) % 6 - 2.5) * 2.7, i > 6 ? 3.9 * C : 2.6 * C] : [0, 1.2 * C] }), { ich } = R, S = steuer(); let auf = [], selbst = false, an = false, zeit = 0, front = 30, melde = () => {};
     welt.setzeKamera(() => { const d = welt.weite(quer() ? 11 : 9.8, 15.5), z = f.position.z; return [f.position.x * 0.3, d * 0.92, z + d * 0.5, f.position.x * 0.3, 0, z - (quer() ? 3 : 4)]; });
     const beschrifte = i => { if (i >= n) return; welt.gleich(worte[i].map((m, b) => [m, auf[i].o[gaenge.indexOf(b)]?.text])); sperren[i].forEach((t, b) => { t.visible = !auf[i].o[gaenge.indexOf(b)]; }); }, zuTor = i => { beschrifte(i); beschrifte(i + 1); if (i < n) melde({ art: 'frage', aufgabe: auf[i] }); };
     function zelle(p, x, z) {

@@ -43,6 +43,8 @@ Für richtige Antworten, fehlerfreie Runden und neue Bestzeiten gibt es Sterne. 
 
 Im Klassenraum spielt eine Klasse dieselbe Show mit gemeinsamer Bestenliste: Die Lehrkraft tippt auf „Klassenraum“, dann auf „Raum öffnen“ und zeigt den Raumcode am Beamer. Die Klasse gibt ihn ein und wartet auf den Start.
 
+- **Live-Show:** Nach einem gemeinsamen Countdown zeigt die Ansicht der Lehrkraft eine Rennstrecke mit allen Figuren, gedacht für Beamer oder Smartboard. Jede gelöste Aufgabe bringt eine Figur voran. Auf Wunsch sind nur die ersten fünf zu sehen.
+- **Gegner** sind im Klassenraum die Mitschüler mit ihrem Aussehen. Ihr Tempo richtet sich nach ihrem echten Stand, der alle paar Sekunden abgefragt wird. Zusammenstöße und Wege sind nachgespielt. Fehlen Mitschüler, springen Computerfiguren ein.
 - **Nicknames** bestehen aus zwei Wörtern einer festen Liste.
 - **Eigene Namen** sind aus, bis die Lehrkraft sie im Raum mit „Eigene Namen erlauben“ einschaltet. Sie haben höchstens 16 Zeichen, gelten nur in diesem Raum und werden mit ihm gelöscht. Mit dem × neben einem Namen entfernt die Lehrkraft ihn. Diese Figur kann dann in diesem Raum keinen eigenen Namen mehr eingeben.
 - **Gespeichert** werden Nickname, Aussehen, Sterne und die Ergebnisse im Raum, und zwar erst, wenn jemand einen Raum betritt oder einen Spielercode anfordert. Räume werden nach einem Tag gelöscht, unbenutzte Figuren nach sechs Monaten, jeweils sobald danach wieder jemand einen Raum öffnet oder eine Figur anlegt. Unter „Meine Figur“ und „Spielercode“ lässt sich alles sofort löschen.
@@ -72,6 +74,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `eierjagd.js` | Eierjagd |
 | `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt |
+| `strecke.js` | Rennstrecke der Live-Show |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
 | `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
 | `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum |

@@ -68,3 +68,15 @@
   #garderobe, #raum { padding-block: 10px; gap: 12px; } #garderobe { grid-template-columns: minmax(0, 1fr) minmax(0, 40vw); } .schrank h2 { display: none; } .grosscode.riesig { font-size: 64px !important; } .warteliste { grid-template-columns: 1fr; }
   #ecke { display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: -60px; } #ecke button { padding: 5px 16px 6px; font-size: 15px; min-height: 44px; } #ecke small { font-size: 12px; }
 }
+
+/* Live-Strecke am Smartboard: oben der Stand, unten die Knöpfe, dazwischen nur die 3D-Strecke */
+#raum:has(.livekopf), #raum:has(.countdown) { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+#raum .livekopf { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: baseline; justify-content: center; justify-self: center; align-self: start; padding: 8px 26px 11px; font-size: clamp(17px, 1.7vw, 28px); font-weight: 900; }
+.livekopf .zielstand { color: var(--gelb); font-variant-numeric: tabular-nums; }
+#raum > .netz { grid-row: 2; grid-column: 1; align-self: start; justify-self: center; margin: 0; z-index: 1; }
+#raum .livefuss { grid-row: 3; display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; }
+#raum > .band { grid-row: 2; grid-column: 1; align-self: start; justify-self: center; margin-top: -6px; padding: .1em .7em .16em; font-size: clamp(24px, 2.9vw, 54px); line-height: 1.05; font-weight: 900; text-align: center; color: var(--tinte); background: var(--gelb); border: 5px solid var(--weiss); border-radius: 14px; box-shadow: 6px 7px 0 var(--tinte); pointer-events: none; animation: knall .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+#raum > .band[hidden] { display: none; }
+.countdown { grid-row: 1 / -1; grid-column: 1; align-self: center; justify-self: center; text-align: center; color: var(--weiss); pointer-events: none !important; }
+.countdown p { display: inline-block; margin: 0; padding: .15em .7em .22em; font-size: clamp(24px, 3.4vw, 56px); font-weight: 900; background: var(--tinte); border-radius: 12px; }
+.countdown b { display: block; font-size: clamp(150px, 34vmin, 420px); line-height: 1; font-weight: 900; -webkit-text-stroke: .11em var(--pink); paint-order: stroke fill; animation: knall .45s cubic-bezier(.2, 1.5, .4, 1) both; }

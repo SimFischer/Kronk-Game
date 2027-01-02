@@ -1,7 +1,7 @@
 // Eierjagd: frei durch eine große Arena laufen, beschriftete Eier aufheben und ins passende Nest bringen.
 // Drei Computerfiguren spielen gleichzeitig mit. Alles läuft in Echtzeit, es gibt keine einzelnen Fragen.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=20';
+import { FARBEN } from './welt.js?v=21';
 
 export const NESTFARBEN = [0x1b6fe0, 0xe0304f, 0x1f9d57, 0x7a4ad8], GEGNER = [['Pink', 0xff5d9a], ['Gelb', 0xffc81f], ['Türkis', 0x1fc4bd]];
 const HX = 17, HZ = 13, zufall = (a, b) => a + Math.random() * (b - a), klemme = (w, a, b) => Math.min(b, Math.max(a, w)), wahl = l => l[Math.floor(Math.random() * l.length)];
@@ -31,7 +31,7 @@ export function eierjagd({ welt, bewege, stelle }) {
     const neuesEi = i => { const e = { g: new THREE.Group(), frei: false, traeger: null, ruhe: 0 }; e.koerper = new THREE.Group(); netz(eiGeo, schalen[i % 5], 0, 0.8, 0, e.koerper); [0.66, 0.98].forEach(y => { const m = netz(tupfen, welt.stoff([0xff5d9a, 0x27b4f0, 0xffb01f, 0x7a4ad8, 0x35c987][i % 5]), 0, y, 0, e.koerper); m.scale.setScalar(y > 0.9 ? 0.98 : 1.02); m.castShadow = false; }); e.g.add(e.koerper); e.sch = welt.aufschrift(2.15, 0.82, { grund: '#ffffff' }); e.g.add(e.sch); e.g.visible = false; g.add(e.g); return e; };
     const eier = Array.from({ length: 11 }, (_, i) => neuesEi(i));
     // Mitspieler: erster Eintrag ist die eigene Figur
-    const spieler = [{ m: f, ich: true, name: 'Du', tempo: 8.8 }, ...GEGNER.map(([name, farbe], i) => { const m = welt.kleineFigur(farbe); g.add(m); welt.namen(m, name, welt.hexText(farbe)); return { m, name, farbe, tempo: 6 + i * 0.35 }; })];
+    const spieler = [{ m: f, ich: true, name: 'Du', tempo: 8.8 }, ...GEGNER.map(([name, farbe], i) => { const b = welt.gegner(i, name, farbe, 1, 0); g.add(b.m); return { ...b, tempo: 6 + i * 0.35 }; })];
     spieler.forEach((p, i) => Object.assign(p, { x: (i - 1.5) * 3, z: 9.5, vx: 0, vz: 0, ei: null, punkte: 0, flug: 0, fvx: 0, fvz: 0, schutz: 3, denk: 0, ziel: null, platz: 0, schritt: i, blick: 0 }));
     const pfeile = NESTFARBEN.map(c => { const m = netz(new THREE.ConeGeometry(0.3, 0.75, 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: c }), 0, 0.1, 0, g); m.castShadow = false; m.visible = false; return m; });
     const ring = netz(new THREE.TorusGeometry(0.95, 0.08, 8, 30).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, 0.06, 0, g); ring.castShadow = false;
@@ -103,7 +103,7 @@ export function eierjagd({ welt, bewege, stelle }) {
           if (p.flug > 0) { p.flug -= dt; p.x += p.fvx * dt; p.z += p.fvz * dt; const k = 1 - Math.max(0, p.flug) / 0.75; p.y = Math.sin(Math.PI * k) * 1.9; u.koerper.rotation.x = -k * Math.PI * 2; u.arme(2.4); if (p.flug <= 0) { p.y = 0; p.vx = p.vz = 0; p.schutz = 1.2; u.koerper.rotation.x = 0; welt.staub(p.x, p.z); } }
           else {
             let [x, z] = p.ich && !selbst ? lenk : denke(p); if (p.ich && !selbst && marke) { const dx = marke[0] - p.x, dz = marke[1] - p.z, l = Math.hypot(dx, dz); if (l < 0.35) marke = null; else { x = dx / l; z = dz / l; } }
-            const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const a = Math.min(1, dt * 12); p.vx += (x * p.tempo - p.vx) * a; p.vz += (z * p.tempo - p.vz) * a; p.x += p.vx * dt; p.z += p.vz * dt;
+            const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } const a = Math.min(1, dt * 12); const t = p.tempo * (p.ich ? 1 : welt.zug(p.k, p.punkte / n)); p.vx += (x * t - p.vx) * a; p.vz += (z * t - p.vz) * a; p.x += p.vx * dt; p.z += p.vz * dt;
             const v = Math.hypot(p.vx, p.vz); if (v > 0.6) { const b = Math.atan2(-p.vx, -p.vz); p.blick += Math.atan2(Math.sin(b - p.blick), Math.cos(b - p.blick)) * Math.min(1, dt * 14); } p.schritt += v * dt * 2.6; u.beine(Math.sin(p.schritt) * 0.9 * Math.min(1, v / 4)); u.arme(p.ei ? 2.75 : p.platz ? 1.6 + Math.sin(zeit * 9) : 0.35 + Math.abs(Math.sin(p.schritt)) * 0.3 * Math.min(1, v / 4)); p.y = p.platz && !p.ich ? Math.abs(Math.sin(zeit * 6)) * 0.7 : Math.abs(Math.sin(p.schritt)) * 0.13 * Math.min(1, v / 4);
           }
           p.x = klemme(p.x, -HX + 0.5, HX - 0.5); p.z = klemme(p.z, -HZ + 0.5, HZ - 0.5); const r = Math.hypot(p.x, p.z); if (r < 2.1) { p.x = p.x / (r || 1) * 2.1; p.z = (r ? p.z / r : 1) * 2.1; }

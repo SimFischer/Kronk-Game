@@ -197,6 +197,55 @@ begin
     from kronk.teilnahme t join kronk.spieler s on s.id = t.spieler where t.raum = r.code), '[]'::jsonb));
 end $$;
 
+-- Live-Show: laufender Spielstand für die Strecke am Smartboard und für die Mitschüler als Gegner
+-- weit = geschaffte Runden plus Anteil der laufenden Runde, patzer = Fehler bisher
+alter table kronk.raum add column if not exists beginn timestamptz;
+alter table kronk.teilnahme add column if not exists weit numeric(6, 3) not null default 0;
+alter table kronk.teilnahme add column if not exists patzer int not null default 0;
+
+-- p_aktion: start (neuer Durchgang mit Countdown), ende (Siegerehrung), warten (andere Show), namen_an, namen_aus, schliessen
+create or replace function public.kronk_raum_steuern(p_raum text, p_leitung text, p_aktion text, p_show text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from kronk.raum where code = upper(p_raum) and leitung = p_leitung for update;
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  if p_aktion = 'schliessen' then delete from kronk.raum where code = upper(p_raum);
+  elsif p_aktion = 'start' then
+    update kronk.teilnahme set runden = 0, zeit = 0, fehler = 0, fertig = false, weit = 0, patzer = 0 where raum = upper(p_raum);
+    update kronk.raum set status = 'laeuft', durchgang = durchgang + 1, beginn = now() + interval '8 seconds' where code = upper(p_raum);
+  elsif p_aktion = 'ende' then update kronk.raum set status = 'ende' where code = upper(p_raum);
+  elsif p_aktion = 'warten' then update kronk.raum set status = 'warten', show = left(coalesce(p_show, show), 120) where code = upper(p_raum);
+  elsif p_aktion in ('namen_an', 'namen_aus') then update kronk.raum set frei = (p_aktion = 'namen_an') where code = upper(p_raum);
+  end if;
+end $$;
+
+create or replace function public.kronk_raum_stand(p_raum text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r kronk.raum;
+begin
+  select * into r from kronk.raum where code = upper(p_raum);
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  return jsonb_build_object('status', r.status, 'show', r.show, 'durchgang', r.durchgang, 'gold', r.gold, 'frei', r.frei, 'live', true,
+    'noch', case when r.status = 'laeuft' then greatest(0, round(extract(epoch from r.beginn - now())::numeric, 2)) else 0 end, 'spieler', coalesce((
+    select jsonb_agg(jsonb_build_object('id', s.id, 'a', s.wort_a, 'b', s.wort_b, 'stil', s.stil, 'runden', t.runden, 'zeit', t.zeit, 'fehler', t.fehler, 'fertig', t.fertig,
+        'weit', greatest(t.weit, t.runden), 'patzer', t.patzer, 'name', case when r.frei then t.name end, 'gesperrt', t.gesperrt)
+      order by t.fertig desc, t.runden desc, t.zeit, s.id)
+    from kronk.teilnahme t join kronk.spieler s on s.id = t.spieler where t.raum = r.code), '[]'::jsonb));
+end $$;
+
+-- Meldet den eigenen Stand und liefert den der anderen gleich mit: [id, weit, patzer, fertig]
+create or replace function public.kronk_live(p_raum text, p_code text, p_durchgang int, p_weit numeric, p_patzer int) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare r kronk.raum;
+begin
+  select * into r from kronk.raum where code = upper(p_raum);
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  update kronk.teilnahme t set weit = least(greatest(coalesce(p_weit, 0), t.weit, t.runden), t.runden + 1), patzer = greatest(t.patzer, kronk.zahl(p_patzer, 999))
+    from kronk.spieler s where s.code = upper(p_code) and t.raum = r.code and t.spieler = s.id and r.status = 'laeuft' and r.durchgang = p_durchgang and not t.fertig;
+  return jsonb_build_object('durchgang', r.durchgang, 'spieler', coalesce((
+    select jsonb_agg(jsonb_build_array(t.spieler, greatest(t.weit, t.runden), t.patzer, t.fertig)) from kronk.teilnahme t where t.raum = r.code), '[]'::jsonb));
+end $$;
+
 revoke all on all tables in schema kronk from public, anon, authenticated;
 revoke execute on all functions in schema kronk from public, anon, authenticated;
 do $$ declare f record; begin

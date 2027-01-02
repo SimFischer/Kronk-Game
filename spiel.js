@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=20';
-import { erstelleSpiele } from './spiele.js?v=20';
-import { NESTFARBEN } from './eierjagd.js?v=20';
-import { erstelleRaum } from './raum.js?v=20';
-import { juble } from './figur.js?v=20';
-import { ladeModelle } from './modelle.js?v=20';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=20';
+import { erstelleWelt } from './welt.js?v=21';
+import { erstelleSpiele } from './spiele.js?v=21';
+import { NESTFARBEN } from './eierjagd.js?v=21';
+import { erstelleRaum } from './raum.js?v=21';
+import { juble } from './figur.js?v=21';
+import { ladeModelle } from './modelle.js?v=21';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=21';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -118,7 +118,7 @@ let ausUeben = false; // nach dem Üben geht es zurück zur Übungsauswahl
 
 const menueText = () => probe ? 'Zum Editor' : 'Menü';
 function zeigeMenue() {
-  stopp(); lauf = demo = null; bewegungen = []; $('antworten').replaceChildren(); raum.verlasse(); raum.kleide();
+  stopp(); lauf = demo = null; bewegungen = []; $('antworten').replaceChildren(); raum.verlasse(); raum.beende(); welt.setzeKlasse(null); raum.kleide();
   if (probe) { $('dialog').hidden = $('anzeige').hidden = $('ansage').hidden = true; $('meldung').classList.remove('an'); return oeffneEditor(); }
   $('dialog').hidden = $('anzeige').hidden = true; $('start').hidden = false; $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
   $('ansage').hidden = $('ueben').hidden = true; $('ruf').replaceChildren();
@@ -156,7 +156,7 @@ function starteShow(show, saetze, klasse) {
 let demo = null; const gesehen = new Set();
 function starteRunde(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel], name = SPIELE[runde.spiel];
-  lauf = null; bewegungen = []; stopp(); $('leiste').hidden = $('start').hidden = $('ueben').hidden = $('dialog').hidden = $('anzeige').hidden = true; $('ruf').replaceChildren(); $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
+  welt.setzeKlasse(null); lauf = null; bewegungen = []; stopp(); $('leiste').hidden = $('start').hidden = $('ueben').hidden = $('dialog').hidden = $('anzeige').hidden = true; $('ruf').replaceChildren(); $('meldung').classList.remove('an'); $('vorlesen').textContent = '';
   if (!programm.show && gesehen.has(runde.spiel)) return beginne(programm, nr);
   gesehen.add(runde.spiel); welt.zeigeMenue(false);
   const titel = el('h2', name, 'name gross'), bild = el('canvas'), text = el('div', '', 'text'), liste = el('ol'), aufgabe = el('p', '', 'aufgabe'), fuss = el('footer'), menue = el('button', menueText(), 'schlicht'), los = el('button', 'Bereit!', 'los');
@@ -188,6 +188,7 @@ function probeAufgabe(spiel, art, i, ok) {
 async function beginne(programm, nr) {
   const runde = programm.runden[nr], art = spiele[runde.spiel];
   demo = null; bewegungen = []; $('ansage').hidden = true; $('meldung').classList.toggle('oben', runde.spiel === 'bauen'); $('antworten').classList.toggle('immer', !!art.komma);
+  welt.setzeKlasse(programm.klasse?.gegner(nr) || null, nr);
   const plaetze = art.plaetze > 3 ? art.plaetze : art.plaetze === 3 && runde.paare.some(p => p.falsch2) ? 3 : 2;
   lauf = { programm, nr, runde, art, plaetze, satz: runde.satz, n: runde.anzahl, bild: art.baue(runde.anzahl, plaetze), stapel: [], wieder: null, letztes: null, index: 0, zeit: 0, strafen: 0, lesen: 0, frist: 0, stuerze: 0, fehler: new Map(), phase: 'warten' };
   welt.zeigeMenue(false);
@@ -390,7 +391,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=20');
+    const { erstelleEditor } = await import('./editor.js?v=21');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -434,7 +435,7 @@ const raender = new ResizeObserver(() => { const u = $('aufgabe').offsetHeight &
 $('klassenwahl').onclick = waehleKlasse; $('figurknopf').onclick = () => raum.zeigeGarderobe(); $('raumknopf').onclick = () => raum.frageRaum(); $('uebenknopf').onclick = () => zeigeUeben(); $('showknopf').onclick = zeigeMenue;
 
 // ---- Bildschleife ----
-let letzte = 0;
+let letzte = 0; const vorherige = l => l.programm.ergebnisse.reduce((a, e, i) => a + (i < l.nr ? e.stuerze : 0), 0);
 function bild(ms) {
   requestAnimationFrame(bild);
   const echt = Math.min((ms - letzte) / 1000, 1), dt = Math.min(echt, 0.1); letzte = ms; // Uhr in Echtzeit, Bewegung begrenzt
@@ -443,6 +444,8 @@ function bild(ms) {
     b.t += dt; const p = Math.min(1, b.t / b.dauer); b.fn(p);
     if (p === 1) { bewegungen = bewegungen.filter(x => x !== b); b.fertig(); }
   }
+  if (lauf?.programm.klasse) raum.verfolge(lauf.nr + (lauf.phase === 'ende' ? 1 : $('fortschritt').querySelectorAll('.ok').length / lauf.n), vorherige(lauf) + lauf.stuerze);
+  raum?.sende();
   if (lauf) {
     // Die Uhr läuft nur beim Auswählen, beim Üben erst nach der freien Lesezeit
     if (lauf.phase === 'waehlen') {
@@ -465,7 +468,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=20').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=21').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

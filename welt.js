@@ -1,8 +1,8 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=20';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=20';
-import { verschmelze } from './modelle.js?v=20';
+import { baueFigur, zieheAn, juble } from './figur.js?v=21';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=21';
+import { verschmelze } from './modelle.js?v=21';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -301,9 +301,28 @@ export function erstelleWelt(canvas, modelle = {}) {
     const u = s.netz(); u.receiveShadow = true; bruecke.add(u, w.netz(buntBeidseitig));
   }
 
+  // ---- Mitschüler: Figuren aus dem Klassenraum mit ihrer Kleidung. Was sich nicht bewegt, wird zu einem Netz verschmolzen ----
+  let kollegen = [], klasse = null, rundennr = 0;
+  function kollege(stil) {
+    const m = baueFigur(0xffffff, 1), v = m.userData, k = v.koerper; zieheAn(m, stil); m.updateMatrixWorld(true); const s = sammler(), fest = [];
+    k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.material.map || o.material.transparent || !o.material.isMeshStandardMaterial) return; let sichtbar = true; for (let e = o; e !== k; e = e.parent) { if (v.beweglich.includes(e)) return; sichtbar &&= e.visible; } if (sichtbar) fest.push(o); });
+    fest.forEach(o => { s.form(o.geometry.clone(), o.material.color.getHex(), o.matrixWorld.clone()); o.visible = false; });
+    const glatt = s.netz(kollegenstoff); k.add(glatt); k.traverse(o => { o.castShadow = o === glatt; }); kollegen.push({ m, glatt }); return m;
+  }
+  const kollegenstoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });
+  function raeumeKollegen() { kollegen.forEach(({ m, glatt }) => { glatt.geometry.dispose(); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); }); kollegen = []; }
+  // Gegner Nummer nr: ein Mitschüler, wenn im Klassenraum gespielt wird, sonst eine Computerfigur. schild 0: ohne Namen, wo alle mitten im Feld herumlaufen
+  function gegner(nr, name, farbe, gross = 1, schild = 1) {
+    const k = klasse?.[nr], m = k ? kollege(k.stil) : kleineFigur(farbe, sammler); m.scale.setScalar(gross); if (k) { name = k.name; farbe = k.farbe; }
+    if (name && schild) { const t = namen(m, name, hexText(farbe)); t.scale.multiplyScalar(k ? 0.6 * schild : 1); if (k) t.position.y -= 0.18; } return { m, name, farbe, k };
+  }
+  // Wie weit ist dieser Mitschüler gerade in der Runde? 0 bis 1, null: unbekannt oder Computerfigur
+  const anteil = k => k?.live ? Math.max(0, Math.min(1, k.weit - rundennr)) : null;
+  const zug = (k, da) => { const a = anteil(k); return a === null ? 1 : Math.max(0.55, Math.min(1.12, 1 + (a - da) * 3)); }; // Laufspiele: Wer weiter ist, läuft schneller, aber nie so schnell, dass Langsamere keine Chance auf einen guten Platz haben
+
   // Räumt das vorige Spiel weg und liefert eine leere Gruppe für das nächste
   function buehne() {
-    if (bruecke) { szene.remove(bruecke); boegen.forEach(b => { b.m.geometry.dispose(); b.m.material.dispose(); }); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
+    raeumeKollegen(); if (bruecke) { szene.remove(bruecke); boegen.forEach(b => { b.m.geometry.dispose(); b.m.material.dispose(); }); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
     effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = []; duPfeil.visible = false;
     bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; boegen = []; wasserfarbe(); kameraFn = null; feier = null; schnitt = true; return bruecke;
   }
@@ -435,7 +454,7 @@ export function erstelleWelt(canvas, modelle = {}) {
       renderer.setScissorTest(alt); renderer.setViewport(sicht); atelier.remove(m); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); m.userData.haut.dispose(); if (bilder.size > 160) bilder.clear(); bilder.set(k, c); b.getContext('2d').drawImage(c, 0, 0);
     }
   }
-  return { portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  return { kollege, gegner, anteil, zug, setzeKlasse: (liste, nr = 0) => { klasse = liste; rundennr = nr; }, portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z

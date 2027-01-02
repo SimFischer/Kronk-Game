@@ -1,8 +1,8 @@
 // Kronenturm, das Finale: Der Weg windet sich außen um den Turm nach oben. Springen, ausweichen und an jedem Tor eine andere Aufgabe lösen.
 // Gerechnet wird auf einer geraden Bahn: s = Weg nach vorn, v = quer, h = Höhe über dem Boden. ort() wickelt sie um den Turm.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=20';
-import { zufall, klemme, renngruppe } from './rennen.js?v=20';
+import { FARBEN } from './welt.js?v=21';
+import { zufall, klemme, renngruppe } from './rennen.js?v=21';
 
 const RM = 17, BREIT = 7.4, STEIG = 0.11, MZ = 42, ETAGE = 40, V = BREIT / 2 - 0.55, FELDER = [0x1b6fe0, 0xe0304f, 0x1f9d57];
 // Lange Fachwörter bekommen eine Trennstelle, damit sie groß aufs Schild passen
@@ -71,7 +71,7 @@ export function kronenturm({ welt, bewege, stelle }) {
     }
     const kroneV = () => Math.sin(zeit * 1.5) * 2.4;
     function bewegeFigur(p, dt) {
-      const u = p.m.userData, t = ich.tempo * (p.ich ? 0.9 : p.tempo / ich.tempo * klemme(1 + (ich.s - p.s) * 0.01, 0.78, 1.15)); p.gelandet = false; p.betaeubt -= dt;
+      const u = p.m.userData, t = ich.tempo * (p.ich ? 0.9 : p.tempo / ich.tempo * klemme(1 + (ich.s - p.s) * 0.01, 0.78, 1.15) * welt.zug(p.k, p.s / schluss)); p.gelandet = false; p.betaeubt -= dt;
       if (p.wirf > 0) { p.wirf -= dt; const k = klemme(1 - p.wirf / p.wd, 0, 1); p.s = p.ws + (p.wz - p.ws) * k; p.h = Math.sin(Math.PI * k) * 2.2; u.koerper.rotation.x = k * Math.PI * 2; u.arme(2.5); if (p.wirf <= 0) { u.koerper.rotation.x = 0; p.h = 0; p.betaeubt = 0.25; while (loch(p.s, p.v)) p.s -= 0.5; } return; }
       const [vor, querV] = p.betaeubt > 0 ? [0, 0] : p.ich && !selbst ? [-lenk[1], lenk[0]] : denke(p, dt), a = Math.min(1, dt * (p.luft ? 5 : 12)); p.vs += (vor * t - p.vs) * a; p.vv += (querV * t - p.vv) * a; let ns = p.s + p.vs * dt; const sperre = p.tor < n ? torS(p.tor) - 0.95 : schluss - 0.8; if (ns > sperre) { ns = sperre; p.vs = 0; } ns = Math.max(-10, ns); p.s = ns; p.v = klemme(p.v + p.vv * dt, -V, V);
       const tief = loch(p.s, p.v, 0.15); if (p.luft || tief || p.h < 0) { p.vh -= 20 * dt; p.h += p.vh * dt; p.luft = true; if (p.h <= 0 && !tief && p.h > -0.9) { p.h = 0; p.vh = 0; p.luft = false; p.gelandet = true; } if (p.h < -6) { p.s = p.check; if (loch(p.s, 0)) p.s -= 3; p.v = p.ich ? 0 : zufall(-2, 2); p.h = 0; p.vh = p.vs = p.vv = 0; p.luft = false; p.betaeubt = 0.6; if (p.ich) { const [x, y, z] = punkt(p.s, p.v, 0); welt.staub(x, z, y); if (!selbst) melde({ art: 'hinweis', text: 'Runtergefallen! Nutze den Sprungknopf.' }); } } }
