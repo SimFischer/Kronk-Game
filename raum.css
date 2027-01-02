@@ -41,6 +41,11 @@
 .warteliste, .rangliste { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
 .warteliste { grid-template-columns: 1fr 1fr; }
 .warteliste li, .rangliste li { display: flex; align-items: center; gap: 8px; padding: 4px 10px; line-height: 1.15; font-size: 16px; font-weight: 900; color: var(--tinte); background: #e4f3ff; border-radius: 10px; }
+.namefeld { text-transform: none; }
+#raum .namenweg { all: unset; box-sizing: border-box; flex: none; display: grid; place-items: center; width: 34px; height: 44px; margin: -4px -6px -4px auto; font-size: 24px; font-weight: 900; color: var(--tinte); cursor: pointer; border-radius: 8px; } #raum .namenweg::before, #raum .namenweg::after { content: none; } #raum .namenweg:focus-visible { outline: 3px solid var(--pink); }
+.warteliste li > span, .rangliste li > span { min-width: 0; overflow-wrap: break-word; }
+#raum .rangliste .namenweg { width: 20px; margin-left: -4px; }
+@media (orientation: landscape) { .warteliste:has(.namenweg) { grid-template-columns: 1fr; } }
 .warteliste .bildchen { width: 46px; } .rangliste .bildchen { width: 42px; }
 .rangliste b { width: 30px; flex: none; font-size: 19px; } .rangliste span:not(.bildchen) { flex: 1; min-width: min-content; } .rangliste small { font-size: 13px; text-align: right; } .rangliste strong { flex: none; font-size: 18px; font-variant-numeric: tabular-nums; }
 .rangliste .ich, .warteliste .ich { background: var(--gelb); }

@@ -43,7 +43,8 @@ Für richtige Antworten, fehlerfreie Runden und neue Bestzeiten gibt es Sterne. 
 
 Im Klassenraum spielt eine Klasse dieselbe Show mit gemeinsamer Bestenliste: Die Lehrkraft tippt auf „Klassenraum“, dann auf „Raum öffnen“ und zeigt den Raumcode am Beamer. Die Klasse gibt ihn ein und wartet auf den Start.
 
-- **Nicknames** bestehen aus zwei Wörtern einer festen Liste. Echte Namen lassen sich nicht eingeben.
+- **Nicknames** bestehen aus zwei Wörtern einer festen Liste.
+- **Eigene Namen** sind aus, bis die Lehrkraft sie im Raum mit „Eigene Namen erlauben“ einschaltet. Sie haben höchstens 16 Zeichen, gelten nur in diesem Raum und werden mit ihm gelöscht. Mit dem × neben einem Namen entfernt die Lehrkraft ihn. Diese Figur kann dann in diesem Raum keinen eigenen Namen mehr eingeben.
 - **Gespeichert** werden Nickname, Aussehen, Sterne und die Ergebnisse im Raum, und zwar erst, wenn jemand einen Raum betritt oder einen Spielercode anfordert. Räume werden nach einem Tag gelöscht, unbenutzte Figuren nach sechs Monaten, jeweils sobald danach wieder jemand einen Raum öffnet oder eine Figur anlegt. Unter „Meine Figur“ und „Spielercode“ lässt sich alles sofort löschen.
 - **Der Spielercode** holt Figur und Sterne auf ein anderes Gerät.
 - **Zeiten und Sterne** misst das Gerät. Sie sind für den Spaß gedacht, nicht für Noten.

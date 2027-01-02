@@ -1,12 +1,12 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=18';
-import { zieheAn, juble } from './figur.js?v=18';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=19';
+import { zieheAn, juble } from './figur.js?v=19';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500;
 const FEHLER = {
-  CODE_FALSCH: 'Der Lehrkräftecode stimmt nicht.', RAUM_FEHLT: 'Diesen Raum gibt es nicht. Prüfe den Code an der Tafel.', RAUM_VOLL: 'Der Raum ist voll.',
+  CODE_FALSCH: 'Der Lehrkräftecode stimmt nicht.', RAUM_FEHLT: 'Diesen Raum gibt es nicht. Prüfe den Code an der Tafel.', RAUM_VOLL: 'Der Raum ist voll.', NAME_GESPERRT: 'Gerade kannst du hier keinen eigenen Namen eingeben.',
   SPIELER_FEHLT: 'Zu diesem Spielercode gibt es keine Figur.', VOLL: 'Gerade können keine neuen Figuren angelegt werden.', NETZ: 'Keine Verbindung zum Klassenraum. Prüfe das WLAN und versuche es noch einmal.'
 };
 async function rufe(name, daten) {
@@ -116,12 +116,23 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     const w = el('select'); w.setAttribute('aria-label', 'Show'); sammlung.shows.filter(x => frei(x) && rundenVon(x).length).forEach(x => { const k = klassen(x), o = el('option', `${x.titel}${k.length ? ` (${k[0] < 11 ? 'Klasse ' : ''}${k.map(n => n < 11 ? n : 'Oberstufe').join(', ')})` : ''}`); o.value = x.id; w.append(o); }); if (jetzt) w.value = jetzt; return w;
   }
   function oeffneRaum(text) {
-    const i = eingabe('Lehrkräftecode', 64, 'password'), t = el('p', text || 'Gib den Lehrkräftecode ein und wähle die Show.'), w = showWahl(), g = el('input'), l = el('label', '', 'haken'); g.type = 'checkbox'; l.append(g, 'Wer die Show schafft, bekommt den goldenen Zylinder'); if (text) t.setAttribute('role', 'alert');
+    const i = eingabe('Lehrkräftecode', 64, 'password'), t = el('p', text || 'Gib den Lehrkräftecode ein und wähle die Show.'), w = showWahl(), g = el('input'), l = el('label', '', 'haken'); g.type = 'checkbox'; l.append(g, 'Wer die Show schafft, bekommt den goldenen Zylinder'); const [fl, frei_] = haken('Eigene Namen erlauben'); if (text) t.setAttribute('role', 'alert');
     if (!w.options.length) return dialog('Raum öffnen', [el('p', 'Es ist noch keine Show freigegeben.')], [['Zurück', () => {}]]);
-    dialog('Raum öffnen', [t, i, w, l], [['Öffnen', async () => {
-      try { const j = await rufe('raum_oeffnen', { p_lehrercode: i.value, p_show: w.value, p_gold: g.checked }); s = { ...j, gespielt: 0 }; merkeRaum(); zeigeRaum(); } catch (x) { oeffneRaum(meldung(x)); }
+    dialog('Raum öffnen', [t, i, w, l, fl], [['Öffnen', async () => {
+      try { const j = await rufe('raum_oeffnen', { p_lehrercode: i.value, p_show: w.value, p_gold: g.checked }); s = { ...j, gespielt: 0 }; merkeRaum(); if (frei_.checked) await rufe('raum_steuern', { p_raum: s.raum, p_leitung: s.leitung, p_aktion: 'namen_an', p_show: null }).catch(() => {}); zeigeRaum(); } catch (x) { oeffneRaum(meldung(x)); }
     }], ['Abbrechen', () => {}, true]]); mitEnter(i);
   }
+
+  // ---- Eigene Namen: nur wenn die Lehrkraft sie im Raum erlaubt. Sie gelten nur dort ----
+  function haken(text, an = false) { const l = el('label', '', 'haken'), i = el('input'); i.type = 'checkbox'; i.checked = an; l.append(i, text); return [l, i]; }
+  let nameOffen = false;
+  function frageName(text) {
+    const i = eingabe('Dein Name im Raum', 16), t = el('p', text || 'Denk dir einen Spitznamen aus. Nimm nicht deinen echten Namen.'); if (text) t.setAttribute('role', 'alert'); i.classList.add('namefeld'); i.setAttribute('autocapitalize', 'words'); i.value = stand?.spieler.find(p => p.id === ich.id)?.name || ''; nameOffen = true;
+    const setze = async name => { nameOffen = false; try { await rufe('name_setzen', { p_raum: s.raum, p_code: ich.code, p_name: name }); frage(); } catch (x) { dialog('Eigener Name', [el('p', meldung(x))], [['Zurück', () => {}]]); } };
+    dialog('Eigener Name', [t, i, el('p', 'Höchstens 16 Zeichen. Alle im Raum und an der Tafel sehen ihn.', 'klein')], [['Übernehmen', () => i.value.replace(/[^\p{L}\p{N}]/gu, '').length < 2 ? frageName('Der Name braucht mindestens zwei Buchstaben oder Ziffern.') : setze(i.value)], [`Lieber ${nickname(ich)}`, () => setze(''), true]]); mitEnter(i);
+  }
+  const entferneName = p => dialog('Namen entfernen?', [el('p', `„${p.name}“ heißt dann wieder ${nickname(p)} und kann in diesem Raum keinen eigenen Namen mehr eingeben.`)], [['Entfernen', async () => { try { await rufe('name_entfernen', { p_raum: s.raum, p_leitung: s.leitung, p_spieler: p.id }); frage(); } catch (x) { dialog('Das hat nicht geklappt', [el('p', meldung(x))], [['Zurück', () => {}]]); } }], ['Abbrechen', () => {}, true]]);
+  const weg = p => { if (!s?.leitung || !p.name) return []; const b = knopf('×', () => entferneName(p), 'namenweg'); b.setAttribute('aria-label', `Namen ${p.name} entfernen`); return [b]; };
 
   // ---- Im Raum: fragt alle paar Sekunden nach dem Stand, aber nur solange die Ansicht offen ist ----
   let uhr = 0, stand = null, buehne = '';
@@ -145,7 +156,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
   // Startet die Show, sobald die Lehrkraft einen neuen Durchgang beginnt
   function folge() {
     if (s.leitung || stand.status !== 'laeuft' || s.gespielt >= stand.durchgang) return false;
-    const show = showVon(stand.show), durchgang = stand.durchgang, raum = s; if (!show || $('dialog').hidden === false) return false;
+    const show = showVon(stand.show), durchgang = stand.durchgang, raum = s; if (nameOffen) { nameOffen = false; $('dialog').hidden = true; } if (!show || $('dialog').hidden === false) return false;
     verlasse(); kleide(); let kette = Promise.resolve();
     starteShow(show, undefined, {
       // Meldet nach jeder Runde und versucht es bei schlechtem WLAN mehrmals, immer der Reihe nach
@@ -156,12 +167,12 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     return true;
   }
   // Gleiche Nicknames bekommen eine Nummer, in fester Reihenfolge
-  function namen(alle) { const n = new Map(), z = {}; [...alle].sort((a, b) => a.id < b.id ? -1 : 1).forEach(p => { const t = nickname(p); z[t] = (z[t] || 0) + 1; n.set(p.id, z[t] > 1 ? `${t} ${z[t]}` : t); }); return n; }
+  function namen(alle) { const n = new Map(), z = {}; [...alle].sort((a, b) => a.id < b.id ? -1 : 1).forEach(p => { const t = p.name || nickname(p); z[t] = (z[t] || 0) + 1; n.set(p.id, z[t] > 1 ? `${t} ${z[t]}` : t); }); return n; }
   function liste(alle, kurz) {
     const n = namen(alle), o = el('ol', '', 'rangliste'), ichNr = alle.findIndex(p => p.id === ich.id), runden = rundenVon(showVon(stand?.show) || { runden: [] }).length;
     alle.forEach((p, i) => {
       if (kurz && i > 2 && Math.abs(i - ichNr) > 1) return; const li = el('li', '', !s?.leitung && p.id === ich.id ? 'ich' : '');
-      li.append(el('b', p.runden ? `${i + 1}.` : '–'), bildchen(p.stil), el('span', n.get(p.id)), el('small', p.fertig ? '' : p.runden ? `Runde ${p.runden}${runden ? `/${runden}` : ''}` : stand?.status === 'laeuft' ? 'spielt' : ''), el('strong', p.runden ? `${zahl(+p.zeit)} s` : '')); o.append(li);
+      li.append(el('b', p.runden ? `${i + 1}.` : '–'), bildchen(p.stil), el('span', n.get(p.id)), el('small', p.fertig ? '' : p.runden ? `Runde ${p.runden}${runden ? `/${runden}` : ''}` : stand?.status === 'laeuft' ? 'spielt' : ''), el('strong', p.runden ? `${zahl(+p.zeit)} s` : ''), ...weg(p)); o.append(li);
     });
     return o;
   }
@@ -178,15 +189,16 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     if (s.leitung) {
       karte.append(el('h2', sieg ? 'Siegerehrung' : status === 'laeuft' ? 'Die Show läuft' : 'Raumcode', 'gross'), el('p', s.raum, 'grosscode' + (status === 'warten' ? ' riesig' : '')), el('p', status === 'warten' ? `${location.host}${location.pathname}`.replace(/\/$/, '') + ' öffnen, auf „Klassenraum“ tippen und den Code eingeben.' : status === 'laeuft' ? `${fertig.length} von ${spieler.length} sind im Ziel.` : 'Glückwunsch an alle!'));
       if (status === 'laeuft') knoepfe.append(knopf('Siegerehrung', () => fertig.length < spieler.length ? dialog('Schon zur Siegerehrung?', [el('p', `${spieler.length - fertig.length} spielen noch. Ihre Ergebnisse zählen weiter.`)], [['Ja, anzeigen', () => steuere('ende')], ['Warten', () => {}, true]]) : steuere('ende')));
-      else { const w = showWahl(stand.show), b = knopf(status === 'ende' ? 'Neue Show starten' : 'Show starten', async () => { b.disabled = true; await steuere('start'); }); w.onchange = () => steuere('warten', w.value); b.disabled = !spieler.length; karte.append(w); knoepfe.append(b); }
+      else { const w = showWahl(stand.show), b = knopf(status === 'ende' ? 'Neue Show starten' : 'Show starten', async () => { b.disabled = true; await steuere('start'); }); w.onchange = () => steuere('warten', w.value); b.disabled = !spieler.length; karte.append(w); if (stand.frei !== undefined) { const [l, i] = haken('Eigene Namen erlauben', stand.frei); i.onchange = () => steuere(i.checked ? 'namen_an' : 'namen_aus'); karte.append(l); } knoepfe.append(b); }
       knoepfe.append(knopf('Raum schließen', () => dialog('Raum schließen?', [el('p', 'Die Bestenliste wird gelöscht. Figuren und Sterne bleiben erhalten.')], [['Schließen', () => steuere('schliessen')], ['Abbrechen', () => {}, true]]), 'schlicht'));
     } else {
       karte.append(el('h2', sieg ? 'Siegerehrung' : status === 'laeuft' ? 'Geschafft!' : 'Du bist drin!', 'gross'), el('p', sieg ? 'Gleich geht es vielleicht mit einer neuen Show weiter.' : status === 'laeuft' ? 'Warte, bis alle im Ziel sind.' : show ? `Gleich startet: ${show.titel}. Warte auf deine Lehrkraft.` : 'Warte auf deine Lehrkraft.'), el('p', `Raum ${s.raum}`, 'raumnr'));
       if (!show) karte.append(el('p', 'Diese Show kennt dein Gerät noch nicht. Lade die Seite neu.'));
+      if (stand.frei && status !== 'laeuft' && !spieler.find(p => p.id === ich.id)?.gesperrt) knoepfe.append(knopf('Eigener Name', () => frageName()));
       knoepfe.append(knopf('Raum verlassen', () => { s = null; merkeRaum(); zeigeMenue(); }, 'schlicht'));
     }
     karte.append(netz, knoepfe);
-    if (status === 'warten') { const n = namen(spieler), g = el('ul', '', 'warteliste'); spieler.forEach(p => { const li = el('li', '', !s.leitung && p.id === ich.id ? 'ich' : ''); li.append(bildchen(p.stil), el('span', n.get(p.id))); g.append(li); }); seite.append(el('h3', spieler.length === 1 ? '1 Figur ist da' : `${spieler.length} Figuren sind da`), g); } else seite.append(el('h3', 'Bestenliste'), liste(spieler));
+    if (status === 'warten') { const n = namen(spieler), g = el('ul', '', 'warteliste'); spieler.forEach(p => { const li = el('li', '', !s.leitung && p.id === ich.id ? 'ich' : ''); li.append(bildchen(p.stil), el('span', n.get(p.id)), ...weg(p)); g.append(li); }); seite.append(el('h3', spieler.length === 1 ? '1 Figur ist da' : `${spieler.length} Figuren sind da`), g); } else seite.append(el('h3', 'Bestenliste'), liste(spieler));
     // Neu zeichnen nur, wenn sich etwas geändert hat, sonst springen offene Auswahlfelder zu
     const neu = JSON.stringify(stand); if (neu === $('raum').dataset.stand && $('raum').querySelector('.raumkarte')) { $('raum').querySelector('.netz').hidden = true; return; }
     const hoch = $('raum').querySelector('.raumliste')?.scrollTop || 0; $('raum').dataset.stand = neu; $('raum').replaceChildren(karte, seite); seite.scrollTop = hoch;
