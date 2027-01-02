@@ -1,8 +1,8 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=29';
-import { besondereHaut } from './oberflaechen.js?v=29';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=29';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=30';
+import { besondereHaut } from './oberflaechen.js?v=30';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=30';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
