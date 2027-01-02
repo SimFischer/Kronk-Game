@@ -41,13 +41,25 @@ export function kronkform(stufe = 0) {
   const schopf = []; for (let i = 0; i < (stufe ? 4 : 7); i++) { const w = -0.25 + i * (stufe ? 0.5 : 0.27), x = (fest(i + 2) - 0.5) * 0.14; schopf.push(feder([x, 1.5 + Math.cos(w) * 0.31, Math.sin(w) * 0.32], [x * 2, Math.cos(w) * 0.8 + 0.1, Math.sin(w) + 0.6], 0.07, 0.19, ecken)); }
   const schwanz = [-1, 1].map(s => { const g = new THREE.CapsuleGeometry(0.1, 0.42, 3, Math.max(6, kugel / 2)); g.scale(1, 1, 0.42); g.rotateX(PI / 2 - 0.3); g.rotateY(s * 0.2); g.translate(s * 0.09, 0.72, 0.66); return g; });
   const kugelform = (r, x, y, z, sx, sy, sz, dreh) => { const g = new THREE.SphereGeometry(r, kugel, Math.ceil(kugel * 0.7)); g.scale(sx, sy, sz); g.rotateY(dreh); g.translate(x, y, z); return g; };
-  const augen = [], pupillen = []; [-1, 1].forEach(s => { const [x, , z] = aufHaut(s * 0.5, AUGE, -0.02), [u, , v] = aufHaut(s * 0.44, AUGE, 0.048); augen.push(kugelform(0.155, x, AUGE, z, 1, 1.12, 0.5, -s * 0.5)); pupillen.push(kugelform(0.068, u, AUGE - 0.01, v, 1, 1.25, 0.4, -s * 0.44)); });
+  const { augen, pupillen } = gesicht(stufe, 'normal');
   const fluegel = new THREE.SphereGeometry(0.2, kugel, Math.ceil(kugel * 0.7)); { const q = fluegel.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) / 0.2; q.setXYZ(i, q.getX(i) * 0.36, y * 0.29 - 0.2, q.getZ(i) * (0.95 + y * 0.3) + 0.04 - y * 0.04); } fluegel.computeVertexNormals(); }
   const spitzen = stufe > 1 ? [] : [-0.04, 0.05, 0.14].map((z, i) => feder([0, -0.36 + i * 0.05, z], [0, -1, 0.4], 0.055, 0.2, ecken));
   const bein = new THREE.CylinderGeometry(0.042, 0.046, 0.34, Math.max(5, kugel / 2)); bein.translate(0, -0.24, 0);
   const zeh = (l, w, z) => { const g = new THREE.CapsuleGeometry(0.046, l, 2, Math.max(5, kugel / 2)); g.scale(1, 1, 0.75); g.rotateX(PI / 2); g.translate(0, 0, z); g.rotateY(w); g.translate(0, -0.422, 0); return g; };
   const schnabel = l => { const g = new THREE.LatheGeometry([[0.11, 0], [0.1, 0.18], [0.072, 0.52], [0.05, 0.86], [0.032, 0.97], [0.001, 1]].map(([r, y]) => new THREE.Vector2(r, y * l)), Math.max(6, kugel)); g.rotateX(-PI / 2); g.scale(0.74, 1, 1); return g; };
-  return vorrat[stufe] = { leib, bauch, federn: federn.length ? verbinde(federn) : null, schopf: verbinde(schopf), schwanz: verbinde(schwanz), augen: verbinde(augen), pupillen: verbinde(pupillen), fluegel: verbinde([fluegel, ...spitzen]), bein: stufe > 1 ? new THREE.BoxGeometry(0.1, 0.46, 0.1).translate(0, -0.23, 0) : verbinde([bein, zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]), oben: schnabel(0.74), unten: schnabel(0.68) };
+  return vorrat[stufe] = { leib, bauch, federn: federn.length ? verbinde(federn) : null, schopf: verbinde(schopf), schwanz: verbinde(schwanz), augen, pupillen, fluegel: verbinde([fluegel, ...spitzen]), bein: stufe > 1 ? new THREE.BoxGeometry(0.1, 0.46, 0.1).translate(0, -0.23, 0) : verbinde([bein, zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]), oben: schnabel(0.74), unten: schnabel(0.68) };
+}
+// Augen für drei Stimmungen: normal, weit (erschrocken: viel Weiß, kleine Pupillen) und froh (zwei lachende Bögen)
+const blicke = {};
+export function gesicht(stufe, blick) {
+  return blicke[stufe + blick] ||= (() => {
+    const fein = [18, 10, 5][stufe], [gross, klein] = blick === 'weit' ? [1.3, 0.62] : [1, 1], augen = [], pupillen = [], kugelform = (r, x, y, z, sy, sz, dreh) => { const g = new THREE.SphereGeometry(r, fein, Math.ceil(fein * 0.7)); g.scale(1, sy, sz); g.rotateY(dreh); g.translate(x, y, z); return g; };
+    [-1, 1].forEach(s => {
+      const [x, , z] = aufHaut(s * 0.5, AUGE, -0.02), [u, , v] = aufHaut(s * 0.44, AUGE, blick === 'weit' ? 0.062 : 0.048); pupillen.push(kugelform(0.068 * klein, u, AUGE - 0.01, v, 1.25, 0.4, -s * 0.44));
+      if (blick === 'froh') { const [a, , b] = aufHaut(s * 0.48, AUGE, 0.02), g = new THREE.TorusGeometry(0.105, 0.034, 8, 16, PI); g.rotateY(-s * 0.48); g.translate(a, AUGE - 0.05, b); augen.push(g); } else augen.push(kugelform(0.155 * gross, x, AUGE, z, 1.12, 0.5, -s * 0.5));
+    });
+    return { augen: verbinde(augen), pupillen: verbinde(pupillen) };
+  })();
 }
 export const SCHNABEL = { oben: [0, 1.4, -0.27], unten: [0, 1.345, -0.265] };
 export const klappe = w => Math.max(0.09, Math.min(0.4, 0.05 + w * 0.15));

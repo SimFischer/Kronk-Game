@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=23';
-import { erstelleSpiele } from './spiele.js?v=23';
-import { NESTFARBEN } from './eierjagd.js?v=23';
-import { erstelleRaum } from './raum.js?v=23';
-import { juble } from './figur.js?v=23';
-import { ladeModelle } from './modelle.js?v=23';
-import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=23';
+import { erstelleWelt } from './welt.js?v=24';
+import { erstelleSpiele } from './spiele.js?v=24';
+import { NESTFARBEN } from './eierjagd.js?v=24';
+import { erstelleRaum } from './raum.js?v=24';
+import { juble } from './figur.js?v=24';
+import { ladeModelle } from './modelle.js?v=24';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=24';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -285,7 +285,7 @@ function zeigeAufgabe() {
   // Auf schmalen Handys stehen die Antworten zusätzlich groß unten
   $('antworten').replaceChildren(...(l.art.frei || o.length === 6 ? [] : o).map((x, k) => { if (!x) return null; const b = el('button', x.text, 'schlicht'); b.type = 'button'; b.onclick = () => waehle(k); if (o.length > 2 && x.text.split(/[\s-]/).some(w => w.length > 9)) b.classList.add('eng'); return b; }).filter(Boolean));
   [...$('fortschritt').children].forEach((i, n) => i.classList.toggle('ok', n < l.index));
-  l.lesen = l.satz.lesezeit + p.frage.length * 0.06; l.frist = l.art.frist || 0; // ganze Sätze bekommen mehr Lesezeit
+  l.wart = 0; l.lesen = l.satz.lesezeit + p.frage.length * 0.06; l.frist = l.art.frist || 0; // ganze Sätze bekommen mehr Lesezeit
   l.phase = 'waehlen';
 }
 // ---- Kommasprung: oben liegt der Steg, unten steht der Satz mit den schon gesetzten Kommas ----
@@ -317,12 +317,19 @@ function eisfeld(p) {
   if (mehr.length === 2) return mische([p, ...mehr].flatMap(x => [r(x), f(x)]));
   const g = p.falsch2 || p.falsch; return mische([r(p), r(p), f(p), f(p, g), f(p), f(p, g)]);
 }
+// Wie mulmig ist der Figur beim Nachdenken? Läuft die Frist ab, bekommt sie überall Angst
+const BANGE = { bruecke: 0.6, turm: 0.3, licht: 0.2, bauen: 0.15, inseln: 0.15 };
+function bange(dt) {
+  const l = lauf, q = l.art.frist ? l.frist / l.art.frist : 1; if (l.art.jagd || l.art.rennen) return; l.wart = (l.wart || 0) + dt;
+  welt.aengstige(welt.figur, Math.max((BANGE[l.runde.spiel] ?? 0.3) * Math.min(1, Math.max(0, l.wart - 1) / 3), (0.45 - q) * 2.2), l.runde.spiel !== 'inseln' && !l.art.komma);
+}
 async function waehle(k) { // k = -1: Frist abgelaufen. Freie Spiele melden statt einer Nummer ihr Ergebnis
   if (lauf?.phase !== 'waehlen' || (k >= 0 && !lauf.antworten[k])) return;
-  const l = lauf, p = l.paar, loesung = p.richtigLoesung || p.richtig, gewaehlt = typeof k === 'object' ? k : l.antworten[k]; l.phase = 'springen'; $('antworten').replaceChildren();
+  const l = lauf, p = l.paar, loesung = p.richtigLoesung || p.richtig, gewaehlt = typeof k === 'object' ? k : l.antworten[k]; l.phase = 'springen'; $('antworten').replaceChildren(); welt.beruhige(welt.figur);
   if (gewaehlt?.gut) {
     await l.bild.gut(l.index, k, loesung, () => { melde(gewaehlt.meldung || fuelle(gewaehlt.paar || p)); [...$('fortschritt').children][l.index]?.classList.add('ok'); });
     if (++l.index === l.n) return ziel();
+    if (l.runde.spiel in BANGE) welt.fuehle(welt.figur, 'froh', 0.95);
     return zeigeAufgabe();
   }
   const q = gewaehlt?.paar || p; // auf dem Eis kann ein Wort aus einer anderen Aufgabe stammen
@@ -391,7 +398,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=23');
+    const { erstelleEditor } = await import('./editor.js?v=24');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -455,6 +462,7 @@ function bild(ms) {
       else if (lauf.art.frist) { if (!liest) lauf.frist -= echt; lauf.bild.takt(dt, Math.max(0, lauf.frist / lauf.art.frist), waehle); if (lauf?.frist <= 0) waehle(lauf.bild.stand()); }
       else lauf.bild.takt?.(dt, 1, lauf.art.jagd ? eiImNest : lauf.art.komma ? kommaEreignis : lauf.art.rennen ? rennEreignis : waehle);
     }
+    if (lauf.phase === 'waehlen') bange(dt);
     if (lauf.art.komma && lauf.phase === 'waehlen') maleSatz();
     if (lauf.phase === 'waehlen' || lauf.phase === 'springen' && $('dialog').hidden) { lauf.bild.immer?.(dt); zeigeRang(dt); }
     const grenze = lauf.runde.limit, rest = grenze ? Math.max(0, grenze - gesamt()) : gesamt() + vorher(), liest = !lauf.programm.show && lauf.phase === 'waehlen' && lauf.lesen > 0;
@@ -463,12 +471,12 @@ function bild(ms) {
     $('uhr').className = 'reiter-s ' + (liest ? 'liest' : grenze && rest < 10 ? 'knapp' : '');
   }
   if (demo) { const d = demo; d.spiel.immer?.(dt); if (d.wahl) d.spiel.takt?.(dt, 1, k => d.entscheide?.(k)); } else if (!lauf) spiele.lobbyTakt(ms / 1000);
-  if (!editorOffen) welt.zeichne(dt, ms / 1000);
+  if (!editorOffen) welt.zeichne(dt, ms / 1000, !!demo || !!lauf && lauf.phase !== 'ende');
   if (demo) { const c = $('welt'), z = demo.stift, f = Math.min(c.width / 960, c.height / 600); z.drawImage(c, (c.width - 960 * f) / 2, (c.height - 600 * f) / 2, 960 * f, 600 * f, 0, 0, 960, 600); }
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=23').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=24').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

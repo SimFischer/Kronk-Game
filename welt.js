@@ -1,8 +1,9 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn, juble } from './figur.js?v=23';
-import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=23';
-import { verschmelze } from './modelle.js?v=23';
+import { baueFigur, zieheAn, juble } from './figur.js?v=24';
+import { erstelleGefuehle } from './gefuehl.js?v=24';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=24';
+import { verschmelze } from './modelle.js?v=24';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -303,17 +304,17 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   // ---- Mitschüler: Figuren aus dem Klassenraum mit ihrer Kleidung. Was sich nicht bewegt, wird zu einem Netz verschmolzen ----
   let kollegen = [], klasse = null, rundennr = 0;
-  function kollege(stil) {
+  function kollege(stil, lebendig) { // lebendig: Die Augen bleiben beweglich
     const m = baueFigur(0xffffff, 1), v = m.userData, k = v.koerper; zieheAn(m, stil); m.updateMatrixWorld(true); const s = sammler(), fest = [];
-    k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.material.map || o.material.transparent || !o.material.isMeshStandardMaterial) return; let sichtbar = true; for (let e = o; e !== k; e = e.parent) { if (v.beweglich.includes(e)) return; sichtbar &&= e.visible; } if (sichtbar) fest.push(o); });
+    k.traverse(o => { if (!o.isMesh || !o.geometry.attributes.position || !o.geometry.attributes.normal || o.material.map || o.material.transparent || !o.material.isMeshStandardMaterial) return; let sichtbar = true; for (let e = o; e !== k; e = e.parent) { if (v.beweglich.includes(e) || lebendig && (e === v.augen || e === v.pupillen)) return; sichtbar &&= e.visible; } if (sichtbar) fest.push(o); });
     fest.forEach(o => { s.form(o.geometry.clone(), o.material.color.getHex(), o.matrixWorld.clone()); o.visible = false; });
-    const glatt = s.netz(kollegenstoff); k.add(glatt); k.traverse(o => { o.castShadow = o === glatt; }); kollegen.push({ m, glatt }); return m;
+    const glatt = s.netz(kollegenstoff); k.add(glatt); k.traverse(o => { o.castShadow = o === glatt; }); kollegen.push({ m, glatt }); if (!lebendig) v.augen = null; return m;
   }
   const kollegenstoff = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, side: THREE.DoubleSide });
   function raeumeKollegen() { kollegen.forEach(({ m, glatt }) => { glatt.geometry.dispose(); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); }); kollegen = []; }
   // Gegner Nummer nr: ein Mitschüler, wenn im Klassenraum gespielt wird, sonst eine Computerfigur. schild 0: ohne Namen, wo alle mitten im Feld herumlaufen
   function gegner(nr, name, farbe, gross = 1, schild = 1) {
-    const k = klasse?.[nr], m = k ? kollege(k.stil) : kleineFigur(farbe, sammler); m.scale.setScalar(gross); if (k) { name = k.name; farbe = k.farbe; }
+    const k = klasse?.[nr], m = gefuehle.belebe(k ? kollege(k.stil, true) : kleineFigur(farbe, sammler, true)); m.scale.setScalar(gross); if (k) { name = k.name; farbe = k.farbe; }
     if (name && schild) { const t = namen(m, name, hexText(farbe)); t.scale.multiplyScalar(k ? 0.6 * schild : 1); if (k) t.position.y -= 0.18; } return { m, name, farbe, k };
   }
   // Wie weit ist dieser Mitschüler gerade in der Runde? 0 bis 1, null: unbekannt oder Computerfigur
@@ -322,7 +323,7 @@ export function erstelleWelt(canvas, modelle = {}) {
 
   // Räumt das vorige Spiel weg und liefert eine leere Gruppe für das nächste
   function buehne() {
-    raeumeKollegen(); if (bruecke) { szene.remove(bruecke); boegen.forEach(b => { b.m.geometry.dispose(); b.m.material.dispose(); }); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
+    gefuehle.vergiss(); raeumeKollegen(); if (bruecke) { szene.remove(bruecke); boegen.forEach(b => { b.m.geometry.dispose(); b.m.material.dispose(); }); bruecke.traverse(o => { if (o.material?.map) { o.material.map.dispose(); o.material.dispose(); } if (o.material === bunt || o.material === buntBeidseitig) o.geometry.dispose(); }); }
     effekte.forEach(e => e.objekt && szene.remove(e.objekt)); effekte = []; teilchen.forEach(m => szene.remove(m)); teilchen = []; duPfeil.visible = false;
     bruecke = new THREE.Group(); szene.add(bruecke); zuschauer = []; boegen = []; wasserfarbe(); kameraFn = null; feier = null; schnitt = true; return bruecke;
   }
@@ -341,12 +342,12 @@ export function erstelleWelt(canvas, modelle = {}) {
     return { reihen, inseln };
   }
 
-  function streue(x, y, z, n, art) {
+  function streue(x, y, z, n, art, kraft = 1) {
     for (let i = 0; i < n; i++) {
       const glas = art === 'glas', brett = art === 'bretter', m = new THREE.Mesh(glas ? geo.scherbe : brett ? geo.brett : geo.tropfen, glas ? scherbenstoff : art === 'wasser' ? tropfenstoff : beidseitig[i % 4]);
       if (glas) m.position.set(x + zufall(-1.5, 1.5), y, z + zufall(-1.3, 1.3)); else if (brett) m.position.set(x + zufall(-1.3, 1.3), y + zufall(-1.5, 1.7), z); else m.position.set(x, y, z);
       if (art === 'konfetti') m.scale.set(1.2, 0.4, 1.2); else m.scale.setScalar(zufall(0.6, 1.7));
-      m.userData = { v: brett ? new THREE.Vector3(zufall(-4, 4), zufall(1, 7), zufall(-12, -4)) : glas ? new THREE.Vector3(zufall(-2, 2), zufall(-1, 3), zufall(-2, 2)) : new THREE.Vector3(zufall(-4, 4), zufall(6, 12), zufall(-4, 4)), d: new THREE.Vector3(zufall(-6, 6), zufall(-6, 6), 0), rest: 1.8 };
+      m.userData = { v: brett ? new THREE.Vector3(zufall(-4, 4), zufall(1, 7), zufall(-12, -4)) : glas ? new THREE.Vector3(zufall(-2, 2), zufall(-1, 3), zufall(-2, 2)) : new THREE.Vector3(zufall(-4, 4), zufall(6, 12), zufall(-4, 4)), d: new THREE.Vector3(zufall(-6, 6), zufall(-6, 6), 0), rest: 1.8 }; if (kraft !== 1) { m.userData.v.multiplyScalar(kraft); m.scale.multiplyScalar(kraft); m.userData.rest *= kraft; }
       szene.add(m); teilchen.push(m);
     }
   }
@@ -388,7 +389,9 @@ export function erstelleWelt(canvas, modelle = {}) {
   }
   addEventListener('resize', groesse); groesse();
 
-  function zeichne(dt, t) {
+  const gefuehle = erstelleGefuehle({ streue, ruhig }); figur.userData.bleibt = true; gefuehle.belebe(figur);
+  function zeichne(dt, t, spielt = false) {
+    gefuehle.takt(dt, t, spielt);
     if (wartend.length) fotografiere();
     // Ruckelt es länger (unter etwa 35 Bilder/s), wird die Auflösung schrittweise gesenkt
     if (dt < 0.1) langsam = dt > 0.028 ? langsam + 1 : Math.max(0, langsam - 1);
@@ -454,15 +457,16 @@ export function erstelleWelt(canvas, modelle = {}) {
       renderer.setScissorTest(alt); renderer.setViewport(sicht); atelier.remove(m); zieheAn(m, [0, 0, 0, 0, 0, 0]); m.userData.eigen.forEach(x => x.dispose()); m.userData.haut.dispose(); if (bilder.size > 160) bilder.clear(); bilder.set(k, c); b.getContext('2d').drawImage(c, 0, 0);
     }
   }
-  return { kollege, gegner, anteil, zug, setzeKlasse: (liste, nr = 0) => { klasse = liste; rundennr = nr; }, portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
+  return { ...gefuehle, kollege, gegner, anteil, zug, setzeKlasse: (liste, nr = 0) => { klasse = liste; rundennr = nr; }, portraet, wasserfarbe, baueFigur, gruppe: () => bruecke, seite: () => kamera.aspect, lage, sammler, netz, stoff, M, unsichtbar, schild, buehne, plattform: bauPlattform, setzeKamera: fn => { kameraFn = fn; }, weite, streue, sterne, erschuettere, figur, WASSER_Y, baueBruecke, beschrifte, faerbe, setzeGanz, scherben, platsch, konfetti, staub, belohne, federn, aufschrift, gleich, namen, publikum, hexText, kleineFigur: f => kleineFigur(f, sammler), zeigeDu: (an, hoch = 2.75) => { duPfeil.visible = an; duPfeil.position.y = hoch + (figur.userData.mehr || 0) * 0.8; }, rand: (o, u) => { oben = o; unten = u; }, zeichne, getroffen, aufBoden, zeigeMenue: m => { menue = m; feier = null; schnitt = true; }, zeigeZiel: z => { feier = z; } };
 }
 
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
 // Mitspieler für große Gruppen: gleiche Gestalt, aber aus nur fünf Netzen statt siebzehn
-function kleineFigur(farbe, sammler) {
-  const t = kronkform(1), K = KRONKFARBEN, aussen = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.5), rot = stoff(K.rot, 0.4); aussen.add(g); const o = lage(0, 0, 0);
-  [[t.leib, farbe], [t.schopf, farbe], [t.schwanz, farbe], [t.bauch, K.weiss], [t.augen, K.weiss], [t.pupillen, K.pupille]].forEach(([geo, f]) => s.form(geo, f, o)); [['oben', 1], ['unten', -0.9]].forEach(([n, r]) => s.form(t[n].clone().rotateX(klappe(0.5) * r), K.rot, lage(...SCHNABEL[n])));
+function kleineFigur(farbe, sammler, lebendig) {
+  const t = kronkform(1), K = KRONKFARBEN, aussen = new THREE.Group(), seele = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.5), rot = stoff(K.rot, 0.4); aussen.add(seele); seele.add(g); const o = lage(0, 0, 0);
+  [[t.leib, farbe], [t.schopf, farbe], [t.schwanz, farbe], [t.bauch, K.weiss], ...(lebendig ? [] : [[t.augen, K.weiss], [t.pupillen, K.pupille]])].forEach(([geo, f]) => s.form(geo, f, o)); [['oben', 1], ['unten', -0.9]].forEach(([n, r]) => s.form(t[n].clone().rotateX(klappe(0.5) * r), K.rot, lage(...SCHNABEL[n])));
   const leib = s.netz(); leib.castShadow = true; g.add(leib);
   const gelenk = ([x, y, z], r, geo, mat) => { const a = new THREE.Group(); a.position.set(r * x, y, z); netz(geo, mat, 0, 0, 0, a).castShadow = false; g.add(a); return a; }, arme = [-1, 1].map(r => gelenk(SCHULTER, r, t.fluegel, haut)), beine = [-1, 1].map(r => gelenk(HUEFTE, r, t.bein, rot));
-  aussen.userData = { koerper: g, arme: w => { arme[0].rotation.z = -schwinge(w); arme[1].rotation.z = schwinge(w); }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;
+  const [augen, pupillen] = lebendig ? [netz(t.augen, stoff(K.weiss, 0.5), 0, 0, 0, g), netz(t.pupillen, stoff(K.pupille, 0.25), 0, 0, 0, g)] : []; if (augen) augen.castShadow = pupillen.castShadow = false;
+  aussen.userData = { koerper: g, seele, augen, pupillen, stufe: 1, arme: w => { arme[0].rotation.z = -schwinge(w); arme[1].rotation.z = schwinge(w); }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;
 }

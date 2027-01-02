@@ -246,6 +246,67 @@ begin
     select jsonb_agg(jsonb_build_array(t.spieler, greatest(t.weit, t.runden), t.patzer, t.fertig)) from kronk.teilnahme t where t.raum = r.code), '[]'::jsonb));
 end $$;
 
+-- Teams: 0 heißt ohne Teams, sonst zwei bis vier. Die Verteilung ist zufällig und immer gleich groß bis auf eine Figur
+alter table kronk.raum add column if not exists teams int not null default 0;
+alter table kronk.teilnahme add column if not exists team int;
+
+-- p_aktion: start (neuer Durchgang mit Countdown), ende (Siegerehrung), warten (andere Show), namen_an, namen_aus, teams (p_show = Anzahl, mischt neu), schliessen
+create or replace function public.kronk_raum_steuern(p_raum text, p_leitung text, p_aktion text, p_show text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_teams int;
+begin
+  perform 1 from kronk.raum where code = upper(p_raum) and leitung = p_leitung for update;
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  if p_aktion = 'schliessen' then delete from kronk.raum where code = upper(p_raum);
+  elsif p_aktion = 'start' then
+    update kronk.teilnahme set runden = 0, zeit = 0, fehler = 0, fertig = false, weit = 0, patzer = 0 where raum = upper(p_raum);
+    update kronk.raum set status = 'laeuft', durchgang = durchgang + 1, beginn = now() + interval '8 seconds' where code = upper(p_raum);
+  elsif p_aktion = 'ende' then update kronk.raum set status = 'ende' where code = upper(p_raum);
+  elsif p_aktion = 'warten' then update kronk.raum set status = 'warten', show = left(coalesce(p_show, show), 120) where code = upper(p_raum);
+  elsif p_aktion in ('namen_an', 'namen_aus') then update kronk.raum set frei = (p_aktion = 'namen_an') where code = upper(p_raum);
+  elsif p_aktion = 'teams' then
+    v_teams := case when p_show in ('2', '3', '4') then p_show::int else 0 end;
+    update kronk.raum set teams = v_teams where code = upper(p_raum) and status <> 'laeuft';
+    if found then
+      update kronk.teilnahme t set team = case when v_teams > 0 then x.nr % v_teams end
+        from (select spieler, (row_number() over (order by random()) - 1)::int as nr from kronk.teilnahme where raum = upper(p_raum)) x
+        where t.raum = upper(p_raum) and t.spieler = x.spieler;
+    end if;
+  end if;
+end $$;
+
+-- Wer später kommt, landet im kleinsten Team
+create or replace function public.kronk_raum_beitreten(p_raum text, p_code text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; v_teams int; v_team int;
+begin
+  select id into v_id from kronk.spieler where code = upper(p_code);
+  if not found then raise exception 'SPIELER_FEHLT'; end if;
+  select teams into v_teams from kronk.raum where code = upper(p_raum) for update;
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  if exists (select 1 from kronk.teilnahme where raum = upper(p_raum) and spieler = v_id) then return; end if;
+  if (select count(*) from kronk.teilnahme where raum = upper(p_raum)) >= 60 then raise exception 'RAUM_VOLL'; end if;
+  if v_teams > 0 then
+    select g.nr into v_team from generate_series(0, v_teams - 1) as g(nr)
+      order by (select count(*) from kronk.teilnahme t where t.raum = upper(p_raum) and t.team = g.nr), g.nr limit 1;
+  end if;
+  insert into kronk.teilnahme (raum, spieler, team) values (upper(p_raum), v_id, v_team);
+end $$;
+
+create or replace function public.kronk_raum_stand(p_raum text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare r kronk.raum;
+begin
+  select * into r from kronk.raum where code = upper(p_raum);
+  if not found then raise exception 'RAUM_FEHLT'; end if;
+  return jsonb_build_object('status', r.status, 'show', r.show, 'durchgang', r.durchgang, 'gold', r.gold, 'frei', r.frei, 'live', true, 'teams', r.teams,
+    'noch', case when r.status = 'laeuft' then greatest(0, round(extract(epoch from r.beginn - now())::numeric, 2)) else 0 end, 'spieler', coalesce((
+    select jsonb_agg(jsonb_build_object('id', s.id, 'a', s.wort_a, 'b', s.wort_b, 'stil', s.stil, 'runden', t.runden, 'zeit', t.zeit, 'fehler', t.fehler, 'fertig', t.fertig,
+        'weit', greatest(t.weit, t.runden), 'patzer', t.patzer, 'name', case when r.frei then t.name end, 'gesperrt', t.gesperrt, 'team', case when r.teams > 0 then t.team end)
+      order by t.fertig desc, t.runden desc, t.zeit, s.id)
+    from kronk.teilnahme t join kronk.spieler s on s.id = t.spieler where t.raum = r.code), '[]'::jsonb));
+end $$;
+
 revoke all on all tables in schema kronk from public, anon, authenticated;
 revoke execute on all functions in schema kronk from public, anon, authenticated;
 do $$ declare f record; begin

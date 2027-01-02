@@ -1,7 +1,7 @@
 // Kommasprung: Ein Satz liegt als Steg aus Wörtern auf dem Wasser. An jedem Übergang heißt es „Weiter“ oder „Komma“.
 // Bei Wörtern mit zwei Schreibungen, zum Beispiel das und dass, wird zusätzlich die richtige gewählt.
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=23';
+import { FARBEN } from './welt.js?v=24';
 
 export function kommasprung({ welt, bewege, warte, stelle, springe, renne, falle, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, WY = welt.WASSER_Y, { lage, sammler, netz } = welt, kasten = (b, h, t) => new THREE.BoxGeometry(b, h, t);
@@ -20,7 +20,7 @@ export function kommasprung({ welt, bewege, warte, stelle, springe, renne, falle
     SPUR.forEach(x => s.form(kasten(2.5, 0.8, 4), 0x6fd26b, lage(x, -0.42, zielZ))); const boden = s.netz(); boden.receiveShadow = true; g.add(boden); welt.plattform(zielZ, 'ziel');
     const vorn = w => w >= n ? zielZ : basis(w) + 0.5;
     // Die Gegner hüpfen auf ihren eigenen Stegen mit
-    const W = wettlauf(g, n, { tempo: [11, 17], flug: 2.2, pechZeit: 1.6, ort: (b, a, c, p) => b.m.position.set(SPUR[b.nr], a === c ? 0 : Math.abs(Math.sin(p * Math.PI * 8)) * 0.8, mitte(vorn(a), vorn(c), p)), pech: (b, p) => { const z = vorn(b.wert); if (p < 0.5) b.m.position.set(SPUR[b.nr], Math.abs(Math.sin(p * Math.PI * 4)) * 0.8, z - p * 12); else { const q = (p - 0.5) * 2; b.m.position.set(SPUR[b.nr] + q * 2, 1 - 9 * q * q, z - 6); b.m.userData.arme(2.5); } } });
+    const W = wettlauf(g, n, { bange: 0.3, ab: 0.5, tempo: [11, 17], flug: 2.2, pechZeit: 1.6, ort: (b, a, c, p) => b.m.position.set(SPUR[b.nr], a === c ? 0 : Math.abs(Math.sin(p * Math.PI * 8)) * 0.8, mitte(vorn(a), vorn(c), p)), pech: (b, p) => { const z = vorn(b.wert); if (p < 0.5) b.m.position.set(SPUR[b.nr], Math.abs(Math.sin(p * Math.PI * 4)) * 0.8, z - p * 12); else { const q = (p - 0.5) * 2; b.m.position.set(SPUR[b.nr] + q * 2, 1 - 9 * q * q, z - 6); b.m.userData.arme(2.5); } } });
     let z0 = 0, schritt = 2, worte = [], bretter = [], pos = -1, arbeitet = true, naechster = null, gruppe = null, sturz = Promise.resolve(), ereignisse = []; stelle(0, 0, 0.5);
     const brettZ = j => z0 - 0.9 - schritt * (j + 0.5), offen = () => pos >= 0 && !!worte[pos]?.wahl && !worte[pos].fest;
     welt.setzeKamera(() => { const d = welt.weite(6.6, 15), z = f.position.z, flach = welt.seite() > 1.75; return [0, d * (flach ? 1.02 : 1.05), z + d * (flach ? 0.12 : 0.22), 0, 0, z - (flach ? 2.6 : 2.9)]; }); welt.zeigeDu(false);

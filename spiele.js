@@ -4,30 +4,32 @@
 //   gut / schlecht  Bewegung nach der Wahl; zurueck(i) stellt danach auf und nennt die nächste Aufgabe
 //   takt(dt, q)  läuft mit, solange gewählt wird; q ist die restliche Frist von 1 bis 0
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=23';
-import { zieheAn, juble } from './figur.js?v=23';
-import { kommasprung } from './kommasprung.js?v=23';
-import { mehrSpiele } from './spiele-mehr.js?v=23';
-import { erstelleStrecke } from './strecke.js?v=23';
-import { eierjagd, GEGNER } from './eierjagd.js?v=23';
-import { rennSpiele } from './rennen.js?v=23';
+import { FARBEN } from './welt.js?v=24';
+import { zieheAn, juble } from './figur.js?v=24';
+import { kommasprung } from './kommasprung.js?v=24';
+import { mehrSpiele } from './spiele-mehr.js?v=24';
+import { erstelleStrecke } from './strecke.js?v=24';
+import { eierjagd, GEGNER } from './eierjagd.js?v=24';
+import { rennSpiele } from './rennen.js?v=24';
 
 export function erstelleSpiele({ welt, bewege, warte, melde }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
   const mitte = (a, b, p) => a + (b - a) * p, wuerfel = (a, b) => a + Math.random() * (b - a);
   // Drei Gegner lösen dieselbe Zahl Aufgaben in eigenem Tempo. ort(bot, von, nach, p) setzt ihre Figur, pech(bot, p) zeigt einen Fehler
-  function wettlauf(g, n, { ort, pech, tempo = [4, 7], flug = 0.8, pechZeit = 0.9, arbeite, schild = 1.45 }) {
+  function wettlauf(g, n, { ort, pech, tempo = [4, 7], flug = 0.8, pechZeit = 0.9, arbeite, schild = 1.45, bange = 0, nass = true, ab = 0.4 }) {
     const bots = GEGNER.map(([name, farbe], nr) => { const b = welt.gegner(nr, name, farbe, 0.85, schild); g.add(b.m); return { ...b, nr, patzer: b.k?.patzer || 0, wert: 0, rest: wuerfel(...tempo), dauer: 6, art: 'denkt', t: 0, platz: 0 }; }); let ich = 0, fertige = 0;
     bots.forEach(b => { b.dauer = b.rest; ort(b, 0, 0, 1); }); welt.zeigeDu(true);
     return { bots, setzeIch(i) { ich = i; }, rang: () => ({ platz: 1 + bots.filter(b => b.platz || b.wert > ich).length, von: 4 }),
       immer(dt) { for (const b of bots) {
+        const vorher = b.art; if (b.art === 'denkt' && !b.platz && bange) welt.aengstige(b.m, bange);
         if (b.platz) { b.t += dt; b.m.userData.arme(2.2 + Math.sin(b.t * 8) * 0.3); continue; }
         const a = welt.anteil(b.k); // Mitschüler: Die Figur folgt dem echten Stand
         if (b.art === 'denkt' && a !== null) { const patzt = b.k.patzer > b.patzer, weiter = Math.floor(a * n + 0.01) > b.wert; b.rest = weiter || patzt ? Math.min(b.rest, 1.2) - dt : Math.max(0.6, b.rest - dt); b.m.userData.koerper.rotation.z = Math.sin((b.uhr = (b.uhr || b.nr) + dt) * 3) * 0.05; arbeite?.(b, 1 - b.rest / b.dauer); if (b.rest > 0) continue; b.t = 0; b.art = patzt ? 'pech' : 'springt'; b.patzer = b.k.patzer; }
         if (b.art === 'denkt') { b.rest -= dt * (b.wert > ich + 1 ? 0.45 : b.wert < ich - 1 ? 1.6 : 1); b.m.userData.koerper.rotation.z = Math.sin(b.rest * 3) * 0.05; arbeite?.(b, 1 - Math.max(0, b.rest) / b.dauer); if (b.rest > 0) continue; b.t = 0; b.art = Math.random() < 0.8 ? 'springt' : 'pech'; }
+        if (vorher === 'denkt' && b.art === 'pech') welt.fuehle(b.m, 'schreck', pechZeit, { ab });
         b.t += dt; const pechvogel = b.art === 'pech', p = Math.min(1, b.t / (pechvogel ? pechZeit : flug));
         if (pechvogel) pech(b, p); else { ort(b, b.wert, b.wert + 1, p); b.m.userData.arme(0.3 + 2.1 * Math.sin(Math.PI * p)); b.m.userData.beine(0.8 * Math.sin(Math.PI * p)); }
-        if (p === 1) { b.m.visible = true; b.m.userData.koerper.rotation.set(0, 0, 0); if (!pechvogel) b.wert++; else ort(b, b.wert, b.wert, 1); b.art = 'denkt'; b.rest = b.dauer = wuerfel(...tempo); if (b.wert >= n) { b.platz = ++fertige; melde(`${b.name} ist im Ziel!`, 1.6); } }
+        if (p === 1) { b.m.visible = true; b.m.userData.koerper.rotation.set(0, 0, 0); if (!pechvogel) b.wert++; else ort(b, b.wert, b.wert, 1); b.art = 'denkt'; if (pechvogel) welt.fuehle(b.m, nass ? 'nass' : 'benommen', 1.1); else if (Math.random() < 0.5) welt.fuehle(b.m, 'froh', 0.9); b.rest = b.dauer = wuerfel(...tempo); if (b.wert >= n) { b.platz = ++fertige; melde(`${b.name} ist im Ziel!`, 1.6); } }
       } } };
   }
 
@@ -35,7 +37,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
   function stelle(x, y, z) {
     u.krone?.removeFromParent(); u.krone = null; // Gewinn aus dem Kronenturm
     f.position.set(x, y, z); f.rotation.set(0, 0, 0); f.visible = true;
-    u.koerper.rotation.set(0, 0, 0); u.koerper.scale.set(1, 1, 1); u.koerper.position.set(0, 0, 0); u.arme(0.3); u.beine(0);
+    u.koerper.rotation.set(0, 0, 0); u.koerper.scale.set(1, 1, 1); u.koerper.position.set(0, 0, 0); u.arme(0.3); u.beine(0); welt.trockne(f);
   }
   async function springe(x, y, z, hoehe = 1.9, dauer = 0.46, drehung = 0) {
     const a = f.position.clone();
@@ -55,7 +57,9 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     f.position.y = 0;
   }
   async function falle(x, z, y0, tief, dauer) {
-    await bewege(dauer, p => { f.position.y = y0 + (tief - y0) * p * p; u.koerper.rotation.z = p * 1.6; u.arme(2.4 + Math.sin(p * 40) * 0.5); u.beine(Math.sin(p * 30)); });
+    // Vier Arten zu fallen, alle gleich lang: kippen, erst in der Luft weiterlaufen, Bauchklatscher, Schraube
+    const art = Math.floor(Math.random() * 4); welt.fuehle(f, 'schreck', dauer + 0.1, { nass: true });
+    await bewege(dauer, p => { const q = art === 1 ? Math.max(0, (p - 0.3) / 0.7) : p; f.position.y = y0 + (tief - y0) * q * q + (art === 1 ? Math.sin(p * 40) * 0.04 * (1 - p) : 0); if (art === 0) u.koerper.rotation.z = p * 1.6; if (art === 2) u.koerper.rotation.x = -1.4 * Math.min(1, p * 1.6); if (art === 3) u.koerper.rotation.y = p * p * 9; });
     f.visible = false; welt.platsch(x, z); await warte(0.6);
   }
   const flaeche = (b, h, t, x, y, z, eltern) => { const m = new THREE.Mesh(new THREE.BoxGeometry(b, h, t), welt.unsichtbar); m.position.set(x, y, z); eltern.add(m); return { treffer: m }; };
@@ -67,7 +71,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     // Die Gegner hüpfen links und rechts auf eigenen Glasscheiben mit
     const g = welt.gruppe(), bahn = [-5.5, 5.5, 7.3], zOrt = w => w <= 0 ? 0.2 : w > n - 1 && w >= n ? b.inseln.at(-1) + 1 : b.reihen[Math.min(n, w) - 1].z, scheibe = new THREE.CylinderGeometry(0.85, 0.85, 0.16, 20), glas = welt.stoff(0xc9f0fa, 0.2), randS = new THREE.TorusGeometry(0.85, 0.11, 8, 22).rotateX(Math.PI / 2);
     const scheiben = bahn.map((x, k) => Array.from({ length: n + 1 }, (_, w) => { const s = new THREE.Group(); netz(scheibe, glas, 0, -0.1, 0, s); netz(randS, welt.stoff(GEGNER[k][1]), 0, -0.05, 0, s).castShadow = false; s.position.set(x, 0, zOrt(w)); g.add(s); return s; }));
-    const W = wettlauf(g, n, { schild: 1, ort: (bot, a, c, p) => bot.m.position.set(c >= n && p > 0.99 ? bahn[bot.nr] * 0.55 : bahn[bot.nr], Math.sin(Math.PI * p) * 1.5, mitte(zOrt(a), zOrt(c), p)), pech: (bot, p) => { const s = scheiben[bot.nr][bot.wert + 1]; if (p < 0.4) bot.m.position.set(bahn[bot.nr], Math.sin(Math.PI * p / 0.4) * 1.3, mitte(zOrt(bot.wert), zOrt(bot.wert + 1), p / 0.4)); else { const q = (p - 0.4) / 0.6; if (s.visible) { s.visible = false; welt.streue(bahn[bot.nr], 0, zOrt(bot.wert + 1), 10, 'glas'); } bot.m.position.y = -9 * q * q; bot.m.userData.arme(2.5); } if (p === 1) s.visible = true; }, pechZeit: 1.5 });
+    const W = wettlauf(g, n, { schild: 1, bange: 0.5, ort: (bot, a, c, p) => bot.m.position.set(c >= n && p > 0.99 ? bahn[bot.nr] * 0.55 : bahn[bot.nr], Math.sin(Math.PI * p) * 1.5, mitte(zOrt(a), zOrt(c), p)), pech: (bot, p) => { const s = scheiben[bot.nr][bot.wert + 1]; if (p < 0.4) bot.m.position.set(bahn[bot.nr], Math.sin(Math.PI * p / 0.4) * 1.3, mitte(zOrt(bot.wert), zOrt(bot.wert + 1), p / 0.4)); else { const q = (p - 0.4) / 0.6; if (s.visible) { s.visible = false; welt.streue(bahn[bot.nr], 0, zOrt(bot.wert + 1), 10, 'glas'); } bot.m.position.y = -9 * q * q; bot.m.userData.arme(2.5); } if (p === 1) s.visible = true; }, pechZeit: 1.5 });
     return {
       treffer: [], ziel: { y: 0, z: b.inseln.at(-1) }, immer: W.immer, rang: W.rang,
       zeige(i, o) { W.setzeIch(i); this.treffer = b.reihen[i].platten; this.treffer.forEach((p, k) => welt.beschrifte(p, o[k].text)); },
@@ -129,7 +133,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const brich = (z, warteZeit = 0) => {
       if (!z.da) return; z.da = false; z.riss.visible = true; const dreh = Math.sin(z.q * 3 + z.r);
       bewege(0.75 + warteZeit, p => { const t = Math.max(0, p * (0.75 + warteZeit) - warteZeit) / 0.75; z.g.position.y = t ? -5 * t * t : Math.sin(p * 60) * 0.04; z.g.rotation.set(dreh * t * 0.7, 0, t * 0.5 * dreh); if (p === 1) z.g.visible = false; });
-      gegner.filter(b => b.zelle === z && !b.raus).forEach(b => { b.raus = true; bewege(0.7 + warteZeit, p => { const t = Math.max(0, p * (0.7 + warteZeit) - warteZeit) / 0.7; b.m.position.y = -4 * t * t; b.m.userData.arme(2.4); if (p === 1) { b.m.visible = false; welt.platsch(z.x, z.z); } }); });
+      gegner.filter(b => b.zelle === z && !b.raus).forEach(b => { b.raus = b.nass = true; welt.fuehle(b.m, 'schreck', 0.75 + warteZeit, { nass: true, ab: warteZeit / (0.75 + warteZeit) }); bewege(0.7 + warteZeit, p => { const t = Math.max(0, p * (0.7 + warteZeit) - warteZeit) / 0.7; b.m.position.y = -4 * t * t; b.m.userData.arme(2.4); if (p === 1) { b.m.visible = false; welt.platsch(z.x, z.z); } }); });
     };
     // Rundenende: Wer noch unterwegs war, rettet sich mit einem Satz auf die gewählte Scholle. Wer richtig steht, kommt weiter
     function beende(b) { const z = b.wahl; if (!z?.da) return; const a = b.m.position.clone(); b.zelle = z; b.p = 1; bewege(0.35, p => { b.m.position.set(mitte(a.x, z.x + 0.5, p), Math.sin(Math.PI * p) * 1.2, mitte(a.z, z.z - 0.4, p)); }); if (antwort[z.k]?.gut) b.wert++; }
@@ -154,7 +158,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
           if (neu && z.da) { const v = 0.1 + Math.random() * 0.25; bewege(0.45 + v, p => { if (!z.da) return; const t = Math.max(0, p * (0.45 + v) - v) / 0.45; z.g.position.y = -2.5 * (1 - t) ** 2; }); } else z.g.position.y = 0; });
         aussen.forEach((z, j) => { z.grenze = 0.72 - 0.66 * j / aussen.length; }); // außen bricht das Eis zuerst
         const frei = zellen.filter(z => z.da && z.k < 0 && z !== hier);
-        gegner.forEach(b => { if (b.raus || !b.zelle?.da) { b.zelle = mal(frei); b.raus = false; b.p = 1; } else if (b.zelle.k >= 0) { b.von = b.zelle; b.zelle = mal(frei); b.p = 0; } b.m.visible = true; b.zeit = 0.5 + Math.random(); b.ab = 0.2 + Math.random() * 0.4; const a = welt.anteil(b.k), sicher = a === null ? Math.random() < 0.72 : a * n + 0.01 > b.wert; b.wahl = mal(zellen.filter(z => z.k >= 0 && !!o[z.k].gut === sicher)); });
+        gegner.forEach(b => { if (b.raus || !b.zelle?.da) { b.zelle = mal(frei); b.raus = false; b.p = 1; welt.trockne(b.m); } else if (b.zelle.k >= 0) { b.von = b.zelle; b.zelle = mal(frei); b.p = 0; } b.m.visible = true; b.zeit = 0.5 + Math.random(); b.ab = 0.2 + Math.random() * 0.4; const a = welt.anteil(b.k), sicher = a === null ? Math.random() < 0.72 : a * n + 0.01 > b.wert; b.wahl = mal(zellen.filter(z => z.k >= 0 && !!o[z.k].gut === sicher)); });
         this.treffer = zellen;
       },
       tippe(k) { const t = this.treffer[k]; gehe(t?.zelle || t); },
@@ -236,7 +240,7 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
     const schwinge = p => bewege(0.9, q => { p.tuch.scale.y = 0.05 + 0.45 * Math.abs(Math.cos(q * 22)) * (1 - q) ** 2; });
     let flug = 0; welt.plattform(-2.6, 'ziel', oben, false); stelle(0, 0, 0.3);
     const ws = sammler(); [-5.3, 5.3, 6.9].forEach((x, k) => { for (let i = 0; i <= n; i++) { [[0, 0, 0.75], [0.7, -0.1, 0.5], [-0.7, -0.1, 0.5]].forEach(([a, b, q]) => ws.form(new THREE.IcosahedronGeometry(q, 2), 0xffffff, lage(x + a, i * H - 0.55 + b, -1.2, 0, 1.2, 0.6, 1))); ws.form(new THREE.CylinderGeometry(0.62, 0.62, 0.14, 20), GEGNER[k][1], lage(x, i * H - 0.06, -1.2)); } }); g.add(ws.netz());
-    const W = wettlauf(g, n, { flug: 1.3, tempo: [4.5, 7.5], ort: (b, a, c, p) => b.m.position.set([-5.3, 5.3, 6.9][b.nr], mitte(a * H, c * H, 1 - (1 - p) ** 2) + Math.sin(Math.PI * p) * 1.6 * (a !== c), -1.2), pech: (b, p) => { b.m.position.y = b.wert * H + Math.sin(Math.PI * Math.min(1, p * 1.3)) * 3.5; b.m.userData.koerper.rotation.z = p * 6.28; b.m.userData.arme(2.4); } });
+    const W = wettlauf(g, n, { nass: false, ab: 0.1, flug: 1.3, tempo: [4.5, 7.5], ort: (b, a, c, p) => b.m.position.set([-5.3, 5.3, 6.9][b.nr], mitte(a * H, c * H, 1 - (1 - p) ** 2) + Math.sin(Math.PI * p) * 1.6 * (a !== c), -1.2), pech: (b, p) => { b.m.position.y = b.wert * H + Math.sin(Math.PI * Math.min(1, p * 1.3)) * 3.5; b.m.userData.koerper.rotation.z = p * 6.28; b.m.userData.arme(2.4); } });
     welt.setzeKamera(() => { const d = welt.weite(6.3, 11.5) + flug * 3.5, y = Math.max(0, f.position.y); return [f.position.x * 0.2, y + 4.2 - flug * 3, d + 0.6, f.position.x * 0.1, y + 1.7 + flug * 1.2, 0]; });
     const huepfeAuf = async p => { await springe(p.x, p.g.position.y + TUCH, 0.1, 1.5, 0.42); };
     return {
@@ -264,10 +268,10 @@ export function erstelleSpiele({ welt, bewege, warte, melde }) {
       async schlecht(i, k, g2, text) {
         const p = trampoline[k], y0 = i * H + TUCH; await huepfeAuf(p); trampoline[g2].schild.setze(text, true);
         await bewege(0.5, q => { tiefe(p, 0.9 * q); stauche(0.2 * q); u.arme(0.3 + 2.4 * q); }); // das Tuch gibt nach und reißt
-        p.tuch.visible = false; welt.erschuettere(0.3); welt.streue(p.x, y0, 0, 10, 'konfetti'); const a = f.position.clone(), y = Math.max(0, i - 1) * H, tief = a.y - y; u.koerper.scale.set(1, 1, 1);
+        p.tuch.visible = false; welt.erschuettere(0.3); welt.streue(p.x, y0, 0, 10, 'konfetti'); const a = f.position.clone(), y = Math.max(0, i - 1) * H, tief = a.y - y; u.koerper.scale.set(1, 1, 1); welt.fuehle(f, 'schreck', tief > 3 ? 1 : 0.35);
         await bewege(tief > 3 ? 1 : 0.35, q => { const w = q * q; f.position.set(a.x * (tief > 3 ? 1 - w : 1 - 0.0 * w), a.y - tief * w, a.z + Math.sin(Math.PI * q) * 2.6 * (tief > 3) + 0.2 * q); u.koerper.rotation.z = Math.sin(q * 11) * 0.7; u.arme(2.4 + Math.sin(q * 45) * 0.5); u.beine(Math.sin(q * 34)); });
         u.koerper.rotation.z = 0; welt.staub(f.position.x, f.position.z, y); welt.erschuettere(0.25); welt.sterne(f.position.x, y + 1.7, f.position.z);
-        await bewege(0.3, q => stauche(0.55 * Math.min(1, q * 3))); await warte(0.5); await bewege(0.25, q => stauche(0.55 * (1 - q)));
+        await bewege(0.3, q => stauche(0.55 * Math.min(1, q * 3))); welt.fuehle(f, 'benommen', 1.3); await warte(0.5); await bewege(0.25, q => stauche(0.55 * (1 - q)));
       },
       zurueck(i) { const neu = Math.max(0, i - 1); flug = 0; stelle(0, neu * H, 0.3); return neu; }
     };

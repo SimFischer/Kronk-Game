@@ -45,6 +45,7 @@ Im Klassenraum spielt eine Klasse dieselbe Show mit gemeinsamer Bestenliste: Die
 
 - **Live-Show:** Nach einem gemeinsamen Countdown zeigt die Ansicht der Lehrkraft eine Rennstrecke mit allen Figuren, gedacht für Beamer oder Smartboard. Jede gelöste Aufgabe bringt eine Figur voran. Auf Wunsch sind nur die ersten fünf zu sehen.
 - **Gegner** sind im Klassenraum die Mitschüler mit ihrem Aussehen. Ihr Tempo richtet sich nach ihrem echten Stand, der alle paar Sekunden abgefragt wird. Zusammenstöße und Wege sind nachgespielt. Fehlen Mitschüler, springen Computerfiguren ein.
+- **Teams:** Beim Öffnen oder im Warteraum lassen sich zwei bis vier Teams einschalten. Die Verteilung ist zufällig und gleichmäßig, wer später kommt, landet im kleinsten Team. Es zählt, wie weit ein Team im Durchschnitt ist. Sind alle im Ziel, entscheidet die Durchschnittszeit. Am Smartboard gibt es dazu die Ansicht „Nur Teams“.
 - **Nicknames** bestehen aus zwei Wörtern einer festen Liste.
 - **Eigene Namen** sind aus, bis die Lehrkraft sie im Raum mit „Eigene Namen erlauben“ einschaltet. Sie haben höchstens 16 Zeichen, gelten nur in diesem Raum und werden mit ihm gelöscht. Mit dem × neben einem Namen entfernt die Lehrkraft ihn. Diese Figur kann dann in diesem Raum keinen eigenen Namen mehr eingeben.
 - **Gespeichert** werden Nickname, Aussehen, Sterne und die Ergebnisse im Raum, und zwar erst, wenn jemand einen Raum betritt oder einen Spielercode anfordert. Räume werden nach einem Tag gelöscht, unbenutzte Figuren nach sechs Monaten, jeweils sobald danach wieder jemand einen Raum öffnet oder eine Figur anlegt. Unter „Meine Figur“ und „Spielercode“ lässt sich alles sofort löschen.
@@ -75,6 +76,7 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt |
 | `strecke.js` | Rennstrecke der Live-Show |
+| `gefuehl.js` | Gefühle der Figuren: Angst, Schreck, Abschütteln, Freude |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
 | `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
 | `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum |

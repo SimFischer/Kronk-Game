@@ -2,7 +2,7 @@
 //   takt(dt, q, entscheide)  freie Spiele melden ihr Ergebnis selbst: entscheide({ gut, text })
 //   vor(ok)                  spielt für „So wird gespielt“ eine richtige oder falsche Lösung vor
 import * as THREE from './vendor/three.module.js';
-import { FARBEN } from './welt.js?v=23';
+import { FARBEN } from './welt.js?v=24';
 
 export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne, falle, trabe, flaeche, mitte, wettlauf, GEGNER }) {
   const f = welt.figur, u = f.userData, WY = welt.WASSER_Y, { lage, sammler, netz } = welt;
@@ -121,7 +121,7 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
     }
     // Wer alle Felder hat, läuft außen am Wächter vorbei ins Ziel
     const insZiel = b => { const x = b.m.position.x, z = b.m.position.z, aussen = Math.sign(b.x) * 4.75, dauer = Math.min(2.2, Math.max(0.7, (z - zielZ) / 15)); return bewege(dauer, p => { b.m.position.x = p < 0.75 ? mitte(x, aussen, Math.min(1, p * 5)) : mitte(aussen, b.x, (p - 0.75) * 4); b.m.position.z = mitte(z, zielZ - 1, p); huepfe(b.m, p * dauer); if (p === 1) ruhe(b.m, 2.4); }); };
-    async function spritze(m, weit = 8) { const a = new THREE.Vector3(KX, SOCKEL + 1.3 * GROSS, w.position.z + 1.05 * GROSS), b = m.position.clone().setY(1.1), l = a.distanceTo(b); strahl.visible = true; strahl.position.copy(a).lerp(b, 0.5); strahl.scale.y = l; strahl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); welt.streue(b.x, 1, b.z, 14, 'wasser'); const x = m.position.x, r = x < 0 ? -1 : 1, z = m.position.z; bewege(0.35, p => { if (p === 1) strahl.visible = false; }); await bewege(0.9, p => { m.position.set(mitte(x, r * weit, p), 1.2 + 5 * p * (1 - p) * 2 - 11 * p * p, z + p); m.userData.koerper.rotation.z = -r * p * 6; m.userData.arme(2.4); }); m.visible = false; welt.platsch(r * weit, z + 1); m.userData.koerper.rotation.z = 0; }
+    async function spritze(m, weit = 8) { welt.fuehle(m, 'schreck', 1.3, { nass: true }); const a = new THREE.Vector3(KX, SOCKEL + 1.3 * GROSS, w.position.z + 1.05 * GROSS), b = m.position.clone().setY(1.1), l = a.distanceTo(b); strahl.visible = true; strahl.position.copy(a).lerp(b, 0.5); strahl.scale.y = l; strahl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()); welt.streue(b.x, 1, b.z, 14, 'wasser'); const x = m.position.x, r = x < 0 ? -1 : 1, z = m.position.z; bewege(0.35, p => { if (p === 1) strahl.visible = false; }); await bewege(0.9, p => { m.position.set(mitte(x, r * weit, p), 1.2 + 5 * p * (1 - p) * 2 - 11 * p * p, z + p); m.userData.koerper.rotation.z = -r * p * 6; m.userData.arme(2.4); }); m.visible = false; welt.platsch(r * weit, z + 1); m.userData.koerper.rotation.z = 0; }
     // Zeigt die Lösung und wickelt die Runde für alle ab. wahl: Was habe ich getan? richtig: War das richtig?
     async function loese(richtig) {
       const letzte = richtig && ich.wert === n - 1; tasten.forEach(t => { t.t.visible = false; }); bots.forEach(b => { if (!b.platz && b.rennt === null) entscheidet(b); b.m.rotation.y = 0; });
@@ -140,7 +140,7 @@ export function mehrSpiele({ welt, bewege, warte, melde, stelle, springe, renne,
     }
     return {
       treffer: [], ziel: { y: 0, z: zielZ - 1.2 }, stand: () => 0, rang: () => ({ platz: 1 + bots.filter(b => b.platz ? !b.nachMir : b.soll > ich.soll).length, von: 4 }), pruef: { ich, bots, get stimmt() { return stimmt; } },
-      zeige(i, o) { stimmt = o[1].gut; lege(); f.position.set(0, 0, z0); f.rotation.y = 0; ruhe(f); tafel.setze(''); zeigeLicht(1); setzeWart('wartet'); schluss = 0; rest = 1; lesen = 0; tasten.forEach((t, k) => { t.t.visible = true; Q ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.9); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { if (b.platz) return; b.nass = false; b.m.visible = true; b.m.rotation.y = 0; b.m.userData.koerper.rotation.set(0, 0, 0); b.m.position.set(b.x, 0, botZ(b)); ruhe(b.m); b.rennt = null; b.plan = b.zeit = 2 + Math.random() * 6; }); this.treffer = tasten; },
+      zeige(i, o) { stimmt = o[1].gut; lege(); f.position.set(0, 0, z0); f.rotation.y = 0; ruhe(f); tafel.setze(''); zeigeLicht(1); setzeWart('wartet'); schluss = 0; rest = 1; lesen = 0; tasten.forEach((t, k) => { t.t.visible = true; Q ? t.t.position.set(Math.sign(t.x) * 7.8, 0, z0 - 0.5) : t.t.position.set(t.x, 0, z0 + 3.9); t.sch.setze(o[k].text); plopp(t.t); }); bots.forEach(b => { if (b.platz) return; if (b.nass) welt.trockne(b.m); b.nass = false; b.m.visible = true; b.m.rotation.y = 0; b.m.userData.koerper.rotation.set(0, 0, 0); b.m.position.set(b.x, 0, botZ(b)); ruhe(b.m); b.rennt = null; b.plan = b.zeit = 2 + Math.random() * 6; }); this.treffer = tasten; },
       takt(dt, q) { rest = q; if (q >= 1) lesen += dt; bots.forEach(b => { if (b.platz) return; if (b.rennt === null) { b.zeit -= dt; b.m.rotation.y = Math.sin(b.zeit * 2.2) * 0.25; if (b.zeit < 0) { entscheidet(b); b.m.rotation.y = 0; } } else b.m.userData.arme(0.1); }); schluss = Math.max(0, 1 - q * 1.6); }, // die letzten Sekunden werden unruhig
       immer: bewegeWart,
       async gut(i, k, text, sage) { sage(); if (rest > 0.7) welt.belohne({ x: 0, y: 0, z: z0 }); await loese(true); }, // Stern für eine schnelle Antwort

@@ -71,7 +71,7 @@
 
 /* Live-Strecke am Smartboard: oben der Stand, unten die Knöpfe, dazwischen nur die 3D-Strecke */
 #raum:has(.livekopf), #raum:has(.countdown) { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-#raum .livekopf { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: baseline; justify-content: center; justify-self: center; align-self: start; padding: 8px 26px 11px; font-size: clamp(17px, 1.7vw, 28px); font-weight: 900; }
+#raum .livekopf { max-width: min(100%, 52em); display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: baseline; justify-content: center; justify-self: center; align-self: start; padding: 8px 26px 11px; font-size: clamp(17px, 1.7vw, 28px); font-weight: 900; }
 .livekopf .zielstand { color: var(--gelb); font-variant-numeric: tabular-nums; }
 #raum > .netz { grid-row: 2; grid-column: 1; align-self: start; justify-self: center; margin: 0; z-index: 1; }
 #raum .livefuss { grid-row: 3; display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; }
@@ -80,3 +80,14 @@
 .countdown { grid-row: 1 / -1; grid-column: 1; align-self: center; justify-self: center; text-align: center; color: var(--weiss); pointer-events: none !important; }
 .countdown p { display: inline-block; margin: 0; padding: .15em .7em .22em; font-size: clamp(24px, 3.4vw, 56px); font-weight: 900; background: var(--tinte); border-radius: 12px; }
 .countdown b { display: block; font-size: clamp(150px, 34vmin, 420px); line-height: 1; font-weight: 900; -webkit-text-stroke: .11em var(--pink); paint-order: stroke fill; animation: knall .45s cubic-bezier(.2, 1.5, .4, 1) both; }
+
+/* Teams */
+.teammarke { display: inline-block; margin: 4px 0; padding: .1em .7em .18em; font-weight: 900; color: #fff; background: var(--team); border: 3px solid var(--weiss); border-radius: 10px; } .teammarke.hell { color: var(--tinte); }
+.raumkarte .teammarke, .countdown .teammarke { font-size: clamp(20px, 2.2vw, 34px); } .countdown .teammarke { display: table; margin: 0 auto 14px; }
+.raumliste .teammarke + .warteliste { margin: 4px 0 14px; }
+.teamliste { margin-bottom: 18px; } .teamliste .teammarke { margin: 0; font-size: 16px; white-space: nowrap; } .rangliste.teamliste small { flex: 1; }
+.rangliste .mitteam { border-left: 10px solid var(--team); }
+.mischen { margin-top: 10px; }
+.sicht .chips { margin: 0; }
+.livekopf .teambalken { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; }
+.balken { position: relative; display: flex; justify-content: space-between; gap: 18px; align-items: center; flex: 1 1 190px; max-width: 340px; padding: 2px 12px 4px; overflow: hidden; font-size: clamp(15px, 1.4vw, 23px); color: #fff; text-shadow: 1px 1px 0 var(--tinte), -1px 1px 0 var(--tinte), 1px -1px 0 var(--tinte), -1px -1px 0 var(--tinte); background: var(--tinte); border: 3px solid var(--weiss); border-radius: 10px; } .balken i { position: absolute; inset: 0 auto 0 0; background: var(--team); transition: width .6s; } .balken span, .balken b { position: relative; z-index: 1; font-variant-numeric: tabular-nums; }
