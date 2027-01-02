@@ -86,7 +86,7 @@
     {
       "id": "komma-show",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Komma-Show",
       "beschreibung": "",
       "runden": [
@@ -104,6 +104,39 @@
         },
         {
           "spiel": "inseln",
+          "thema": "kommas-oberstufe",
+          "level": 1,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "komma",
+          "thema": "kommas-oberstufe",
+          "level": 2,
+          "aufgaben": 3
+        },
+        {
+          "spiel": "jagd",
+          "thema": "kommas-oberstufe",
+          "level": 1,
+          "aufgaben": 8
+        },
+        {
+          "spiel": "krone",
+          "thema": "kommas-oberstufe",
+          "level": 0,
+          "aufgaben": 4
+        }
+      ]
+    },
+    {
+      "id": "das-dass-show",
+      "fach": "Deutsch",
+      "jahrgang": "Oberstufe",
+      "titel": "das/dass-Show",
+      "beschreibung": "",
+      "runden": [
+        {
+          "spiel": "bruecke",
           "thema": "das-dass-oberstufe",
           "level": 1,
           "aufgaben": 6
@@ -115,10 +148,22 @@
           "aufgaben": 3
         },
         {
-          "spiel": "jagd",
+          "spiel": "turm",
           "thema": "das-dass-oberstufe",
           "level": 1,
           "aufgaben": 6
+        },
+        {
+          "spiel": "inseln",
+          "thema": "das-dass-oberstufe",
+          "level": 2,
+          "aufgaben": 6
+        },
+        {
+          "spiel": "jagd",
+          "thema": "das-dass-oberstufe",
+          "level": 1,
+          "aufgaben": 8
         },
         {
           "spiel": "krone",
@@ -131,7 +176,7 @@
     {
       "id": "rechtschreib-show",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Rechtschreib-Show",
       "beschreibung": "",
       "runden": [
@@ -170,7 +215,7 @@
     {
       "id": "satz-und-stil-show",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Satz-und-Stil-Show",
       "beschreibung": "",
       "runden": [
@@ -209,7 +254,7 @@
     {
       "id": "epochen-show",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Epochen-Show",
       "beschreibung": "",
       "runden": [
@@ -1065,7 +1110,7 @@
     {
       "id": "kommas-oberstufe",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Kommas sicher setzen",
       "aufgabe": "Steht an der Stelle □ ein Komma?",
       "kurz": "Komma bei □?",
@@ -1484,7 +1529,7 @@
     {
       "id": "das-dass-oberstufe",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "das oder dass? Für Profis",
       "aufgabe": "Welches Wort passt in die Lücke?",
       "kurz": "das oder dass?",
@@ -1716,7 +1761,7 @@
     {
       "id": "rechtschreibung-oberstufe",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Rechtschreibung für Profis",
       "aufgabe": "Welche Schreibung passt in die Lücke?",
       "kurz": "Welche Schreibung?",
@@ -2050,7 +2095,7 @@
     {
       "id": "satzlogik-oberstufe",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Satzlogik: Wie hängt das zusammen?",
       "aufgabe": "Was drückt der Nebensatz oder die Angabe aus?",
       "kurz": "Was wird ausgedrückt?",
@@ -2262,7 +2307,7 @@
     {
       "id": "stilmittel-oberstufe",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Stilmittel erkennen",
       "aufgabe": "Welches Stilmittel liegt vor?",
       "kurz": "Welches Stilmittel?",
@@ -2423,7 +2468,7 @@
     {
       "id": "literaturepochen",
       "fach": "Deutsch",
-      "jahrgang": "11-13",
+      "jahrgang": "Oberstufe",
       "titel": "Literaturepochen im Zusammenhang",
       "aufgabe": "Was folgt daraus?",
       "lesezeit": 4,

@@ -1,11 +1,11 @@
 // Spielregeln, Zeitmessung und Oberfläche. Die Aufgaben stehen in inhalte/aufgaben.json.
-import { erstelleWelt } from './welt.js?v=13';
-import { erstelleSpiele } from './spiele.js?v=13';
-import { NESTFARBEN } from './eierjagd.js?v=13';
-import { erstelleRaum } from './raum.js?v=13';
-import { juble } from './figur.js?v=13';
-import { ladeModelle } from './modelle.js?v=13';
-import { normalisiere, fuelle, klassen, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=13';
+import { erstelleWelt } from './welt.js?v=14';
+import { erstelleSpiele } from './spiele.js?v=14';
+import { NESTFARBEN } from './eierjagd.js?v=14';
+import { erstelleRaum } from './raum.js?v=14';
+import { juble } from './figur.js?v=14';
+import { ladeModelle } from './modelle.js?v=14';
+import { normalisiere, fuelle, klassen, stufenName, codeStimmt, rundenPaare, jaNeinFrage, finaltore, kommaWorte, SPIELE } from './aufgaben.js?v=14';
 
 const INHALT = 'inhalte/aufgaben.json';
 const $ = id => document.getElementById(id);
@@ -90,7 +90,7 @@ function chips(werte, fn) { const d = el('div', '', 'chips'); d.append(...werte.
 function waehleKlasse() {
   const reihe = (name, kinder) => { const d = el('div', '', 'reihe'); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); d.append(el('span', name), kinder); return d; };
   const neu = w => { setzeWahl(w); zeigeMenue(); waehleKlasse(); }, stufen = klassenIn(wahl.fach);
-  dialog('Wer spielt?', [kronkbild('kronk-moin', 'Kronk sagt Moin'), reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [String(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
+  dialog('Wer spielt?', [kronkbild('kronk-moin', 'Kronk sagt Moin'), reihe('Fach', chips([...new Set(alleEintraege().map(fachVon))].map(f => [f, f === wahl.fach, { fach: f }]), neu)), ...(stufen.length ? [reihe('Klasse', chips(stufen.map(k => [k < 11 ? String(k) : stufenName(k), k === wahl.klasse, { klasse: k }]), neu))] : [])], [['Fertig', () => {}]]);
 }
 let showNr = 0;
 function zeigePult(shows) {
@@ -128,7 +128,7 @@ function zeigeMenue() {
   const passt = x => frei(x) && '#' + x.id === location.hash, direktShow = sammlung.shows.find(passt), direktThema = sammlung.saetze.find(passt);
   $('klassenwahl').hidden = $('leiste').hidden = $('raumknopf').hidden = !!(direktShow || direktThema); $('figurknopf').hidden = false;
   $('figurknopf').replaceChildren('Meine Figur', el('small', `${raum.ich.sterne} ★`)); $('raumknopf').replaceChildren('Klassenraum', el('small', raum.imRaum() ? `Zurück in Raum ${raum.imRaum()}` : 'Mit Code beitreten'));
-  $('klassenwahl').replaceChildren(`${wahl.fach}${wahl.klasse ? `, Klasse ${wahl.klasse}` : ''}`, el('small', 'Klasse wechseln'));
+  $('klassenwahl').replaceChildren(`${wahl.fach}${wahl.klasse ? `, ${stufenName(wahl.klasse)}` : ''}`, el('small', 'Klasse wechseln'));
   if (direktThema) return zeigeUeben(direktThema);
   zeigePult(direktShow ? [direktShow] : showsFuer());
   if (ausUeben) { ausUeben = false; if (!direktShow) zeigeUeben(); }
@@ -206,7 +206,7 @@ function starteJagd() {
   l.lesen = 0; l.phase = 'waehlen'; zeigeStand();
 }
 function zeigeStand() {
-  $('stand').replaceChildren(...lauf.bild.spieler.map(p => { const z = el('li', p.name); z.style.setProperty('--n', '#' + (p.farbe || 0xff7a2a).toString(16).padStart(6, '0')); z.append(el('b', p.platz ? `${p.platz}. Platz` : `${p.punkte}/${lauf.n}`)); return z; })); $('stand').hidden = false;
+  $('stand').replaceChildren(...lauf.bild.spieler.map(p => { const z = el('li', p.name); z.style.setProperty('--n', '#' + (p.farbe || welt.figur.userData.haut.color.getHex()).toString(16).padStart(6, '0')); z.append(el('b', p.platz ? `${p.platz}. Platz` : `${p.punkte}/${lauf.n}`)); return z; })); $('stand').hidden = false;
   $('stand').style.setProperty('--unter', $('kopf').getBoundingClientRect().bottom + 12 + 'px');
 }
 function eiImNest({ wer, gut, text, paar, nest, richtig, platz }) {
@@ -383,7 +383,7 @@ async function oeffneEditor() {
   stopp(); raum.verlasse(); lauf = demo = null; bewegungen = []; probe = false; editorOffen = true; $('leiste').hidden = true;
   $('start').hidden = $('ueben').hidden = $('ansage').hidden = $('anzeige').hidden = true; $('editor').hidden = false;
   if (!editor) {
-    const { erstelleEditor } = await import('./editor.js?v=13');
+    const { erstelleEditor } = await import('./editor.js?v=14');
     editor = erstelleEditor({
       wurzel: $('editor'), sammlung, dialog, marke,
       spiele: (satz, nr, spiel) => { probe = true; schliesseEditor(); starteLevel(satz, nr, spiel); },
@@ -458,7 +458,7 @@ function bild(ms) {
 }
 
 try {
-  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=13').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
+  const [antwort, modelle] = await Promise.all([fetch(INHALT, { cache: 'no-cache' }), ladeModelle('modelle/', '?v=14').catch(f => { console.warn('Modelle fehlen', f); return {}; })]); if (!antwort.ok) throw new Error(`${INHALT}: ${antwort.status}`);
   sammlung = normalisiere(await antwort.json());
   if (!sammlung.saetze.length) { sammlung = null; throw new Error('Keine Aufgabensätze gefunden'); }
   ladeWahl();

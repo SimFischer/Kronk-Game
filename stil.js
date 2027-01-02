@@ -1,9 +1,9 @@
 // Kleiderschrank: Namen und Preise der Accessoires, dazu die Nicknames. Wie alles aussieht, steht in figur.js. Ein Stil ist eine Liste aus sechs Nummern.
 // [Name, Sterne, Farbe oder Kennung]. Neue Teile nur hinten anhängen, sonst wechseln gespeicherte Figuren ihr Aussehen
 export const SCHRANK = [
-  ['Farbe', [['Orange', 0, 0xff7a1a, 0xffd02e], ['Pink', 0, 0xff5d9a, 0xffe14d], ['Türkis', 0, 0x1fc4bd, 0xfff27a], ['Grün', 0, 0x35c987, 0xd8ff6a], ['Lila', 10, 0x8450e6, 0xffa0e0], ['Rot', 25, 0xe8344e, 0xffffff], ['Himmelblau', 45, 0x2f9df0, 0xffffff], ['Nachtblau', 110, 0x2b3264, 0x6fe3ff], ['Gelb', 4, 0xffc81f, 0xff7a1a], ['Minze', 18, 0x8fe8c4, 0xff7fa8], ['Flieder', 33, 0xc7a6ff, 0xffffff], ['Schneeweiß', 60, 0xf4f7ff, 0x2f9df0], ['Echtgold', 220, 'gold', 0xffc81f], ['Kronk', 0, 'kronk', 0xd5342c]]],
-  ['Muster', [['Ohne', 0], ['Punkte', 6], ['Streifen', 30], ['Sterne', 70], ['Bauch', 2], ['Zickzack', 20], ['Karo', 40], ['Farb­verlauf', 52], ['Kuh­flecken', 85], ['Galaxie', 170], ['Regenbogen', 120]]],
-  ['Hut', [['Kamm', 0], ['Kappe', 3], ['Partyhut', 15], ['Zylinder', 40], ['Zauberhut', 65], ['Pilzhut', 90], ['Krone', 180], ['Goldener Zylinder', Infinity], ['Katzen­ohren', 8], ['Kopfhörer', 28], ['Kochmütze', 22], ['Propeller­mütze', 50], ['Wikinger­helm', 105], ['Einhorn', 140], ['Blumen­kranz', 35]]],
+  ['Farbe', [['Original', 0, 0x2b2a31, 0xffd02e], ['Orange', 0, 0xff7a1a, 0xffd02e], ['Pink', 0, 0xff5d9a, 0xffe14d], ['Türkis', 0, 0x1fc4bd, 0xfff27a], ['Grün', 0, 0x35c987, 0xd8ff6a], ['Lila', 10, 0x8450e6, 0xffa0e0], ['Rot', 25, 0xe8344e, 0xffffff], ['Himmelblau', 45, 0x2f9df0, 0xffffff], ['Nachtblau', 110, 0x2b3264, 0x6fe3ff], ['Gelb', 4, 0xffc81f, 0xff7a1a], ['Minze', 18, 0x8fe8c4, 0xff7fa8], ['Flieder', 33, 0xc7a6ff, 0xffffff], ['Schneeweiß', 60, 0xf4f7ff, 0x2f9df0], ['Echtgold', 220, 'gold', 0xffc81f]]],
+  ['Muster', [['Ohne', 0], ['Punkte', 6], ['Streifen', 30], ['Sterne', 70], ['Bunter Bauch', 2], ['Zickzack', 20], ['Karo', 40], ['Farb­verlauf', 52], ['Kuh­flecken', 85], ['Galaxie', 170], ['Regenbogen', 120]]],
+  ['Hut', [['Schopf', 0], ['Kappe', 3], ['Partyhut', 15], ['Zylinder', 40], ['Zauberhut', 65], ['Pilzhut', 90], ['Krone', 180], ['Goldener Zylinder', Infinity], ['Katzen­ohren', 8], ['Kopfhörer', 28], ['Kochmütze', 22], ['Propeller­mütze', 50], ['Wikinger­helm', 105], ['Einhorn', 140], ['Blumen­kranz', 35]]],
   ['Brille', [['Ohne', 0], ['Runde Brille', 8], ['Sonnen­brille', 35], ['Sternbrille', 80], ['Herzbrille', 48], ['Pixelbrille', 100], ['Skibrille', 130]]],
   ['Rücken', [['Ohne', 0], ['Helden­umhang', 20], ['Sternen­umhang', 55], ['Regenbogen­umhang', 115], ['Königs­mantel', 200], ['Schmetter­ling', 95], ['Ranzen', 12], ['Raketen­rucksack', 150], ['Drachen­flügel', 160]]],
   ['Jubel', [['Drehung', 0], ['Salto', 12], ['Hampel­mann', 50], ['Rakete', 100], ['Kopf­kreisel', 75], ['Tanz', 25]]]
@@ -12,7 +12,6 @@ export const GOLDHUT = 7;
 export const offen = (art, nr, ich) => art === 2 && nr === GOLDHUT ? !!ich.gold : ich.sterne >= SCHRANK[art][1][nr][1];
 // Alles, was Sterne kostet, in der Reihenfolge des Freischaltens
 export const LEISTE = SCHRANK.flatMap(([, teile], art) => teile.map(([name, ab], nr) => ({ art, nr, name: art === 0 ? `Farbe ${name}` : art === 1 ? `Muster ${name}` : art === 5 ? `Jubel ${name}` : name, ab }))).filter(x => x.ab > 0 && x.ab < Infinity).sort((a, b) => a.ab - b.ab);
-export const KRONK = 13; // Nummer von Kronk in der Farbliste, neue Spieler starten als Kronk
 export const pruefeStil = s => SCHRANK.map(([, teile], i) => Number.isInteger(s?.[i]) && teile[s[i]] ? s[i] : 0);
 
 // Nicknames aus zwei Wortlisten: kein freier Text, also keine echten Namen und keine Beleidigungen

@@ -72,8 +72,8 @@ Code vergessen? In `inhalte/aufgaben.json` den Eintrag `lehrercode` löschen und
 | `kronenturm.js` | Kronenturm |
 | `welt.js` | 3D-Welt |
 | `raum.js`, `raum.css` | eigene Figur, Sterne, Klassenraum und Bestenliste |
-| `figur.js` | Spielfigur, Aussehen aller Accessoires, Jubelposen |
-| `kronk.js` | Kronk, das Schulmaskottchen, als 3D-Figur |
+| `figur.js` | Gelenke, Farben, Kleidung und Jubelposen der Figuren |
+| `kronk.js` | Kronks Körperform in drei Feinheiten: eigene Figur, Gegner, Publikum |
 | `bilder/` | Originalzeichnungen von Kronk. Rechte beim Zeichner, Verwendung mit seiner Erlaubnis |
 | `stil.js` | Namen und Preise der Accessoires, Nicknames |
 | `server/einrichten.sql` | Datenbank für den Klassenraum |

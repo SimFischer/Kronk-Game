@@ -278,3 +278,8 @@ body:has(#springen:not([hidden])) #meldung { bottom: calc(100% + 122px); }
   #pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 10px 0; }
   #pult.mehrere > .chips button { font-size: 13px; min-height: 40px; padding: 2px 4px; white-space: nowrap; }
 }
+#pult.mehrere > .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 8px; }
+#pult.mehrere > .chips button { font-size: 13px; padding: 4px; white-space: nowrap; }
+#pult.mehrere > .chips button:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: 50%; }
+@media (max-width: 600px), (max-height: 520px) { #pult.mehrere > .chips { gap: 6px; } #pult.mehrere > .chips button { font-size: 13px; } }
+@media (orientation: landscape) and (max-height: 520px) { #pult.mehrere .strecke { display: none; } #pult.mehrere > .chips { padding-bottom: 12px; } }

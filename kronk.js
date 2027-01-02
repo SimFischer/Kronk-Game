@@ -1,47 +1,56 @@
-// Kronk, das Schulmaskottchen, als 3D-Figur. Nachgebaut nach den Zeichnungen in bilder/. Er steckt im selben Gerüst wie die anderen Figuren und macht deshalb jede Bewegung mit.
+// Kronk, das Schulmaskottchen: die Körperform aller Figuren im Spiel. Nachgebaut nach den Zeichnungen in bilder/. Farben und Kleidung stehen in figur.js.
 import * as THREE from './vendor/three.module.js';
 
-const SCHWARZ = 0x2b2a31, ROT = 0xd5342c, P = Math.PI;
-const mat = (f, rau = 0.5) => new THREE.MeshStandardMaterial({ color: f, roughness: rau, side: THREE.DoubleSide });
+const PI = Math.PI;
+export const KRONKFARBEN = { rot: 0xd5342c, weiss: 0xffffff, pupille: 0x0d0d10 };
+// ---- Umriss: großer Kopf, schmaler Hals, schlanker Bauch. [Radius, Höhe] ----
+const UMRISS = new THREE.SplineCurve([[0.001, 0.34], [0.17, 0.37], [0.31, 0.49], [0.385, 0.68], [0.375, 0.86], [0.305, 1.03], [0.26, 1.17], [0.3, 1.32], [0.345, 1.47], [0.325, 1.63], [0.22, 1.77], [0.1, 1.825], [0.001, 1.84]].map(p => new THREE.Vector2(...p))).getPoints(90);
+export const UNTEN = 0.34, HOCH = 1.5, AUGE = 1.5;
+export const umfang = y => { for (let i = 1; i < UMRISS.length; i++) if (y <= UMRISS[i].y) { const a = UMRISS[i - 1], b = UMRISS[i]; return Math.max(0, a.x + (b.x - a.x) * Math.max(0, y - a.y) / (b.y - a.y || 1)); } return 0; };
+// Der Rumpf ist nach hinten gestreckt, der Kopf sitzt vorn darüber
+const rumpf = y => { const t = Math.max(0, Math.min(1, (1.25 - y) / 0.45)); return t * t * (3 - 2 * t); };
+// Punkt auf der Haut: w = 0 zeigt nach vorn ins Gesicht, positiv nach rechts
+export const aufHaut = (w, y, ab = 0) => { const r = umfang(y) + ab, t = rumpf(y); return [Math.sin(w) * r, y, -Math.cos(w) * r * (1 + 0.2 * t) + 0.07 * t]; };
+// Eine gewölbte Scheibe, die sich an den Körper schmiegt
+export function anschmiegen(b, h, y0, ab, wulst, { R = 10, W = 40, zacken = 0 } = {}) {
+  const pos = [], idx = [], hoch = s => Math.sign(s) * Math.abs(s) ** 0.9;
+  for (let r = 0; r <= R; r++) for (let i = 0; i < W; i++) { const a = i / W * PI * 2, q = r / R * (1 - zacken * (i % 2)); pos.push(...aufHaut(hoch(Math.cos(a)) * b * q, y0 + hoch(Math.sin(a)) * h * q, ab + wulst * Math.sqrt(Math.max(0, 1 - (r / R) ** 5)) - (r === R ? 0.03 : 0))); }
+  for (let r = 0; r < R; r++) for (let i = 0; i < W; i++) { const a = r * W + i, b2 = r * W + (i + 1) % W, c = a + W, d = b2 + W; idx.push(a, b2, c, b2, d, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
 const fest = n => { const x = Math.sin(n * 91.7 + 1.3) * 43758.5; return x - Math.floor(x); };
-const profil = (punkte, fein = 30, rund = 36) => new THREE.LatheGeometry(new THREE.SplineCurve(punkte.map(p => new THREE.Vector2(...p))).getPoints(fein), rund);
 // Viele kleine Teile zu einem Netz zusammenlegen, damit das iPad nur einmal zeichnet
 function verbinde(teile) {
   const pos = [], nor = []; teile.forEach(t => { const g = t.index ? t.toNonIndexed() : t; pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return g;
 }
-const LEIB = [[0.001, 0.3], [0.26, 0.33], [0.46, 0.46], [0.57, 0.7], [0.56, 0.92], [0.49, 1.12], [0.47, 1.3], [0.45, 1.5], [0.35, 1.7], [0.18, 1.8], [0.001, 1.83]];
-const breite = y => { for (let i = 1; i < LEIB.length; i++) if (y <= LEIB[i][1]) { const [a, b] = [LEIB[i - 1], LEIB[i]]; return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return 0; };
 // Eine Feder: flacher Kegel, dessen Spitze in die angegebene Richtung zeigt
-function feder(ort, richtung, r, l) { const g = new THREE.ConeGeometry(r, l, 6); g.scale(1, 1, 0.55); g.translate(0, l * 0.3, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...richtung).normalize())); g.translate(...ort); return g; }
+function feder(ort, richtung, r, l, n) { const g = new THREE.ConeGeometry(r, l, n); g.scale(1, 1, 0.5); g.translate(0, l * 0.3, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...richtung).normalize())); g.translate(...ort); return g; }
 
-let vorrat = null;
-function baue() {
-  const leib = profil(LEIB), p = leib.attributes.position, uv = leib.attributes.uv; for (let i = 0; i < p.count; i++) uv.setY(i, (p.getY(i) - 0.3) / 1.53);
-  // Weißer Bauch mit zackigem Federrand
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const k = c.getContext('2d'); k.fillStyle = '#2b2a31'; k.fillRect(0, 0, 1024, 512); k.fillStyle = '#ffffff'; k.beginPath();
-  for (let i = 0; i < 44; i++) { const w = i / 44 * P * 2, oben = Math.sin(w) < 0, q = i % 2 ? 1 : oben ? 0.84 : 0.93; k.lineTo(512 + Math.cos(w) * 335 * q, 368 + Math.sin(w) * 150 * q); } k.closePath(); k.fill();
-  const bild = new THREE.CanvasTexture(c); bild.colorSpace = THREE.SRGBColorSpace; bild.anisotropy = 4;
-  // Struppiges Gefieder an Rücken und Seiten
-  const ruecken = []; for (let r = 0; r < 5; r++) for (let i = 0; i < 7; i++) { const y = 0.78 + r * 0.17, w = P + (i - 3 + (r % 2) / 2) * (0.27 + r * 0.05), b = breite(y); ruecken.push(feder([Math.sin(w) * b, y, -Math.cos(w) * b], [Math.sin(w) * 0.75, -0.8, -Math.cos(w) * 0.75], 0.1, 0.2 + fest(r * 9 + i) * 0.07)); }
-  const schopf = []; for (let i = 0; i < 9; i++) { const w = -0.55 + i * 0.3, x = (fest(i) - 0.5) * 0.16; schopf.push(feder([x, 1.4 + Math.cos(w) * 0.4, Math.sin(w) * 0.43], [x * 2, Math.cos(w) + 0.15, Math.sin(w) + 0.55], 0.09, 0.24)); }
-  const schwanz = [-1, 1].map(s => { const g = new THREE.CapsuleGeometry(0.14, 0.5, 5, 12); g.scale(1, 1, 0.45); g.rotateX(P / 2 - 0.25); g.rotateY(s * 0.24); g.translate(s * 0.12, 0.62, 0.72); return g; });
-  const fluegel = new THREE.SphereGeometry(0.2, 16, 12); { const q = fluegel.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) / 0.2; q.setXYZ(i, q.getX(i) * 0.5, y * 0.36 - 0.27, q.getZ(i) * (1.25 + y * 0.35)); } fluegel.computeVertexNormals(); }
-  const spitzen = [-0.1, 0.02, 0.13].map((z, i) => feder([0, -0.5 + i * 0.05, z], [0, -1, 0.35], 0.075, 0.24));
-  const bein = new THREE.CylinderGeometry(0.055, 0.06, 0.34, 10); bein.translate(0, -0.22, 0);
-  const zehen = [-0.5, 0, 0.5].map(w => { const g = new THREE.CapsuleGeometry(0.055, 0.2, 4, 10); g.scale(1, 1, 0.75); g.rotateX(P / 2); g.translate(0, 0, -0.13); g.rotateY(-w); g.translate(0, -0.415, 0); return g; }), ferse = new THREE.CapsuleGeometry(0.05, 0.07, 4, 8); ferse.rotateX(P / 2); ferse.translate(0, -0.415, 0.07);
-  const schnabel = l => { const g = profil([[0.13, 0], [0.115, l * 0.2], [0.078, l * 0.55], [0.05, l * 0.9], [0.03, l * 0.98], [0.001, l]], 18, 16); g.rotateX(-P / 2); g.scale(0.78, 1, 1); return g; };
-  return { leib, haut: new THREE.MeshStandardMaterial({ map: bild, roughness: 0.55 }), schwarz: mat(SCHWARZ, 0.55), rot: mat(ROT, 0.38), weiss: mat(0xffffff, 0.4), pupille: mat(0x0c0c0e, 0.25), federn: verbinde(ruecken), schopf: verbinde(schopf), schwanz: verbinde(schwanz), fluegel: verbinde([fluegel, ...spitzen]), bein: verbinde([bein, ferse, ...zehen]), oben: schnabel(0.84), unten: schnabel(0.78), auge: new THREE.SphereGeometry(0.2, 20, 16), punkt: new THREE.SphereGeometry(0.09, 14, 12) };
+// Alle Formen in drei Feinheiten: 0 eigene Figur, 1 Gegner, 2 Publikum
+const vorrat = [];
+export function kronkform(stufe = 0) {
+  if (vorrat[stufe]) return vorrat[stufe];
+  const [hoehe, rund, R, W, kugel, ecken] = [[40, 36, 10, 44, 18, 6], [20, 18, 5, 26, 10, 4], [8, 8, 2, 12, 5, 3]][stufe];
+  const leib = new THREE.LatheGeometry(Array.from({ length: hoehe + 1 }, (_, i) => { const y = UNTEN + HOCH * (1 - Math.cos(PI * i / hoehe)) / 2; return new THREE.Vector2(Math.max(0.0001, umfang(y)), y); }), rund), p = leib.attributes.position, uv = leib.attributes.uv;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i), t = rumpf(y); uv.setY(i, (y - UNTEN) / HOCH); p.setZ(i, p.getZ(i) * (1 + 0.2 * t) + 0.07 * t); } leib.computeVertexNormals();
+  const bauch = anschmiegen(1.5, 0.33, 0.73, 0.01, 0.018, { R, W, zacken: 0.1 });
+  // Federn liegen an, nur die Spitzen stehen etwas ab: struppig, aber nicht stachelig
+  const federn = []; if (!stufe) [[1.22, 5, 0.5], [1.04, 6, 0.42], [0.86, 6, 0.36]].forEach(([y, n, b], r) => { for (let i = 0; i < n; i++) { const w = PI + (i - (n - 1) / 2) * b, [x, , z] = aufHaut(w, y, -0.015); federn.push(feder([x, y, z], [Math.sin(w) * 0.34, -1, -Math.cos(w) * 0.34], 0.085, 0.2 + fest(r * 9 + i) * 0.05, ecken)); } });
+  const schopf = []; for (let i = 0; i < (stufe ? 4 : 7); i++) { const w = -0.25 + i * (stufe ? 0.5 : 0.27), x = (fest(i + 2) - 0.5) * 0.14; schopf.push(feder([x, 1.5 + Math.cos(w) * 0.31, Math.sin(w) * 0.32], [x * 2, Math.cos(w) * 0.8 + 0.1, Math.sin(w) + 0.6], 0.07, 0.19, ecken)); }
+  const schwanz = [-1, 1].map(s => { const g = new THREE.CapsuleGeometry(0.1, 0.42, 3, Math.max(6, kugel / 2)); g.scale(1, 1, 0.42); g.rotateX(PI / 2 - 0.3); g.rotateY(s * 0.2); g.translate(s * 0.09, 0.72, 0.66); return g; });
+  const kugelform = (r, x, y, z, sx, sy, sz, dreh) => { const g = new THREE.SphereGeometry(r, kugel, Math.ceil(kugel * 0.7)); g.scale(sx, sy, sz); g.rotateY(dreh); g.translate(x, y, z); return g; };
+  const augen = [], pupillen = []; [-1, 1].forEach(s => { const [x, , z] = aufHaut(s * 0.5, AUGE, -0.02), [u, , v] = aufHaut(s * 0.44, AUGE, 0.048); augen.push(kugelform(0.155, x, AUGE, z, 1, 1.12, 0.5, -s * 0.5)); pupillen.push(kugelform(0.068, u, AUGE - 0.01, v, 1, 1.25, 0.4, -s * 0.44)); });
+  const fluegel = new THREE.SphereGeometry(0.2, kugel, Math.ceil(kugel * 0.7)); { const q = fluegel.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i) / 0.2; q.setXYZ(i, q.getX(i) * 0.36, y * 0.29 - 0.2, q.getZ(i) * (0.95 + y * 0.3) + 0.04 - y * 0.04); } fluegel.computeVertexNormals(); }
+  const spitzen = stufe > 1 ? [] : [-0.04, 0.05, 0.14].map((z, i) => feder([0, -0.36 + i * 0.05, z], [0, -1, 0.4], 0.055, 0.2, ecken));
+  const bein = new THREE.CylinderGeometry(0.042, 0.046, 0.34, Math.max(5, kugel / 2)); bein.translate(0, -0.24, 0);
+  const zeh = (l, w, z) => { const g = new THREE.CapsuleGeometry(0.046, l, 2, Math.max(5, kugel / 2)); g.scale(1, 1, 0.75); g.rotateX(PI / 2); g.translate(0, 0, z); g.rotateY(w); g.translate(0, -0.422, 0); return g; };
+  const schnabel = l => { const g = new THREE.LatheGeometry([[0.11, 0], [0.1, 0.18], [0.072, 0.52], [0.05, 0.86], [0.032, 0.97], [0.001, 1]].map(([r, y]) => new THREE.Vector2(r, y * l)), Math.max(6, kugel)); g.rotateX(-PI / 2); g.scale(0.74, 1, 1); return g; };
+  return vorrat[stufe] = { leib, bauch, federn: federn.length ? verbinde(federn) : null, schopf: verbinde(schopf), schwanz: verbinde(schwanz), augen: verbinde(augen), pupillen: verbinde(pupillen), fluegel: verbinde([fluegel, ...spitzen]), bein: stufe > 1 ? new THREE.BoxGeometry(0.1, 0.46, 0.1).translate(0, -0.23, 0) : verbinde([bein, zeh(0.06, 0, 0.06), ...[-0.5, 0, 0.5].map(w => zeh(0.17, w, -0.11))]), oben: schnabel(0.74), unten: schnabel(0.68) };
 }
-
-// Setzt Kronks Teile in eine Figur ein. Alle Kronks teilen sich Formen und Farben
-export function baueKronk(v) {
-  const t = vorrat ||= baue(), rumpf = new THREE.Group(), lose = [rumpf];
-  const netz = (geo, m, g = rumpf, schatten = true) => { const n = new THREE.Mesh(geo, m); n.castShadow = schatten; g.add(n); return n; };
-  netz(t.leib, t.haut); netz(t.federn, t.schwarz, rumpf, false); const schopf = netz(t.schopf, t.schwarz), schwanz = netz(t.schwanz, t.schwarz);
-  [-1, 1].forEach(s => { const a = netz(t.auge, t.weiss, rumpf, false); a.position.set(s * 0.19, 1.4, -0.37); a.scale.set(1, 1.1, 0.6); a.rotation.y = -s * 0.42; const q = netz(t.punkt, t.pupille, rumpf, false); q.position.set(s * 0.165, 1.39, -0.475); q.scale.set(1, 1.25, 0.45); q.rotation.y = -s * 0.3; });
-  const oben = netz(t.oben, t.rot), unten = netz(t.unten, t.rot); oben.position.set(0, 1.17, -0.4); unten.position.set(0, 1.11, -0.4); unten.scale.set(0.9, 0.72, 1);
-  const [aL, aR, bL, bR] = v.glieder.map(m => m.parent); v.koerper.add(rumpf);
-  [aL, aR].forEach(a => lose.push(netz(t.fluegel, t.schwarz, a))); [bL, bR].forEach((b, i) => { const n = netz(t.bein, t.rot, b); n.position.x = i ? -0.05 : 0.05; lose.push(n); });
-  return { zeige: an => lose.forEach(o => { o.visible = an; }), schopf, schwanz, schnabel: w => { const a = Math.max(0.1, Math.min(0.42, 0.06 + w * 0.15)); oben.rotation.x = a; unten.rotation.x = -a * 0.9; } };
-}
+export const SCHNABEL = { oben: [0, 1.4, -0.27], unten: [0, 1.345, -0.265] };
+export const klappe = w => Math.max(0.09, Math.min(0.4, 0.05 + w * 0.15));
+export const SCHULTER = [0.315, 1.02, 0.05], HUEFTE = [0.15, 0.46, 0.05];
+// Ruhig liegen die Flügel an, erst beim Jubeln gehen sie ganz auf
+export const schwinge = w => Math.max(0, w * 1.08 - 0.2);

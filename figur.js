@@ -1,7 +1,7 @@
 // Spielfigur, Kleidung und Jubelposen. Alles entsteht im Code, es gibt keine Modelldateien dafür.
 import * as THREE from './vendor/three.module.js';
-import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=13';
-import { baueKronk } from './kronk.js?v=13';
+import { SCHRANK, GOLDHUT, pruefeStil } from './stil.js?v=14';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, AUGE, umfang, aufHaut, anschmiegen, klappe, schwinge } from './kronk.js?v=14';
 
 const TINTE = 0x1c2350, GOLD = 0xffc81f, css = f => '#' + f.toString(16).padStart(6, '0');
 // ---- Werkzeuge ----
@@ -28,37 +28,18 @@ function sternform(r, innen = 0.52) { const f = new THREE.Shape(); for (let i = 
 function herzform(r) { const f = new THREE.Shape(); f.moveTo(0, -r); f.bezierCurveTo(-r * 0.5, -r * 0.5, -r * 1.15, -r * 0.1, -r * 1.05, r * 0.42); f.bezierCurveTo(-r * 0.95, r * 0.95, -r * 0.2, r * 0.95, 0, r * 0.42); f.bezierCurveTo(r * 0.2, r * 0.95, r * 0.95, r * 0.95, r * 1.05, r * 0.42); f.bezierCurveTo(r * 1.15, -r * 0.1, r * 0.5, -r * 0.5, 0, -r); return f; }
 const rohr = (punkte, r, n = 24) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte.map(p => new THREE.Vector3(...p))), n, r, 10);
 
-// ---- Körper: weiche Tropfenform. Das Muster liegt als Bild auf der ganzen Haut ----
-const UNTEN = 0.24, HOCH = 1.64;
-const umfang = y => { const t = Math.max(-1, Math.min(1, (y - 1.06) / 0.82)); return 0.54 * (1 - Math.abs(t) ** 2.8) ** 0.44 * (1 - 0.045 * t); };
-// Punkt auf der Haut: w = 0 zeigt nach vorn ins Gesicht, positiv nach rechts
-const aufHaut = (w, y, ab = 0) => { const r = umfang(y) + ab; return [Math.sin(w) * r, y, -Math.cos(w) * r]; };
-const leibform = (() => { const n = 30, g = new THREE.LatheGeometry(Array.from({ length: n + 1 }, (_, i) => { const y = 1.06 - 0.82 * Math.cos(Math.PI * i / n); return new THREE.Vector2(i === 0 || i === n ? 0.0001 : umfang(y), y); }), 36); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setY(i, (p.getY(i) - UNTEN) / HOCH); return g; })();
-// Eine gewölbte Scheibe, die sich an den Körper schmiegt
-function anschmiegen(b, h, y0, ab, wulst, w0 = 0) {
-  const R = 10, W = 40, pos = [], idx = [], hoch = s => Math.sign(s) * Math.abs(s) ** 0.9;
-  for (let r = 0; r <= R; r++) for (let i = 0; i < W; i++) { const a = i / W * Math.PI * 2, q = r / R; pos.push(...aufHaut(w0 + hoch(Math.cos(a)) * b * q / 0.52, y0 + hoch(Math.sin(a)) * h * q, ab + wulst * Math.sqrt(Math.max(0, 1 - q ** 5)) - (r === R ? 0.03 : 0))); }
-  for (let r = 0; r < R; r++) for (let i = 0; i < W; i++) { const a = r * W + i, b2 = r * W + (i + 1) % W, c = a + W, d = b2 + W; idx.push(a, b2, c, b2, d, c); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-const AUGE = 1.31, gesichtform = anschmiegen(0.45, 0.25, AUGE - 0.01, 0.004, 0.04);
-const weiss = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5, side: THREE.DoubleSide }), tinte = new THREE.MeshStandardMaterial({ color: TINTE, roughness: 0.3 });
-const gurtform = new THREE.TorusGeometry(0.535, 0.075, 12, 40).rotateX(Math.PI / 2), augenform = kugel(0.082, 16, 12), armform = new THREE.CapsuleGeometry(0.14, 0.34, 8, 16), beinform = new THREE.CapsuleGeometry(0.165, 0.16, 8, 16);
-
+// ---- Kronk: die Formen kommen aus kronk.js, hier bekommt er Gelenke und Farben ----
+const fuelle = (f, rau = 0.5) => new THREE.MeshStandardMaterial({ color: f, roughness: rau, side: THREE.DoubleSide });
+const rotstoff = fuelle(KRONKFARBEN.rot, 0.38), weiss = fuelle(KRONKFARBEN.weiss), pupille = fuelle(KRONKFARBEN.pupille, 0.25);
 export function baueFigur(farbe) {
-  const aussen = new THREE.Group(), g = new THREE.Group(), haut = new THREE.MeshStandardMaterial({ color: farbe, roughness: 0.38 }); aussen.add(g);
-  const netz = (geo, mat, x, y, z, e = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; e.add(m); return m; };
-  const leib = netz(leibform, haut, 0, 0, 0), gesicht = [netz(gesichtform, weiss, 0, 0, 0), netz(gurtform, weiss, 0, 0.82, 0)]; gesicht[0].castShadow = false;
-  [-0.27, 0.27].forEach(w => { const a = netz(augenform, tinte, ...aufHaut(w, AUGE, 0.035)); a.scale.set(1, 1.6, 0.5); a.rotation.y = -w; a.castShadow = false; gesicht.push(a); });
-  const glieder = [], arme = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.5, 1.14, 0); glieder.push(netz(armform, haut, s * 0.08, -0.24, 0, a)); g.add(a); a.userData.s = s; return a; });
-  const beine = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * 0.24, 0.46, 0); glieder.push(netz(beinform, haut, 0, -0.18, 0, b)); g.add(b); return b; });
-  const kamm = baueKamm(GOLD); g.add(kamm);
-  aussen.userData = { koerper: g, haut, leib, glieder, gesicht, kamm, arme: w => { arme.forEach(a => { a.rotation.z = a.userData.s * w; }); aussen.userData.kronk?.schnabel(w); }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
+  const t = kronkform(0), aussen = new THREE.Group(), g = new THREE.Group(), haut = fuelle(farbe); aussen.add(g);
+  const netz = (geo, mat, [x, y, z] = [0, 0, 0], e = g, schatten = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = schatten; e.add(m); return m; };
+  const leib = netz(t.leib, haut), bauch = netz(t.bauch, weiss, undefined, g, false), schopf = netz(t.schopf, haut), schwanz = netz(t.schwanz, haut), federn = netz(t.federn, haut, undefined, g, false); netz(t.augen, weiss, undefined, g, false); netz(t.pupillen, pupille, undefined, g, false);
+  const oben = netz(t.oben, rotstoff, SCHNABEL.oben), unten = netz(t.unten, rotstoff, SCHNABEL.unten); unten.scale.set(0.9, 0.7, 1);
+  const gelenk = ([x, y, z], s) => { const o = new THREE.Group(); o.position.set(s * x, y, z); g.add(o); return o; };
+  const arme = [-1, 1].map(s => { const o = gelenk(SCHULTER, s); o.userData.s = s; return o; }), fluegel = arme.map(o => netz(t.fluegel, haut, undefined, o)), beine = [-1, 1].map(s => { const o = gelenk(HUEFTE, s); netz(t.bein, rotstoff, undefined, o); return o; });
+  aussen.userData = { koerper: g, haut, leib, bauch, schopf, schwanz, gefieder: [schopf, schwanz, federn, ...fluegel], arme: w => { arme.forEach(a => { a.rotation.z = a.userData.s * schwinge(w); }); const k = klappe(w); oben.rotation.x = k; unten.rotation.x = -k * 0.9; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } };
   aussen.userData.arme(0.3); return aussen;
-}
-// Der Kamm läuft in einem Bogen über den Kopf
-function baueKamm(farbe) {
-  const g = new THREE.Group(), m = lack(farbe, 0.4); [[-0.5, 0.11], [-0.12, 0.16], [0.3, 0.175], [0.72, 0.15], [1.1, 0.11]].forEach(([w, r]) => { const k = new THREE.Mesh(kugel(r, 14, 10), m); k.position.set(0, 1.4 + Math.cos(w) * 0.53, Math.sin(w) * 0.47); k.scale.x = 0.62; k.castShadow = true; g.add(k); }); return g;
 }
 
 // ---- Muster: auf ein Bild gemalt, das einmal um den Körper reicht. Mitte = vorn ----
@@ -78,6 +59,7 @@ const MALE = [null,
   k => { ['#e8344e', '#ff8a2b', '#ffd02e', '#35c987', '#2f9df0', '#8a4fe0'].forEach((f, i) => { k.fillStyle = f; k.fillRect(0, i * H / 6, B, H / 6 + 1); }); }
 ];
 
+const HUTGROSS = 0.73; // die Hüte sind für Kopfradius 0.5 gezeichnet
 // ---- Hüte: y = 0 liegt auf der Stirn, der Kopf ragt bis 0.3 hinein ----
 const REGENBOGEN = [0xe8344e, 0xff8a2b, 0xffd02e, 0x35c987, 0x2f9df0, 0x8a4fe0];
 function zylinder(h, stoff, band, schnalle) {
@@ -147,9 +129,9 @@ const HUETE = {
 };
 
 // ---- Brillen: jedes Glas folgt der Kopfrundung ----
-const linse = (g, s, ab = 0.085, w = 0.275) => { const o = new THREE.Group(); o.position.set(...aufHaut(s * w, AUGE, ab)); o.rotation.y = -s * w; g.add(o); return o; };
-function buegel(g, f, w0 = 0.52) { [-1, 1].forEach(s => teil(g, rohr([w0, 0.8, 1.15, 1.5].map((w, i) => { const [x, , z] = aufHaut(s * w, AUGE, [0.085, 0.045, 0.03, 0.005][i]); return [x, AUGE + 0.03, z]; }), 0.022), f)); }
-const steg = (g, f, y = 0.02, d = 0.024) => teil(g, rohr([-0.1, 0, 0.1].map((w, i) => { const [x, , z] = aufHaut(w, AUGE, i === 1 ? 0.1 : 0.09); return [x, AUGE + y + (i === 1 ? 0.02 : 0), z]; }), d), f);
+const linse = (g, s, ab = 0.085, w = 0.5) => { const o = new THREE.Group(); o.scale.setScalar(1.06); o.position.set(...aufHaut(s * w, AUGE, ab)); o.rotation.y = -s * w; g.add(o); return o; };
+function buegel(g, f, w0 = 0.92) { [-1, 1].forEach(s => teil(g, rohr([w0, 1.12, 1.4, 1.7].map((w, i) => { const [x, , z] = aufHaut(s * w, AUGE, [0.085, 0.045, 0.03, 0.005][i]); return [x, AUGE + 0.03, z]; }), 0.022), f)); }
+const steg = (g, f, y = 0.02, d = 0.024) => teil(g, rohr([-0.15, 0, 0.15].map((w, i) => { const [x, , z] = aufHaut(w, AUGE, i === 1 ? 0.1 : 0.09); return [x, AUGE + y + (i === 1 ? 0.02 : 0), z]; }), d), f);
 const abgerundet = (b, h, r) => { const f = new THREE.Shape(), x = -b / 2, y = -h / 2; f.moveTo(x + r, y); f.lineTo(x + b - r, y); f.quadraticCurveTo(x + b, y, x + b, y + r); f.lineTo(x + b, y + h - r); f.quadraticCurveTo(x + b, y + h, x + b - r, y + h); f.lineTo(x + r, y + h); f.quadraticCurveTo(x, y + h, x, y + h - r); f.lineTo(x, y + r); f.quadraticCurveTo(x, y, x + r, y); return f; };
 const BRILLEN = {
   1(g) { [-1, 1].forEach(s => { const o = linse(g, s, 0.075); teil(o, ring(0.145, 0.026), 'gold'); const l = teil(o, new THREE.CircleGeometry(0.14, 28), new THREE.MeshStandardMaterial({ color: 0xd8f4ff, transparent: true, opacity: 0.28, roughness: 0.1, side: THREE.DoubleSide })); }); steg(g, 'gold', 0.03, 0.02); buegel(g, 'gold'); },
@@ -161,16 +143,16 @@ const BRILLEN = {
   },
   6(g) { // Skibrille
     const bild = leinwand(256, 128, (k, b, t) => { const v = k.createLinearGradient(0, 0, b, t); ['#ff8a2b', '#ff3d9a', '#8a4fe0', '#27b4f0'].forEach((f, i) => v.addColorStop(i / 3, f)); k.fillStyle = v; k.fillRect(0, 0, b, t); k.fillStyle = 'rgb(255 255 255 / .5)'; k.beginPath(); k.moveTo(40, 0); k.lineTo(74, 0); k.lineTo(34, t); k.lineTo(0, t); k.fill(); k.beginPath(); k.moveTo(86, 0); k.lineTo(98, 0); k.lineTo(58, t); k.lineTo(46, t); k.fill(); });
-    teil(g, anschmiegen(0.45, 0.2, AUGE, 0.02, 0.09), 0xffffff, 0, 0, 0, true); const s = anschmiegen(0.385, 0.145, AUGE, 0.075, 0.065), p = s.attributes.position, uv = []; for (let i = 0; i < p.count; i++) uv.push(0.5 - p.getX(i) / 0.78, 0.5 + (p.getY(i) - AUGE) / 0.3); s.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); teil(g, s, lack(0, 0.12, bild));
+    teil(g, anschmiegen(0.98, 0.19, AUGE, 0.05, 0.08), 0xffffff, 0, 0, 0, true); const s = anschmiegen(0.84, 0.14, AUGE, 0.1, 0.06), p = s.attributes.position, uv = []; for (let i = 0; i < p.count; i++) uv.push(0.5 - p.getX(i) / 0.72, 0.5 + (p.getY(i) - AUGE) / 0.3); s.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); teil(g, s, lack(0, 0.12, bild));
     const b = new THREE.CylinderGeometry(umfang(AUGE + 0.06) + 0.02, umfang(AUGE - 0.06) + 0.02, 0.12, 40, 1, true, Math.PI + 0.55, Math.PI * 2 - 1.1); teil(g, b, 0x2b2f55, 0, AUGE, 0);
   }
 };
 
 // ---- Rücken: Umhänge aus Stoff, der weht und sich beim Laufen hebt ----
 const zeit = { value: 0 };
-function tuch(g, { bild, farbe, breite = 1.25, lang = 0.98, weit = 0.3, saum, hoch = 1.17 }) {
+function tuch(g, { bild, farbe, breite = 1.25, lang = 0.98, weit = 0.3, saum, hoch = 1.16 }) {
   const X = 30, Y = 16, pos = [], uv = [], idx = [];
-  for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) { const u = i / X * 2 - 1, v = j / Y, y = hoch - v * lang, w = u * (breite + v * 0.12), falten = Math.cos(u * 11) * 0.045 * v ** 0.8, r = Math.max(umfang(Math.max(0.75, y)), 0.5) + 0.05 + weit * v ** 1.4 + falten; pos.push(Math.sin(w) * r, y + (v > 0.9 ? Math.cos(u * 11) * 0.015 : 0), Math.cos(w) * r); uv.push(i / X, 1 - v); }
+  for (let j = 0; j <= Y; j++) for (let i = 0; i <= X; i++) { const u = i / X * 2 - 1, v = j / Y, y = hoch - v * lang, w = u * (breite + v * 0.12), falten = Math.cos(u * 11) * 0.045 * v ** 0.8, r = Math.max(umfang(Math.max(0.75, y)), 0.3 + 0.1 * Math.min(1, v * 4)) + 0.05 + weit * v ** 1.4 + falten; pos.push(Math.sin(w) * r, y + (v > 0.9 ? Math.cos(u * 11) * 0.015 : 0), Math.cos(w) * r + 0.08 * Math.min(1, v * 3)); uv.push(i / X, 1 - v); }
   for (let j = 0; j < Y; j++) for (let i = 0; i < X; i++) { const a = j * (X + 1) + i; idx.push(a, a + X + 1, a + 1, a + 1, a + X + 1, a + X + 2); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   const mat = lack(farbe, 0.62, bild), schwung = { value: 0 }; mat.customProgramCacheKey = () => 'tuch';
@@ -181,10 +163,11 @@ function tuch(g, { bild, farbe, breite = 1.25, lang = 0.98, weit = 0.3, saum, ho
 }
 function kragen(g, f, stein) { teil(g, rohr(Array.from({ length: 13 }, (_, i) => { const w = -1.95 + i * 0.325, [x, y, z] = aufHaut(Math.PI - w, 1.09 + Math.cos(w) * 0.07, 0.03); return [x, y, z]; }), 0.055, 40), f, 0, 0, 0, true); [-1, 1].forEach(s => teil(g, kugel(0.085), stein, ...aufHaut(s * 1.17, 1.06, 0.04)).scale.z = 0.7); }
 const verlauf = (a, b, mehr) => leinwand(512, 512, (k, n) => { const g = k.createLinearGradient(0, 0, 0, n); g.addColorStop(0, a); g.addColorStop(1, b); k.fillStyle = g; k.fillRect(0, 0, n, n); mehr?.(k, n); });
-function fluegel(g, form, mat, { x = 0.1, y = 1.02, schlag = 0.3, grund = 0.45, tempo = 0.006, gross = 1 }) { [-1, 1].forEach(s => { const o = new THREE.Group(); o.position.set(s * x, y, 0.56); g.add(o); const m = teil(o, form, mat, 0, 0, 0, true); m.scale.set(s * gross, gross, gross); m.onBeforeRender = () => { o.rotation.y = -s * (grund + Math.sin(performance.now() * tempo) * schlag); }; o.rotation.y = -s * grund; }); }
+function fluegel(g, form, mat, { x = 0.1, y = 1.02, schlag = 0.3, grund = 0.45, tempo = 0.006, gross = 1 }) { [-1, 1].forEach(s => { const o = new THREE.Group(); o.position.set(s * x, y, 0.44); g.add(o); const m = teil(o, form, mat, 0, 0, 0, true); m.scale.set(s * gross, gross, gross); m.onBeforeRender = () => { o.rotation.y = -s * (grund + Math.sin(performance.now() * tempo) * schlag); }; o.rotation.y = -s * grund; }); }
 const mitUv = (g, b, h) => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / b, (p.getY(i) + h / 2) / h); return g; };
 // Tragegurte über die Schultern, dicht auf der Haut
-function gurte(g, d) { const weg = [[2.6, 1.34], [2, 1.42], [1.45, 1.36], [1.05, 1.18], [0.98, 1], [1.3, 0.92], [2.3, 0.9]]; [-1, 1].forEach(s => teil(g, rohr(weg.slice(1).flatMap(([w, y], i) => [0, 0.25, 0.5, 0.75].map(t => aufHaut(s * (weg[i][0] + (w - weg[i][0]) * t), weg[i][1] + (y - weg[i][1]) * t, 0.015))), d, 60), 0x2b2f55)); }
+function gurte(g, d) { const weg = [[2.6, 1.12], [2, 1.17], [1.4, 1.15], [0.95, 1.06], [0.9, 0.93], [1.25, 0.84], [2.3, 0.8]]; [-1, 1].forEach(s => teil(g, rohr(weg.slice(1).flatMap(([w, y], i) => [0, 0.25, 0.5, 0.75].map(t => aufHaut(s * (weg[i][0] + (w - weg[i][0]) * t), weg[i][1] + (y - weg[i][1]) * t, 0.015))), d, 60), 0x2b2f55)); }
+const huckepack = (g, kurz = 0) => { const o = new THREE.Group(); o.position.set(0, 0.13 - kurz, -0.05); o.scale.setScalar(0.84); g.add(o); return o; };
 const RUECKEN = {
   1(g) { tuch(g, { bild: verlauf('#f0405c', '#b3102f', (k, n) => { k.fillStyle = '#ffd02e'; k.fillRect(0, n - 26, n, 14); stern2(k, n / 2, n * 0.45, 74); }) }); kragen(g, 0xd81f40, 'gold'); },
   2(g) { tuch(g, { bild: verlauf('#3f86f5', '#123a9c', (k, n) => { k.fillStyle = '#fff'; for (let i = 0; i < 26; i++) { k.globalAlpha = 0.6 + fest(i) * 0.4; stern2(k, fest(i * 3) * n, 40 + fest(i * 7) * (n - 90), 8 + fest(i) * 13, i); } k.globalAlpha = 1; k.fillRect(0, n - 24, n, 12); }) }); kragen(g, 0x1b5fd9, 'silber'); },
@@ -196,15 +179,16 @@ const RUECKEN = {
   5(g) { // Schmetterlingsflügel
     const f = new THREE.Shape(); f.moveTo(0, 0.02); f.bezierCurveTo(0.25, 0.75, 0.95, 0.95, 1.05, 0.55); f.bezierCurveTo(1.1, 0.25, 0.8, 0.05, 0.55, 0); f.bezierCurveTo(0.95, -0.1, 0.85, -0.62, 0.55, -0.62); f.bezierCurveTo(0.3, -0.62, 0.1, -0.3, 0, -0.1);
     const bild = leinwand(512, 512, (k, n) => { const v = k.createRadialGradient(0, n / 2, 20, 0, n / 2, n); v.addColorStop(0, '#ffe14d'); v.addColorStop(0.45, '#ff7a2b'); v.addColorStop(0.8, '#e6127a'); v.addColorStop(1, '#5b1a8a'); k.fillStyle = v; k.fillRect(0, 0, n, n); k.fillStyle = '#fff'; [[400, 130, 26], [440, 200, 18], [340, 100, 16], [320, 420, 24], [370, 370, 15]].forEach(([x, y, r]) => { k.beginPath(); k.arc(x, y, r, 0, 7); k.fill(); }); k.fillStyle = '#27c4f0'; [[260, 170, 46], [220, 380, 34]].forEach(([x, y, r]) => { k.beginPath(); k.arc(x, y, r, 0, 7); k.fill(); k.fillStyle = '#1c2350'; k.beginPath(); k.arc(x, y, r * 0.5, 0, 7); k.fill(); k.fillStyle = '#27c4f0'; }); });
-    fluegel(g, mitUv(dick(f, 0.02, 0.02), 1.1, 1.7), lack(0, 0.4, bild), { schlag: 0.38, grund: 0.35, tempo: 0.007 }); teil(g, new THREE.CapsuleGeometry(0.07, 0.4, 6, 12), 0x3a1a5c, 0, 1, 0.57);
+    fluegel(g, mitUv(dick(f, 0.02, 0.02), 1.1, 1.7), lack(0, 0.4, bild), { schlag: 0.38, grund: 0.35, tempo: 0.007 }); teil(g, new THREE.CapsuleGeometry(0.06, 0.34, 6, 12), 0x3a1a5c, 0, 1, 0.45);
   },
   6(g, { akzent }) { // Schulranzen
+    gurte(g, 0.035); g = huckepack(g);
     teil(g, dick(abgerundet(0.66, 0.68, 0.16), 0.26, 0.05), akzent, 0, 0.98, 0.68, true); teil(g, dick(abgerundet(0.5, 0.28, 0.08), 0.1, 0.03), 0x2b2f55, 0, 0.82, 0.88, true); teil(g, dick(abgerundet(0.68, 0.3, 0.13), 0.06, 0.04), 0xffffff, 0, 1.2, 0.85, true); [-0.17, 0.17].forEach(x => teil(g, dick(abgerundet(0.07, 0.14, 0.02), 0.03, 0.01), 'gold', x, 1.04, 0.93)); teil(g, rohr([[-0.1, 1.34, 0.68], [-0.08, 1.46, 0.68], [0.08, 1.46, 0.68], [0.1, 1.34, 0.68]], 0.025), 0x2b2f55);
-    gurte(g, 0.045); teil(g, dick(sternform(0.1), 0.02), 'gold', 0, 0.82, 0.97);
+    teil(g, dick(sternform(0.1), 0.02), 'gold', 0, 0.82, 0.97);
   },
   7(g) { // Raketenrucksack mit Flamme
+    gurte(g, 0.035); g = huckepack(g);
     teil(g, dick(abgerundet(0.34, 0.5, 0.08), 0.12, 0.03), 0x2b2f55, 0, 1.0, 0.62); [-1, 1].forEach(s => { const o = new THREE.Group(); o.position.set(s * 0.23, 0.98, 0.74); g.add(o); teil(o, dreh([[0.001, 0.5], [0.07, 0.44], [0.15, 0.28], [0.17, 0.1], [0.17, -0.2], [0.14, -0.3]], 24), 0xffffff, 0, 0, 0, true); teil(o, dreh([[0.001, 0.51], [0.075, 0.445], [0.152, 0.285]], 10), 0xe8344e); teil(o, ring(0.17, 0.025), 'gold', 0, 0.02, 0).rotation.x = Math.PI / 2; teil(o, dreh([[0.1, -0.28], [0.12, -0.33], [0.17, -0.42]], 8), 'silber'); const f = teil(o, dreh([[0.13, 0], [0.12, -0.12], [0.05, -0.32], [0.001, -0.42]], 14, 16), new THREE.MeshBasicMaterial({ color: 0xffa31f, toneMapped: false }), 0, -0.4, 0), k = teil(o, dreh([[0.075, 0], [0.06, -0.1], [0.001, -0.24]], 10, 14), new THREE.MeshBasicMaterial({ color: 0xfff3a0, toneMapped: false }), 0, -0.395, 0); f.onBeforeRender = () => { const t = performance.now() * 0.02 + s; f.scale.y = 0.85 + Math.sin(t) * 0.18 + Math.sin(t * 2.3) * 0.1; }; });
-    gurte(g, 0.04);
   },
   8(g) { // Drachenflügel
     const f = new THREE.Shape(); f.moveTo(0, 0); f.quadraticCurveTo(0.2, 0.55, 0.62, 0.72); f.quadraticCurveTo(1.02, 0.66, 1.2, 0.2); f.quadraticCurveTo(0.98, 0.3, 0.86, -0.06); f.quadraticCurveTo(0.68, 0.1, 0.52, -0.24); f.quadraticCurveTo(0.36, 0, 0, -0.28);
@@ -215,18 +199,16 @@ const RUECKEN = {
 
 // Kleidet eine Figur ein. Mehrfacher Aufruf tauscht die alten Teile aus
 export function zieheAn(figur, stil) {
-  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], gold = ton === 'gold', kronk = ton === 'kronk';
+  const v = figur.userData, [farbe, muster, hut, brille, ruecken] = pruefeStil(stil), [, , ton, akzent] = SCHRANK[0][1][farbe], gold = ton === 'gold';
   if (v.kleidung) { v.koerper.remove(v.kleidung); v.kleidung.traverse(o => { o.geometry?.dispose(); o.material?.map?.dispose(); if (o.material !== v.haut) o.material?.dispose(); }); }
   v.eigen?.forEach(m => { m.map?.dispose(); m.dispose(); });
-  const male = !kronk && MALE[muster], bild = male && leinwand(B, H, k => { k.fillStyle = gold ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, gold ? '#c98a10' : css(akzent)); });
-  const haut = gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold') }) : new THREE.MeshStandardMaterial({ color: kronk ? 0x1b1a1d : muster === 9 ? 0x4a2aa8 : ton, roughness: 0.38 });
-  const leib = !bild ? haut : gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold'), map: bild }) : new THREE.MeshStandardMaterial({ map: bild, roughness: 0.38 });
-  v.haut = haut; v.eigen = [...new Set([haut, leib])]; v.leib.material = leib; v.glieder.forEach(m => { m.material = haut; });
-  const g = v.kleidung = new THREE.Group(); v.koerper.add(g); v.kamm.visible = hut === 0 && !kronk; if (kronk && !v.kronk) { v.kronk = baueKronk(v); v.kronk.schnabel(0.3); }
-  [v.leib, ...v.glieder, ...v.gesicht].forEach(m => { m.visible = !kronk; }); if (v.kronk) { v.kronk.zeige(kronk); v.kronk.an = kronk; v.kronk.schopf.visible = kronk && hut === 0; v.kronk.schwanz.visible = kronk && ruecken === 0; }
-  v.kamm.children.forEach(k => k.material.color.setHex(akzent));
-  const h = new THREE.Group(); h.haut = haut; h.position.set(0, 1.585, 0.02); h.rotation.x = 0.08; g.add(h); HUETE[hut]?.(h, { akzent }); BRILLEN[brille]?.(g, { akzent }); RUECKEN[ruecken]?.(g, { akzent });
-  v.mehr = [0, 0, 0.55, 0.15, 0.4, 0, 0, 0.15, 0, 0, 0.15, 0, 0, 0.1, 0][hut] || 0; // so viel höher sitzt das Namensschild
+  const male = MALE[muster], bild = male && leinwand(B, H, k => { k.fillStyle = gold ? '#ffffff' : css(ton); k.fillRect(0, 0, B, H); male(k, gold ? '#c98a10' : css(akzent)); });
+  const haut = gold ? metall('gold') : fuelle(muster === 9 ? 0x4a2aa8 : ton), leib = !bild ? haut : gold ? new THREE.MeshMatcapMaterial({ matcap: glanz('gold'), map: bild }) : new THREE.MeshStandardMaterial({ map: bild, roughness: 0.5 });
+  const bauch = muster === 4 ? fuelle(akzent) : ton === 0xf4f7ff ? fuelle(0xcfe3ff) : weiss; v.bauch.material = bauch; // Auf Schneeweiß bleibt der Bauch hellblau erkennbar
+  v.haut = haut; v.eigen = [...new Set([haut, leib, ...(bauch === weiss ? [] : [bauch])])]; v.leib.material = leib; v.gefieder.forEach(m => { m.material = haut; });
+  const g = v.kleidung = new THREE.Group(); v.koerper.add(g); v.schopf.visible = hut === 0; v.schwanz.visible = !(ruecken >= 1 && ruecken <= 4); // unter einem Umhang wäre der Schwanz im Weg
+  const h = new THREE.Group(); h.haut = haut; h.position.set(0, 1.635, 0.02); h.rotation.x = 0.13; h.scale.setScalar(HUTGROSS); g.add(h); HUETE[hut]?.(h, { akzent }); BRILLEN[brille]?.(g, { akzent }); RUECKEN[ruecken]?.(g, { akzent });
+  v.mehr = ([0, 0, 0.55, 0.15, 0.4, 0, 0, 0.15, 0, 0, 0.15, 0, 0, 0.1, 0][hut] || 0) * HUTGROSS; // so viel höher sitzt das Namensschild
 }
 
 // Jubelpose: p läuft von 0 bis 1, y ist der Boden

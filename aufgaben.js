@@ -107,10 +107,11 @@ export function normalisiere(roh) {
   const c = roh?.lehrercode, hex = v => typeof v === 'string' && /^[0-9a-f]{32,64}$/.test(v);
   return { ...(c?.v === 2 && hex(c.salz) && hex(c.hash) ? { lehrercode: { v: 2, salz: c.salz, hash: c.hash } } : {}), shows, saetze };
 }
-// "5", "5, 6" oder "5-7" -> [5, 6, 7]. Ohne Zahl erscheint der Satz in jeder Klasse.
+// "5", "5, 6" oder "5-7" -> [5, 6, 7]. "Oberstufe" und alles ab Klasse 11 gehört zusammen und zählt als 11. Ohne Angabe erscheint der Satz in jeder Klasse.
+export const OBERSTUFE = 11, stufenName = k => k >= OBERSTUFE ? 'Oberstufe' : `Klasse ${k}`, stufenText = ks => ks.map(k => k >= OBERSTUFE ? 'Oberstufe' : k).join(', ');
 export function klassen(s) {
-  const k = new Set();
-  for (const [, a, b] of s.jahrgang.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) for (let n = +a; n <= Math.min(13, +(b || a)); n++) k.add(n);
+  const k = new Set(/oberstufe|sek\w*\.? *(2|ii)\b/i.test(s.jahrgang) ? [OBERSTUFE] : []);
+  if (!k.size) for (const [, a, b] of s.jahrgang.matchAll(/(\d+)(?:\s*[-–]\s*(\d+))?/g)) for (let n = +a; n <= Math.min(13, +(b || a)); n++) k.add(Math.min(n, OBERSTUFE));
   return [...k].sort((a, b) => a - b);
 }
 export const fuelle = p => p.frage ? (/_{2,}/.test(p.frage) ? p.frage.replace(/_{2,}/, () => p.richtig) : `${p.frage}${/[?:]$/.test(p.frage) ? '' : ' →'} ${p.richtig}`) : p.richtigLoesung ? `${p.richtig} → ${p.richtigLoesung}` : p.richtig;
@@ -169,7 +170,7 @@ export function kiAuftrag({ fach, klasse, thema, teile = 4, anzahl = 14, wunsch 
   return `Erstelle Aufgaben für ein Lernspiel im Unterricht.
 
 Fach: ${fach}
-Klasse: ${klasse} (Deutschland)
+${/^\d/.test(klasse) ? `Klasse: ${klasse}` : `Stufe: ${klasse}`} (Deutschland)
 Thema: ${thema}${wunsch ? `\nBesonderer Wunsch: ${wunsch}` : ''}
 
 ${teile > 1 ? `Teile das Thema in ${teile} verschiedene Übungen auf. Jede Übung fragt etwas anderes ab und wird in einem eigenen Minispiel gespielt. Die Übungen werden nach und nach etwas schwerer.` : 'Erstelle genau eine Übung.'}
@@ -198,7 +199,7 @@ Regeln:
 - Satz oder Frage hat höchstens 80 Zeichen. Eine Lücke schreibst du als ___ (drei Unterstriche).
 ${teile > 1 ? '- REIHENFOLGE: 3 bis 6 Teile mit höchstens 30 Zeichen. Nur eine einzige Reihenfolge ist richtig, zum Beispiel ein Ablauf, ein Aufbau oder eine Zeitfolge.\n- NEST: Die 4 Gruppen gehören zusammen und haben Namen mit höchstens 20 Zeichen. Jedes Beispiel hat höchstens 30 Zeichen und passt eindeutig in nur eine der 4 Gruppen.\n' : ''}- Genau eine Antwort ist richtig. Die falschen Antworten sind typische Fehler und eindeutig falsch.
 - Die richtige Antwort darf nicht an ihrer Länge erkennbar sein.
-- Die Erklärung hat höchstens 90 Zeichen und ist für Klasse ${klasse} verständlich.
+- Die Erklärung hat höchstens 90 Zeichen und ist für ${/^\d/.test(klasse) ? `Klasse ${klasse}` : `die ${klasse}`} verständlich.
 - Benutze den senkrechten Strich | nur als Trennzeichen.
 - Prüfe am Ende jede Aufgabe noch einmal auf Richtigkeit.`;
 }

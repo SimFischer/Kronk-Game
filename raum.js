@@ -1,7 +1,7 @@
 // Eigene Figur (Name, Sterne, Accessoires) und Klassenraum (Raumcode, Warteraum, Bestenliste, Siegerehrung).
 // Die Figur lebt auf dem Gerät. Der Server kommt erst ins Spiel, wenn jemand einen Raum betritt oder einen Spielercode will.
-import { SCHRANK, GOLDHUT, LEISTE, WORTE, KRONK, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=13';
-import { zieheAn, juble } from './figur.js?v=13';
+import { SCHRANK, GOLDHUT, LEISTE, WORTE, offen, pruefeStil, nickname, wuerfle } from './stil.js?v=14';
+import { zieheAn, juble } from './figur.js?v=14';
 
 const SERVER = { url: 'https://zqkancfcnprcnbpxqmpw.supabase.co', schluessel: 'sb_publishable_9PamlSvRSVVHw7kGmn57fA_pwJA_Q9q' }; // öffentlicher Schlüssel (publishable), niemals der geheime
 const ICH = 'kronk:ich', SITZUNG = 'kronk:raum', TAKT = 2500;
@@ -23,7 +23,7 @@ const dauerhaft = () => localStorage, tab = () => sessionStorage, ganz = (x, max
 
 export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klassen, rundenVon, welt, spiele, bewege, starteShow, zeigeMenue, leere }) {
   const bildchen = welt.portraet, f = welt.figur, alt = lies(dauerhaft, ICH) || {};
-  const ich = { ...wuerfle(), ...(WORTE[0][alt.a] && WORTE[1][alt.b] ? { a: alt.a, b: alt.b } : {}), stil: pruefeStil(alt.stil || [KRONK]), sterne: ganz(alt.sterne, 9999), gold: !!alt.gold, code: typeof alt.code === 'string' ? alt.code : '', id: alt.id || '' };
+  const ich = { ...wuerfle(), ...(WORTE[0][alt.a] && WORTE[1][alt.b] ? { a: alt.a, b: alt.b } : {}), stil: pruefeStil(alt.stil), sterne: ganz(alt.sterne, 9999), gold: !!alt.gold, code: typeof alt.code === 'string' ? alt.code : '', id: alt.id || '' };
   const merke = () => schreibe(dauerhaft, ICH, ich);
   let s = lies(tab, SITZUNG); // { raum, leitung?, gespielt }
   const merkeRaum = () => schreibe(tab, SITZUNG, s);
@@ -54,7 +54,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
 
   // ---- Kleiderschrank ----
   // Die Figur lässt sich mit dem Finger drehen. Was hinten sitzt, zeigt sie von selbst
-  const ANSICHT = [0, 0.7, 0, 0, 2.5, 0].map(w => Math.PI + w); let zug = null;
+  const ANSICHT = [-0.5, 0.9, -0.5, -0.45, 2.5, -0.35].map(w => Math.PI + w); let zug = null;
   $('welt').addEventListener('pointerdown', e => { if (!$('garderobe').hidden) zug = { id: e.pointerId, x: e.clientX, w: f.rotation.y }; });
   addEventListener('pointermove', e => { if (zug?.id === e.pointerId) f.rotation.y = zug.w + (e.clientX - zug.x) * 0.012; }); ['pointerup', 'pointercancel'].forEach(x => addEventListener(x, () => { zug = null; }));
   let art = 0, anprobe = null, posiert = 0, gemalt = -1;
@@ -68,7 +68,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     balken.style.width = naechstes ? `${Math.max(4, (ich.sterne - davor) / (naechstes.ab - davor) * 100)}%` : '100%'; const schiene = el('span', '', 'schiene'); schiene.append(balken);
     sterne.append(el('b', `${ich.sterne} ★`), schiene, el('span', naechstes ? `Noch ${naechstes.ab - ich.sterne} bis: ${naechstes.name}` : 'Alles freigeschaltet!'));
     const teile = el('div', '', 'teile');
-    SCHRANK[art][1].map((x, nr) => [...x.slice(0, 2), nr]).sort((a, b) => a[1] - b[1] || (art ? 0 : (b[2] === KRONK) - (a[2] === KRONK))).forEach(([name, ab, nr]) => {
+    SCHRANK[art][1].map((x, nr) => [...x.slice(0, 2), nr]).sort((a, b) => a[1] - b[1]).forEach(([name, ab, nr]) => {
       const auf = offen(art, nr, ich), b = knopf('', () => {
         if (auf) { ich.stil[art] = nr; anprobe = null; merke(); } else anprobe = { nr, text: nr === GOLDHUT && art === 2 ? 'Den goldenen Zylinder vergibt deine Lehrkraft.' : `Nur anprobiert. Dir fehlen noch ${ab - ich.sterne} Sterne.` };
         const stil = [...ich.stil]; stil[art] = nr; zieheAn(f, stil); if (art === 5) pose(nr); maleGarderobe();
@@ -76,7 +76,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
       const stil = [ich.stil[0], art ? 0 : ich.stil[1], 0, 0, 0, 0]; stil[art] = nr; b.append(bildchen(stil, ['voll', 'muster', 'kopf', 'brille', 'ruecken', 'voll'][art], auf ? '#d5ecff' : '#a9c3ea'), el('span', name), ...(auf ? [] : [el('small', ab === Infinity ? 'von der Lehrkraft' : `ab ${ab} ★`)]));
       b.setAttribute('aria-pressed', anprobe ? anprobe.nr === nr : ich.stil[art] === nr); teile.append(b);
     });
-    const hinweis = el('p', anprobe?.text || (art === 1 && ich.stil[0] === KRONK ? 'Kronk behält sein Federkleid. Muster siehst du nur an den anderen Farben.' : '') || 'Zieh an deiner Figur, um sie zu drehen.', 'hinweis'); hinweis.setAttribute('role', 'status'); const fuss = el('div', '', 'fuss');
+    const hinweis = el('p', anprobe?.text || 'Zieh an deiner Figur, um sie zu drehen.', 'hinweis'); hinweis.setAttribute('role', 'status'); const fuss = el('div', '', 'fuss');
     fuss.append(...(SERVER.schluessel ? [knopf('Spielercode', zeigeCode, 'schlicht')] : []), knopf('Überrasch mich', () => { ich.stil = SCHRANK.map(([, teile], i) => { const da = teile.map((_, nr) => nr).filter(nr => offen(i, nr, ich)); return da[Math.floor(Math.random() * da.length)]; }); anprobe = null; merke(); kleide(); maleGarderobe(); }, 'schlicht'), knopf('Fertig', zeigeMenue));
     karte.append(el('h2', 'Meine Figur', 'gross'), nameWahl(), sterne, chips(SCHRANK.map(([n], i) => [n, i === art, i]), i => { art = i; f.rotation.y = ANSICHT[i]; if (anprobe) { anprobe = null; kleide(); } maleGarderobe(); }), teile, hinweis, fuss);
     const hoehe = $('garderobe').querySelector('.teile')?.scrollTop || 0, gleich = gemalt === art; gemalt = art; $('garderobe').replaceChildren(karte); teile.scrollTop = gleich ? hoehe : 0;
@@ -95,7 +95,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
   function fragLoeschen() {
     dialog('Alles löschen?', [el('p', 'Deine Figur und alle Sterne werden auf diesem Gerät und auf dem Server gelöscht. Das lässt sich nicht rückgängig machen.')], [['Behalten', () => {}], ['Löschen', async () => {
       try { if (ich.code) await rufe('spieler_loeschen', { p_code: ich.code }); } catch (x) { return dialog('Nicht gelöscht', [el('p', meldung(x))], [['Zurück', () => {}]]); }
-      Object.assign(ich, { ...wuerfle(), stil: pruefeStil([KRONK]), sterne: 0, gold: false, code: '', id: '' }); schreibe(dauerhaft, ICH, null); kleide(); maleGarderobe();
+      Object.assign(ich, { ...wuerfle(), stil: pruefeStil(), sterne: 0, gold: false, code: '', id: '' }); schreibe(dauerhaft, ICH, null); kleide(); maleGarderobe();
     }, true]]);
   }
   const sauber = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -113,7 +113,7 @@ export function erstelleRaum({ $, el, dialog, chips, zahl, sammlung, frei, klass
     }], ['Abbrechen', () => {}, true], ['Raum öffnen (Lehrkraft)', () => oeffneRaum(), true]]); mitEnter(i);
   }
   function showWahl(jetzt) {
-    const w = el('select'); w.setAttribute('aria-label', 'Show'); sammlung.shows.filter(x => frei(x) && rundenVon(x).length).forEach(x => { const k = klassen(x), o = el('option', `${x.titel}${k.length ? ` (Klasse ${k.join(', ')})` : ''}`); o.value = x.id; w.append(o); }); if (jetzt) w.value = jetzt; return w;
+    const w = el('select'); w.setAttribute('aria-label', 'Show'); sammlung.shows.filter(x => frei(x) && rundenVon(x).length).forEach(x => { const k = klassen(x), o = el('option', `${x.titel}${k.length ? ` (${k[0] < 11 ? 'Klasse ' : ''}${k.map(n => n < 11 ? n : 'Oberstufe').join(', ')})` : ''}`); o.value = x.id; w.append(o); }); if (jetzt) w.value = jetzt; return w;
   }
   function oeffneRaum(text) {
     const i = eingabe('Lehrkräftecode', 64, 'password'), t = el('p', text || 'Gib den Lehrkräftecode ein und wähle die Show.'), w = showWahl(), g = el('input'), l = el('label', '', 'haken'); g.type = 'checkbox'; l.append(g, 'Wer die Show schafft, bekommt den goldenen Zylinder'); if (text) t.setAttribute('role', 'alert');

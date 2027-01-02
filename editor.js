@@ -1,5 +1,5 @@
 // Editor für Lehrkräfte: Aufgabensätze ausfüllen, probespielen und als aufgaben.json speichern.
-import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, SPIELE } from './aufgaben.js?v=13';
+import { ausKommas, kommasText, normalisiere, neuesPaar, neuesLevel, neuerSatz, vergibKennungen, pruefe, ausTabelle, istLeer, neuerCode, neueShow, neueRunde, pruefeShow, kiAuftrag, ausKi, rundenFuer, rundenPaare, ausFolgen, ausBelegen, folgenText, belegeText, klassen, stufenText, OBERSTUFE, SPIELE } from './aufgaben.js?v=14';
 
 const ENTWURF = 'glasbruecke:entwurf', DATEI = 'aufgaben.json', HOCHLADEN = 'https://github.com/SimFischer/Kronk-Game/upload/main/inhalte';
 const kopie = x => JSON.parse(JSON.stringify(x));
@@ -25,7 +25,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
 
   const satz = () => daten.saetze[satzNr], level = () => satz().level[levelNr], show = () => daten.shows[showNr];
   const alle = () => [...daten.saetze, ...daten.shows], fachVon = x => x.fach.trim() || 'Ohne Fach', inKlasse = (x, k) => k ? klassen(x).includes(k) : !klassen(x).length;
-  const klassenName = k => k ? `${k}. Klasse` : 'Ohne Klasse', faecher = k => [...new Set(alle().filter(x => inKlasse(x, k)).map(fachVon))], hierher = x => fachVon(x) === ort.fach && inKlasse(x, ort.klasse), neuesFach = () => ort.fach === 'Ohne Fach' ? '' : ort.fach;
+  const klassenName = k => k >= OBERSTUFE ? 'Oberstufe' : k ? `${k}. Klasse` : 'Ohne Klasse', faecher = k => [...new Set(alle().filter(x => inKlasse(x, k)).map(fachVon))], hierher = x => fachVon(x) === ort.fach && inKlasse(x, ort.klasse), neuesFach = () => ort.fach === 'Ohne Fach' ? '' : ort.fach;
   const vergib = () => vergibKennungen([...daten.saetze, ...daten.shows]);
   const sauber = () => normalisiere(daten);
   function sichere() {
@@ -76,7 +76,7 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
     const alt = x.id; x.id = ''; vergib(); daten.shows.forEach(y => y.runden.forEach(z => { if (z.thema === alt) z.thema = x.id; })); if (linkFeld) linkFeld.textContent = adresse(x); sichere();
   }
   // ---- Aktionen ----
-  function neu() { aendere(() => { showNr = -1; ort.seite = 'thema'; ort.schritt = 0; daten.saetze.push(neuerSatz({ fach: neuesFach(), jahrgang: String(ort.klasse || ''), titel: 'Neues Thema', versteckt: true, level: [{ paare: [{}, {}, {}, {}] }] })); satzNr = daten.saetze.length - 1; levelNr = 0; satz().id = ''; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-titel').select(); }
+  function neu() { aendere(() => { showNr = -1; ort.seite = 'thema'; ort.schritt = 0; daten.saetze.push(neuerSatz({ fach: neuesFach(), jahrgang: (ort.klasse ? stufenText([ort.klasse]) : ''), titel: 'Neues Thema', versteckt: true, level: [{ paare: [{}, {}, {}, {}] }] })); satzNr = daten.saetze.length - 1; levelNr = 0; satz().id = ''; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-titel').select(); }
   function spieleLevel() {
     const { fehler } = pruefe(satz());
     if (fehler.length) return zeigeFehler([[satz().titel, fehler]]);
@@ -131,12 +131,12 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
 
   function neueShowAnlegen() {
     vergib(); const da = daten.saetze.filter(hierher);
-    aendere(() => { daten.shows.push(neueShow({ fach: neuesFach(), jahrgang: String(ort.klasse || ''), titel: 'Neue Show', versteckt: true, runden: Object.keys(SPIELE).slice(0, 4).map((spiel, i) => ({ spiel, thema: da[i % da.length].id })) })); showNr = daten.shows.length - 1; ort.seite = 'show'; ort.schritt = 0; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
+    aendere(() => { daten.shows.push(neueShow({ fach: neuesFach(), jahrgang: (ort.klasse ? stufenText([ort.klasse]) : ''), titel: 'Neue Show', versteckt: true, runden: Object.keys(SPIELE).slice(0, 4).map((spiel, i) => ({ spiel, thema: da[i % da.length].id })) })); showNr = daten.shows.length - 1; ort.seite = 'show'; ort.schritt = 0; }); wurzel.scrollTop = 0; wurzel.querySelector('#e-stitel').select();
   }
   // ---- Mit KI: Auftrag kopieren, Antwort einfügen ----
   const ki = { fach: '', klasse: '', thema: '', wunsch: '', teile: 4 };
   function kiFenster() {
-    if (ort.klasse !== null) { ki.fach = neuesFach(); ki.klasse = String(ort.klasse || ''); }
+    if (ort.klasse !== null) { ki.fach = neuesFach(); ki.klasse = (ort.klasse ? stufenText([ort.klasse]) : ''); }
     const f = (k, name, platz) => el('label', { className: 'kifeld' }, name, el('input', { value: ki[k], placeholder: platz, autocomplete: 'off', id: 'ki-' + k, oninput: e => { ki[k] = e.target.value; neu(); } }));
     const auswahl = el('select', { id: 'ki-teile', onchange: e => { ki.teile = +e.target.value; neu(); } }, el('option', { value: 4, selected: ki.teile === 4 }, 'Ganze Show mit 4 Übungen'), el('option', { value: 1, selected: ki.teile === 1 }, 'Nur eine Übung'));
     const auftrag = el('textarea', { readOnly: true, id: 'ki-auftrag', 'aria-label': 'Auftrag für die KI' }), antwort = el('textarea', { id: 'ki-antwort', 'aria-label': 'Antwort der KI', placeholder: 'Antwort der KI hier einfügen' }), info = el('p', { role: 'status' });
@@ -203,11 +203,11 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
   const kopfzeile = (titel, hilfe) => el('div', { className: 'titel' }, el('h2', {}, titel), hilfe ? el('p', { className: 'hilfe' }, hilfe) : null);
 
   function klassenSeite() {
-    const da = [...new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, ...alle().flatMap(klassen)])].sort((a, b) => a - b); if (alle().some(x => !klassen(x).length)) da.push(0);
+    const da = [...new Set([5, 6, 7, 8, 9, 10, 11, ...alle().flatMap(klassen)])].sort((a, b) => a - b); if (alle().some(x => !klassen(x).length)) da.push(0);
     return [kopfzeile('Für welche Klasse?', 'Wähle eine Klasse. Danach siehst du nur, was zu ihr gehört.'),
       el('div', { className: 'karten klassen' }, ...da.map(k => {
         const n = daten.saetze.filter(x => inKlasse(x, k)).length, m = daten.shows.filter(x => inKlasse(x, k)).length;
-        return el('button', { className: 'karte-k' + (n + m ? '' : ' leer'), onclick: () => gehe('faecher', { klasse: k, fach: '' }) }, el('strong', {}, k ? String(k) : '?'), el('b', {}, k ? 'Klasse' : 'Ohne Klasse'), el('small', {}, n + m ? `${anzahl(n, 'Thema', 'Themen')}, ${anzahl(m, 'Show', 'Shows')}` : 'Noch leer'));
+        return el('button', { className: 'karte-k' + (n + m ? '' : ' leer'), onclick: () => gehe('faecher', { klasse: k, fach: '' }) }, el('strong', {}, k >= OBERSTUFE ? '11–13' : k ? String(k) : '?'), el('b', {}, k >= OBERSTUFE ? 'Oberstufe' : k ? 'Klasse' : 'Ohne Klasse'), el('small', {}, n + m ? `${anzahl(n, 'Thema', 'Themen')}, ${anzahl(m, 'Show', 'Shows')}` : 'Noch leer'));
       }))];
   }
   function fachSeite() {
@@ -243,9 +243,9 @@ export function erstelleEditor({ wurzel, sammlung, dialog, spiele, spieleShow, z
       aendere(() => { x.versteckt = !x.versteckt; });
     } }, el('i', {}), el('span', {}, gross ? (x.versteckt ? 'Die Klasse sieht das noch nicht' : 'Für die Klasse sichtbar') : x.versteckt ? 'Versteckt' : 'Sichtbar'));
   }
-  const klassenWahl = x => el('div', { className: 'klassenwahl', role: 'group', 'aria-label': 'Klassen' }, ...[...new Set([5, 6, 7, 8, 9, 10, 11, 12, 13, ...klassen(x)])].sort((a, b) => a - b).map(k => knopf(String(k), () => aendere(() => {
-    const d = new Set(klassen(x)); d.has(k) ? d.delete(k) : d.add(k); x.jahrgang = [...d].sort((a, b) => a - b).join(', '); if (!inKlasse(x, ort.klasse)) ort.klasse = klassen(x)[0] || 0;
-  }), 'schlicht', { 'aria-pressed': String(klassen(x).includes(k)), 'aria-label': `Klasse ${k}` })));
+  const klassenWahl = x => el('div', { className: 'klassenwahl', role: 'group', 'aria-label': 'Klassen' }, ...[...new Set([5, 6, 7, 8, 9, 10, 11, ...klassen(x)])].sort((a, b) => a - b).map(k => knopf(stufenText([k]), () => aendere(() => {
+    const d = new Set(klassen(x)); d.has(k) ? d.delete(k) : d.add(k); x.jahrgang = stufenText([...d].sort((a, b) => a - b)); if (!inKlasse(x, ort.klasse)) ort.klasse = klassen(x)[0] || 0;
+  }), 'schlicht', { 'aria-pressed': String(klassen(x).includes(k)), 'aria-label': k >= OBERSTUFE ? 'Oberstufe' : `Klasse ${k}` })));
   const fachFeld = x => feld('Fach', '', eingabe(x, 'fach', { nachher: () => { ort.fach = fachVon(x); setTimeout(zeichne, 250); } }));
   // Selten gebrauchte Angaben bleiben zugeklappt, bis sie jemand öffnet
   const klappe = (id, titel, ...inhalt) => el('details', { open: aufgeklappt.has(id), ontoggle: e => { e.target.open ? aufgeklappt.add(id) : aufgeklappt.delete(id); } }, el('summary', {}, titel), ...inhalt);

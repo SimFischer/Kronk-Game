@@ -1,7 +1,8 @@
 // Alles Sichtbare: Himmel, Wasser, Inseln, Brücke und Spielfigur. Keine Spielregeln.
 import * as THREE from './vendor/three.module.js';
-import { baueFigur, zieheAn } from './figur.js?v=13';
-import { verschmelze } from './modelle.js?v=13';
+import { baueFigur, zieheAn } from './figur.js?v=14';
+import { kronkform, KRONKFARBEN, SCHNABEL, SCHULTER, HUEFTE, klappe, schwinge } from './kronk.js?v=14';
+import { verschmelze } from './modelle.js?v=14';
 
 export const FARBEN = { gelb: 0xffc531, koralle: 0xff5d73, lila: 0x7a4ad8, orange: 0xff7a1a, weiss: 0xffffff, tinte: 0x1c2350, gruen: 0x35c987 };
 const WASSER_Y = -9;
@@ -224,10 +225,10 @@ export function erstelleWelt(canvas, modelle = {}) {
   }
   const duPfeil = namen(figur, 'Du', '#e6127a'); duPfeil.visible = false;
   const hexText = f => '#' + f.toString(16).padStart(6, '0');
-  // Publikum: eine gezeichnete Figur mit Augen, Armen und Füßen, vielfach wiederholt. plaetze: [x, y, z, Drehung]
+  // Publikum: ein grober Kronk mit Flügeln, vielfach wiederholt. plaetze: [x, y, z, Drehung]
   function publikum(plaetze, eltern) {
-    const teil = (...formen) => { const s = sammler(); formen.forEach(([g, c, x, y, z, sx = 1, sy = 1, sz = 1]) => s.form(g, c, lage(x, y, z, 0, sx, sy, sz))); return s.netz().geometry; }, weiss = 0xffffff, schwarz = 0x1c2350;
-    const koerper = teil([new THREE.CapsuleGeometry(0.44, 0.5, 4, 12), weiss, 0, 0.78, 0], ...[-0.2, 0.2].map(x => [new THREE.SphereGeometry(0.15, 8, 6), weiss, x, 0.08, 0.14, 1, 0.7, 1.3])), gesicht = teil([new THREE.SphereGeometry(0.35, 12, 9), weiss, 0, 1.06, 0.2, 1, 0.72, 0.85], ...[-0.13, 0.13].map(x => [new THREE.SphereGeometry(0.068, 7, 6), schwarz, x, 1.09, 0.47, 1, 1.6, 1])), arm = new THREE.CapsuleGeometry(0.115, 0.34, 3, 8).translate(0, 0.26, 0);
+    const t = kronkform(2), K = KRONKFARBEN, form = teile => { const s = sammler(); teile.forEach(([g, c, ...o]) => s.form(g, c, lage(...(o.length ? o : [0, 0, 0])))); return s.netz().geometry.rotateY(Math.PI).scale(0.84, 0.84, 0.84); };
+    const koerper = form([[t.leib, 0xffffff], [t.schopf, 0xffffff]]), gesicht = form([[t.bauch, K.weiss], [t.augen, K.weiss], [t.pupillen, K.pupille], [t.oben.clone().rotateX(0.2), K.rot, ...SCHNABEL.oben], [t.unten.clone().rotateX(-0.18), K.rot, ...SCHNABEL.unten], ...[-1, 1].map(s => [t.bein, K.rot, s * HUEFTE[0], HUEFTE[1], HUEFTE[2]])]), arm = t.fluegel.clone().rotateX(Math.PI).scale(0.84, 0.84, 0.84);
     const farben = [0xff5d73, 0xffc531, 0x35c987, 0x2f9df0, 0x9a71ef, 0xff8a2b, 0xff8fc0].map(c => new THREE.Color(c)), n = plaetze.length, glatt = stoff(0xffffff, 0.6);
     const netze = [new THREE.InstancedMesh(koerper, glatt, n), new THREE.InstancedMesh(gesicht, bunt, n), new THREE.InstancedMesh(arm, glatt, n * 2)]; netze.forEach(m => { m.frustumCulled = false; eltern.add(m); });
     plaetze.forEach((_, i) => { const c = farben[(i * 5 + (i >> 2)) % 7]; netze[0].setColorAt(i, c); netze[2].setColorAt(i * 2, c); netze[2].setColorAt(i * 2 + 1, c); });
@@ -236,7 +237,7 @@ export function erstelleWelt(canvas, modelle = {}) {
       jubel = Math.max(0, jubel - dt); const j = Math.min(1, jubel);
       plaetze.forEach(([x, y, z, d], i) => {
         const w = t * (2 + (i % 3) * 0.35) + i * 1.7, welle = Math.max(0, Math.sin(t * 1.1 - i * 0.22)) ** 8, hoch = Math.max(j, welle); basis.position.set(x, y + Math.abs(Math.sin(w * (1 + j))) * (0.08 + 0.35 * hoch), z); basis.rotation.set(0, d, Math.sin(w) * 0.06); basis.updateMatrix(); netze[0].setMatrixAt(i, basis.matrix); netze[1].setMatrixAt(i, basis.matrix);
-        [-1, 1].forEach((s, k) => { a.position.set(s * 0.4, 0.86, 0.05); a.rotation.set(0, 0, -s * (2.35 - 1.95 * hoch + Math.sin(w * 2 + k) * 0.22)); a.updateMatrix(); a.matrixWorld.multiplyMatrices(basis.matrix, a.matrix); netze[2].setMatrixAt(i * 2 + k, a.matrixWorld); });
+        [-1, 1].forEach((s, k) => { a.position.set(s * 0.27, 0.86, -0.04); a.rotation.set(0, 0, -s * (2.35 - 1.95 * hoch + Math.sin(w * 2 + k) * 0.22)); a.updateMatrix(); a.matrixWorld.multiplyMatrices(basis.matrix, a.matrix); netze[2].setMatrixAt(i * 2 + k, a.matrixWorld); });
       }); netze.forEach(m => { m.instanceMatrix.needsUpdate = true; });
     } };
   }
@@ -414,7 +415,7 @@ export function erstelleWelt(canvas, modelle = {}) {
   // Kleine Bilder der Figur für Kleiderschrank und Listen: kurz in eine Ecke der Spielfläche gezeichnet und abfotografiert
   const bilder = new Map(), atelier = new THREE.Scene(), linse = new THREE.PerspectiveCamera(20, 1, 0.1, 50), BILD = 168;
   atelier.add(new THREE.HemisphereLight(0xf4fbff, 0x8fb4d8, 2.3)); { const l = new THREE.DirectionalLight(0xfff2dd, 2.5); l.position.set(-3, 6, -7).multiplyScalar(-1).setY(6); atelier.add(l); }
-  const SICHT = { voll: [1.28, 2.75, 0.4], muster: [1.12, 2.3, 0.35], kopf: [1.78, 2.05, 0.4], brille: [1.33, 1.3, 0.3], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35] };
+  const SICHT = { voll: [1.02, 2.3, 0.5], muster: [1.02, 2.1, 0.6], kopf: [1.72, 1.75, 0.45], brille: [1.5, 1.3, 0.35], ruecken: [1.05, 2.9, 2.55], liste: [1.5, 2.15, 0.35] };
   const wartend = [];
   function portraet(stil, art = 'liste', grund = '#d5ecff') {
     const b = document.createElement('canvas'), k = [stil.join(), art, grund].join('/'), da = bilder.get(k); b.width = b.height = BILD; b.className = 'bildchen'; b.setAttribute('aria-hidden', 'true');
@@ -436,9 +437,9 @@ export function erstelleWelt(canvas, modelle = {}) {
 // Spielfigur: rundlicher Hüpfer mit Kamm, blickt nach -z
 // Mitspieler für große Gruppen: gleiche Gestalt, aber aus nur fünf Netzen statt siebzehn
 function kleineFigur(farbe, sammler) {
-  const aussen = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.4); aussen.add(g); const o = (x, y, z, sx = 1, sy = 1, sz = 1) => lage(x, y, z, 0, sx, sy, sz);
-  s.form(new THREE.CapsuleGeometry(0.52, 0.6, 5, 14), farbe, o(0, 1.06, 0)); s.form(new THREE.SphereGeometry(0.4, 12, 9), 0xffffff, o(0, 1.3, -0.24, 1, 0.68, 0.85)); [-0.15, 0.15].forEach(x => s.form(new THREE.SphereGeometry(0.075, 7, 6), FARBEN.tinte, o(x, 1.33, -0.55, 1, 1.6, 1))); s.form(new THREE.TorusGeometry(0.52, 0.085, 6, 20).rotateX(Math.PI / 2), 0xffffff, o(0, 0.82, 0));
-  const leib = s.netz(); leib.castShadow = true; g.add(leib); const armform = new THREE.CapsuleGeometry(0.14, 0.34, 3, 8), beinform = new THREE.CapsuleGeometry(0.16, 0.16, 3, 8);
-  const arme = [-1, 1].map(r => { const a = new THREE.Group(); a.position.set(r * 0.5, 1.18, 0); netz(armform, haut, r * 0.08, -0.24, 0, a).castShadow = false; g.add(a); return a; }), beine = [-1, 1].map(r => { const b = new THREE.Group(); b.position.set(r * 0.24, 0.46, 0); netz(beinform, haut, 0, -0.18, 0, b).castShadow = false; g.add(b); return b; });
-  aussen.userData = { koerper: g, arme: w => { arme[0].rotation.z = -w; arme[1].rotation.z = w; }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;
+  const t = kronkform(1), K = KRONKFARBEN, aussen = new THREE.Group(), g = new THREE.Group(), s = sammler(), haut = stoff(farbe, 0.5), rot = stoff(K.rot, 0.4); aussen.add(g); const o = lage(0, 0, 0);
+  [[t.leib, farbe], [t.schopf, farbe], [t.schwanz, farbe], [t.bauch, K.weiss], [t.augen, K.weiss], [t.pupillen, K.pupille]].forEach(([geo, f]) => s.form(geo, f, o)); [['oben', 1], ['unten', -0.9]].forEach(([n, r]) => s.form(t[n].clone().rotateX(klappe(0.5) * r), K.rot, lage(...SCHNABEL[n])));
+  const leib = s.netz(); leib.castShadow = true; g.add(leib);
+  const gelenk = ([x, y, z], r, geo, mat) => { const a = new THREE.Group(); a.position.set(r * x, y, z); netz(geo, mat, 0, 0, 0, a).castShadow = false; g.add(a); return a; }, arme = [-1, 1].map(r => gelenk(SCHULTER, r, t.fluegel, haut)), beine = [-1, 1].map(r => gelenk(HUEFTE, r, t.bein, rot));
+  aussen.userData = { koerper: g, arme: w => { arme[0].rotation.z = -schwinge(w); arme[1].rotation.z = schwinge(w); }, beine: w => { beine[0].rotation.x = w; beine[1].rotation.x = -w; } }; aussen.userData.arme(0.3); return aussen;
 }
